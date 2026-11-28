@@ -32,7 +32,8 @@ function part1() {
   bad(r => { r.find(x => x.id === 'b1').next = []; }, /links to 0 rooms/, 'a room that leads nowhere is refused');
   bad(r => { r.find(x => x.id === 'a').next = ['b2']; }, /b1: no route leads here/, 'a room no route reaches is refused');
   check(DEFS.checkFloor(base(), { last: false }).some(p => /must end in a landing/.test(p)), 'a floor that is not the deepest must end in a landing');
-  bad(r => { r.find(x => x.id === 'c2').type = 'event'; }, /not built yet/, 'event rooms are not accepted yet');
+  bad(r => { r.find(x => x.id === 'c2').type = 'event'; }, /needs an event the game knows/, 'an event room must name an event the game knows');
+  bad(r => { r.find(x => x.id === 'c2').type = 'shop'; }, /not built yet/, 'a kind of room the game has not got is not accepted');
 
   const t = DEFS.TIERS;
   check(DEFS.TIER_ORDER.join() === 'green,yellow,orange,red,purple', 'five skulls, green to purple');
@@ -127,7 +128,7 @@ function part1() {
   const CA = require('../lib/class_abilities'), TS = require('../lib/tactics_setup');
   const stats = { strength: 10, agility: 10, endurance: 10, intelligence: 10, charisma: 10, combatSkill: 3 };
   const reads = k => { const n = TS.read(CA.ability(k).formula, stats); return !!(n.dmg || n.block || n.heal || Object.keys(n.fx).length); };
-  check(Object.keys(CA.ABILITIES).length === 63 && CA.ABILITIES.v_knock && CA.ABILITIES.a_venom && CA.ABILITIES.h_brand && CA.ABILITIES.h_mend && Object.keys(CA.ABILITIES).every(reads), 'every ability in the catalogue has a formula the board can read into something it does', Object.keys(CA.ABILITIES).filter(k => !reads(k)).join());
+  check(Object.keys(CA.ABILITIES).length === 64 && CA.ABILITIES.l_riptide && CA.ABILITIES.v_knock && CA.ABILITIES.a_venom && CA.ABILITIES.h_brand && CA.ABILITIES.h_mend && Object.keys(CA.ABILITIES).every(reads), 'every ability in the catalogue has a formula the board can read into something it does', Object.keys(CA.ABILITIES).filter(k => !reads(k)).join());
   const cf = role => CA.classFor({ role });
   check(cf('soldier').cls === 'guard' && cf('archer').cls === 'archer' && cf('wizard').cls === 'wizard' && cf('hearthkeeper').cls === 'hearthkeeper' && cf('soldier').trade === null, 'a Guard, Archer, Wizard or Hearthkeeper fights as their class');
   check(cf('farmer').cls === 'villager' && cf('farmer').trade === 't_tool' && cf('scout').trade === 't_spot' && cf('blacksmith').trade === 't_shore' && cf('porter').trade === 't_ration' && cf('tavernkeep').trade === 't_drink' && cf('scholar').trade === 't_signs',
@@ -186,6 +187,8 @@ async function part2() {
     const bt = await battleOf(p, battleId);
     const st = E.replay(bt.setup, bt.actions).state;
     let n = bt.count, last = null;
+    // Every played battle begins with the party being placed; the bot keeps the places it was given.
+    if (st.status === 'placing') { E.apply(st, { t: 'place', at: {} }); last = await api(p, 'POST', `/api/tactics/battles/${battleId}/act`, { n: n++, action: { t: 'place', at: {} } }); }
     for (let g = 0; g < 500 && st.status === 'active'; g++) {
       const u = E.current(st), keep = st.r, plan = E.plan(st); st.r = keep;
       const acts = [];
@@ -297,7 +300,7 @@ async function part2() {
     bt = await battleOf(a, r.body.board_battle_id);
     const u0 = bt.setup.party.find(u => u.citizen_id === party[0]), u1 = bt.setup.party.find(u => u.citizen_id === party[1]), u2 = bt.setup.party.find(u => u.citizen_id === party[2]);
     check(u0.hp === 7 && u0.maxHp > 7 && (u2.hp == null ? u2.maxHp : u2.hp) === st[party[2]].hp, 'a wounded citizen walks into the next fight with the health they had');
-    const begun = E.replay(bt.setup, []).state, body = begun.units.find(u => u.citizen_id === party[1]);
+    const begun = E.replay(bt.setup, [{ t: 'place', at: {} }]).state, body = begun.units.find(u => u.citizen_id === party[1]);
     check(u1.down === true && body.down && body.hp === 0 && !begun.order.includes(body.id) && begun.status === 'active', 'a downed citizen is brought along, lying at 0 health, and takes no turn; the fight goes on with the three who are standing');
     const won = await D.adminWin(a.id);
     v = won.run;
@@ -438,8 +441,8 @@ async function part2() {
     await battleOf(i2, b5);
     check(await fresh(), 'opening the fight again counts as an action: the run is not idle');
     await stale();
-    r = await api(i2, 'POST', `/api/tactics/battles/${b5}/act`, { n: 0, action: { t: 'end' } });
-    check(r.status === 200 && await fresh(), 'and so does every turn taken in it');
+    r = await api(i2, 'POST', `/api/tactics/battles/${b5}/act`, { n: 0, action: { t: 'place', at: {} } });
+    check(r.status === 200 && await fresh(), 'and so does every choice made in it (the first is placing the party)');
     await stale();
     const i2w = await wealth(i2);
     await D.sweep();
@@ -506,7 +509,7 @@ async function part2() {
       let view = (await api(p, 'GET', '/api/dungeons/run')).body.run, rooms = 0;
       for (let guard = 0; view && view.status === 'active' && guard < 80; guard++) {
         if (view.pending && view.pending.kind === 'battle') view = (await D.adminWin(p.id)).run;
-        else if (view.pending) view = (await api(p, 'POST', '/api/dungeons/run/choose', { option: view.pending.options.some(o => o.key === 'rest') ? 'rest' : 'deeper' })).body.run;
+        else if (view.pending) view = (await api(p, 'POST', '/api/dungeons/run/choose', { option: (pd => (pd.kind === 'event' ? (pd.options.find(o => o.kind === 'certain' && !o.disabled && !/fight/.test(o.text)) || pd.options.find(o => !o.disabled)).key : pd.options.some(o => o.key === 'rest') ? 'rest' : 'deeper'))(view.pending) }      /* an event room: its plain option */)).body.run;
         else { view = (await api(p, 'POST', '/api/dungeons/run/move', { room: view.moves[0] })).body.run; rooms++; }
       }
       return { view, rooms };
