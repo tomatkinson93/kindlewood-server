@@ -361,7 +361,7 @@ This is the larger part of the work.
 6. Events, rest rooms, blessings and curses; reviving; chronicle lines. **Events, blessings, curses and keepsakes built 2026-11-29 (§16).**
 7. Quest dungeons: story format, rumours.
 8. Content and tuning.
-9. Supplies and their crafting recipes (the extended part).
+9. Supplies and their crafting recipes (the extended part). **Built 2026-11-29 (§17).**
 
 ## 10. Tests
 
@@ -614,3 +614,27 @@ Not simulated: the run simulator walks past events as it walked past treasure, s
 - Chronicle lines for notable event outcomes.
 - Events that read a trait (only careers and stats so far), and events particular to a land.
 - A dungeon-wide effect of an event ("the next fight has one more minion", "skip to the boss").
+
+## 17. Built 2026-11-29: supplies
+
+Step 9 of the build order (§8.1), on the board. Decided by the owner by quiz the same day: **usable between rooms and in fights**, **five to begin with, reworked** (a torch and a rope as §8.1 had them no longer fit: rooms are always visible, and events are rolled), and **two for each citizen**. The catalogue and the rules are `lib/dungeon_supplies.js`; the proof is `scripts/dungeon_supplies_test.js` (35 checks) and section 15 of the frontend's `verify/dungeons_proofs.js`.
+
+| Supply | Between rooms (free) | In a fight (the citizen's action) | Made by |
+|---|---|---|---|
+| 🩹 Bandage | One citizen heals a third of their health; a fallen one stands up with as much | The same, on yourself or someone beside you | Carpenter, workshop (two at a time) |
+| 🥖 Field rations | Everyone on their feet heals a tenth | The same, wherever they stand; does not stand the fallen up | Carpenter, workshop (two at a time) |
+| 🧪 Tonic | One citizen strikes a fifth harder in the next fight | The one who drinks it strikes a fifth harder for the rest of this fight | Smelter (needs rare sap) |
+| 🕯️ Torch | Not used here | Lights a dark lair for the whole party (the Owl's Hollow). Only offered where it is dark | Carpenter, workshop (two at a time) |
+| 🪢 Rope | Not used here | Not used here | Carpenter, workshop |
+
+**A rope is used by itself, in an event:** the first try that misses costs nothing (no hurt, no curse, no fight, no stake), and the rope is used up in its place. The event's panel says when there is one in the pack.
+
+**Packing.** On a dungeon's card, under who goes, the town's supplies are listed with how many to take: two for each of the party at most (`SLOTS`). They leave the stores when the party sets out and are the party's, not any one citizen's (`dungeon_runs.pack`, a column the table has had since step 1). **Going home:** what was not used comes back to the stores on any ending but a defeat (in full, even fleeing, where loot is halved; with the walk home where there is one), and a party called back on the road brings it all back. A party that is beaten loses it with the loot.
+
+**In a fight** every citizen on their feet has an ability for each kind in the pack, in a tab of their own (the Pack), all drawing on one pool that the battle stores (the engine's "Supplies": `setup.pool`, `state.pool`), so a stored battle plays back with it and nothing can be used twice. Using one is the citizen's action for the turn; they may still walk. When the fight ends (or is fled) the run's pack is what the pool has left. The board's own mind never uses a supply: "Let them fight" and the simulators leave the pack alone, since it is the player's to spend.
+
+**No new resources.** The five are items and recipes on what exists (timber, food, rare sap), as §8.1 asked.
+
+**What it does to the numbers.** Not simulated (the mind does not use supplies). By design a full pack of eight for a party of four is worth about one rest: four bandages are a third of one citizen's health each. That should make the long road less of a gamble and red a little kinder, which is where the numbers were thinnest. **Watch in play:** whether a pack of eight bandages makes green and yellow trivial; if so, `SLOTS` is one number.
+
+**Not built:** supplies found inside a dungeon (an event's "search the pack" gives wealth and a keepsake, not a supply); better supplies made from dungeon finds; choosing whether to spend the rope on a given miss (it is spent on the first); using a supply on the walk.

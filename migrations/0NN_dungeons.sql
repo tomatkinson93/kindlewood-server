@@ -124,3 +124,25 @@ ON CONFLICT (id) DO NOTHING;
 -- event:   an event's fight while it is being fought: { fight: { enemies, kind, boost }, after: outcome | null }.
 ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS carried JSONB NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS event   JSONB;
+
+-- ── Supplies (2026-11-29; lib/dungeon_supplies.js, DUNGEONS.md §17) ──────────
+-- pack (a column the table has had since step 1, unused until now): what a party
+-- carries from the town's stores: { bandage: 2, rope: 1 }. A row from before
+-- holds '[]', which reads as an empty pack.
+ALTER TABLE dungeon_runs ALTER COLUMN pack SET DEFAULT '{}'::jsonb;
+-- The five supplies are items like any other: made at the workshop (a tonic
+-- at the smelter), kept in the stores, tradeable. No new resources.
+INSERT INTO item_templates (item_key, name, description, icon, category, rarity, rarity_order, quality, equip_slot, stat_bonuses, sell_value, armor_class, item_effects) VALUES
+  ('bandage',       'Bandage',       'Clean cloth, a splint and a pinch of herbs. For a dungeon: heals one citizen a third of their health, and stands a fallen one up.', '🩹', 'misc', 'common',   1, 'basic', NULL, '{}',  6, NULL, NULL),
+  ('field_rations', 'Field Rations', 'Hard bread, cheese and dried fruit in a tin. For a dungeon: everyone on their feet gets back a tenth of their health.',          '🥖', 'misc', 'common',   1, 'basic', NULL, '{}',  6, NULL, NULL),
+  ('tonic',         'Tonic',         'Bitter, and it works. For a dungeon: one citizen''s blows are a fifth stronger for a fight.',                                      '🧪', 'misc', 'uncommon', 2, 'basic', NULL, '{}', 20, NULL, NULL),
+  ('torch',         'Torch',         'Pitch on a stave. For a dungeon: lit in a fight, it lights a dark place for the whole party.',                                     '🕯️', 'misc', 'common',   1, 'basic', NULL, '{}',  4, NULL, NULL),
+  ('rope',          'Rope',          'Thirty feet of it, and a hook. For a dungeon: in an event, the first try that misses costs nothing.',                              '🪢', 'misc', 'common',   1, 'basic', NULL, '{}', 10, NULL, NULL)
+ON CONFLICT (item_key) DO NOTHING;
+INSERT INTO recipes (recipe_key, name, class_key, spec, station, min_level, min_station_level, inputs, output_key, output_qty, base_seconds, base_xp, unlock_node, quality_cap, sort_order) VALUES
+  ('bandage',       'Bandages',      'carpenter', NULL, 'workshop', 1, 1, '{"resources":{"timber":2,"food":6}}',                                   'bandage',       2,  600,  8, NULL, 'basic', 80),
+  ('field_rations', 'Field Rations', 'carpenter', NULL, 'workshop', 1, 1, '{"resources":{"food":20,"timber":2}}',                                  'field_rations', 2,  600,  8, NULL, 'basic', 81),
+  ('torch',         'Torches',       'carpenter', NULL, 'workshop', 1, 1, '{"resources":{"timber":6}}',                                            'torch',         2,  450,  6, NULL, 'basic', 82),
+  ('rope',          'Rope',          'carpenter', NULL, 'workshop', 2, 1, '{"resources":{"timber":8}}',                                            'rope',          1,  900, 12, NULL, 'basic', 83),
+  ('tonic',         'Tonic',         'smelter',   NULL, 'smelter',  2, 1, '{"resources":{"food":10},"items":[{"item_key":"rare_sap","qty":1}]}',   'tonic',         1, 1200, 16, NULL, 'basic', 84)
+ON CONFLICT (recipe_key) DO NOTHING;

@@ -52,7 +52,7 @@ router.get('/:id(\\d+)', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await M.card(req.user.userId, req.params.id)) }); } catch (e) { fail(res, e); }
 });
 router.post('/:id(\\d+)/enter', requireAuth, gate, async (req, res) => {
-  try { res.json({ ok: true, ...(await M.enter(req.user.userId, req.params.id, (req.body || {}).citizen_ids)) }); } catch (e) { fail(res, e); }
+  try { res.json({ ok: true, ...(await M.enter(req.user.userId, req.params.id, (req.body || {}).citizen_ids, (req.body || {}).pack)) }); } catch (e) { fail(res, e); }
 });
 router.post('/admin/map', requireAuth, requireAdmin, async (req, res) => {
   try {
@@ -71,6 +71,14 @@ router.get('/run', requireAuth, async (req, res) => {
 });
 router.post('/run/move', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.move(req.user.userId, (req.body || {}).room)) }); } catch (e) { fail(res, e); }
+});
+// A supply from the party's pack, between rooms: { item, citizen? } (lib/dungeon_supplies.js).
+router.post('/run/use', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await D.useSupply(req.user.userId, (req.body || {}).item, (req.body || {}).citizen)) }); } catch (e) { fail(res, e); }
+});
+// What the town has that a party could pack, and how many each citizen carries.
+router.get('/supplies', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await D.supplies(req.user.userId)) }); } catch (e) { fail(res, e); }
 });
 router.post('/run/choose', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.choose(req.user.userId, (req.body || {}).option)) }); } catch (e) { fail(res, e); }
@@ -104,10 +112,10 @@ router.post('/admin/switch', requireAuth, requireAdmin, async (req, res) => {
 });
 router.post('/admin/test', requireAuth, requireAdmin, async (req, res) => {
   // Every dungeon is fought on the board now (docs/TACTICS.md §8): a run with cards can no longer be started from the game.
-  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startTest(req.user.userId, b.story, b.citizen_ids)) }); } catch (e) { fail(res, e); }
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startTest(req.user.userId, b.story, b.citizen_ids, b.pack)) }); } catch (e) { fail(res, e); }
 });
 router.post('/admin/generate', requireAuth, requireAdmin, async (req, res) => {
-  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startGenerated(req.user.userId, { tier: b.tier, terrain: b.terrain, seed: b.seed }, b.citizen_ids)) }); } catch (e) { fail(res, e); }
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startGenerated(req.user.userId, { tier: b.tier, terrain: b.terrain, seed: b.seed }, b.citizen_ids, b.pack)) }); } catch (e) { fail(res, e); }
 });
 router.post('/admin/sweep', requireAuth, requireAdmin, async (req, res) => {
   try {
