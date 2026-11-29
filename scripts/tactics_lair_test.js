@@ -167,6 +167,24 @@ function tricks() {
   E.endTurn(st);
   ev = E.use(st, 'shoot', 2, 2);
   check(!ev.some(x => x.type === 'counter'), 'a shot from further off is not answered');
+  // Only a blow in melee is answered: not a shot loosed from the next tile, nor a spell, however close.
+  {
+    const close = (ability, where) => {
+      const s2 = battle(board(6, 6), [unit('a', { agility: 90, abilities: [ability] })], [{ ...red, agility: 1 }], { a: where || [2, 3], [red.id]: [2, 2, 'n'] });
+      return { ev: E.use(s2, ability.key, 2, 2), boss: E.unit(s2, red.id), a: E.unit(s2, 'a') };
+    };
+    const shot = close(ab('shoot', { min: 1, max: 4, dmg: 20 })), spell = close(ab('spark', { dmg: 20, school: 'wild' })), touch = close(ab('brand', { dmg: 20, school: 'hearth' })), blast = close(ab('blast', { max: 3, shape: 'burst', radius: 1, dmg: 20 }));
+    const sweep = close(ab('sweep', { min: 0, max: 0, shape: 'around', radius: 1, dmg: 20 })), blow = close(ab('hit', { dmg: 20, school: 'arms' }));
+    check([shot, spell, touch, blast].every(r => r.ev && !r.ev.some(x => x.type === 'counter') && r.a.hp === 200 && r.boss.face === 'n') && E.isBlow(ab('hit')) && !E.isBlow(ab('shoot', { max: 4 })) && !E.isBlow(ab('spark', { school: 'wild' })),
+      'a shot loosed from the next tile is not answered, nor a spell (Wild or Hearth magic), nor a burst: he does not even turn');
+    check([blow, sweep].every(r => r.ev.some(x => x.type === 'counter') && r.a.hp < 200), 'a blow in melee is, and so is a sweep of those beside him');
+    // He was facing away: he turns to whoever struck him, and stays that way.
+    const turn = blow.ev.find(x => x.type === 'face' && x.id === red.id), order = blow.ev.map(x => x.type);
+    check(turn && turn.face === 's' && blow.boss.face === 's' && order.indexOf('face', order.indexOf('hit')) < order.indexOf('counter') && blow.ev.find(x => x.type === 'hit' && !x.counter).side === 'back' && blow.ev.find(x => x.counter).side !== undefined,
+      'struck from behind, he turns to face whoever struck him before he answers, and stays facing them (the blow itself still landed on his back)');
+    const side = close(ab('hit', { dmg: 20 }), [3, 2]);
+    check(side.boss.face === 'e' && side.ev.some(x => x.type === 'face' && x.face === 'e'), 'struck from the side, he turns that way');
+  }
   E.endTurn(st);
   ev = E.use(st, 'hit', 2, 2);
   check(ev.some(x => x.type === 'counter') && !R.countered, 'and he answers every blow, not one a round');

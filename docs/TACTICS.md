@@ -421,6 +421,15 @@ High ground is always stepped (neighbouring tiles never differ by more than a le
 
 **Not built:** bosses that resist a stun or a shove (a stun still costs a boss its turn); a second form; foes that walk again after acting.
 
+## 7c. From the owner's play, 2026-11-29
+
+Four things the owner asked for after playing §7b, all built the same day.
+
+- **Counter and Riposte answer only a blow in melee.** A spell cast from the next tile had been answered. Now what is answered is an ability that reaches one tile and no further (a sweep of those beside the unit counts) and is not Wild or Hearth magic (`isBlow` in the engine). A shot loosed from the next tile, a burst and a spell are not answered, however close.
+- **Whoever answers turns to face the one who struck them,** before the answering blow, and stays that way until their own turn or the next blow they answer. So a boss struck from behind does not keep his back to the party. (The blow that provoked it still landed on his back.)
+- **Placing by dragging.** In the placing step a press on one of the party picks them up; they follow the pointer from tile to tile, snapping to each tile of the party's rows, and a friend on that tile is shown where the two would change places. Let go anywhere else and they go back. Tapping (one of yours, then a tile) still works.
+- **The turn card and the forecast card.** Whose turn it is (or who has been tapped) is a card over the board's lower left, in the manner of the genre: a face (a citizen's head from the villager sheet, a foe's picture or emoji), the name, class and level (a foe: its rank), health, the steps left this turn, statuses and what they hold. It slides in as the turn changes hands. What the chosen action would do is a card over the lower right: a row for each unit it would touch, with their face, the number (−17, +25, 🛡 +8), their health now and after with the stretch that would be lost or gained lit on the bar, and the reasons in words beneath (from behind, in cover, on the shell). There is no chance to hit shown because nothing in these rules misses. The zoom and turn buttons moved to the top right to make room, and the panel below the board no longer holds the unit card, so on a phone it is 60px shorter and the board that much taller.
+
 ## 8. What happened to the cards
 
 **The owner's word, 2026-11-22:** "we can peel away/archive the card combat system we had originally planned, I am confident in tactics replacing it." And on 2026-11-25: "finish up Phase 5". The cards went in three steps.
