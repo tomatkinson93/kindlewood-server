@@ -93,9 +93,9 @@ Everything up to the pre-Phase 1 reviews is on `main` in both repos (server PR 9
 
 **GitHub secrets for the frontend deploy:** `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (optional `FTP_DIR`). Without them the workflow only attaches the built site to the run.
 
-### Which model for what
+### When to stop and review
 
-The owner plans to build with Opus and bring Fable back for judgement calls. Good moments to ask for a Fable review: the end of each phase ("does this still serve the pitch, and what should be cut?"), any change to the numbers in `PHASE_1_LIFE_CYCLE.md` §2, and any request for a new system.
+Good moments for a review of the whole, not just the diff: the end of each phase ("does this still serve the pitch, and what should be cut?"), any change to the numbers in `PHASE_1_LIFE_CYCLE.md` §2, and any request for a new system.
 
 ---
 
@@ -327,14 +327,7 @@ Frozen until after 1.0:
   ```
 
 - No PR unless asked.
-- Commit trailer (from the session's system reminder):
-
-  ```
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-  Claude-Session: <session link>
-  ```
-
-- No model IDs in code or commits.
+- **Commits carry no trailers and no tool names** (the owner, 2026-11-29): no co-author line, no session link, nothing in a message, a branch name, a comment or a doc that says how the code was written. Commits are authored as the owner. Work on the branch `kindlewood-dev`.
 
 ### Server patterns (`kindlewood-server`)
 - **Routes** live in `routes/*.js`. Admin routes use `requireAuth, requireAdmin` (`middleware/admin`, which reads the `ADMIN_USER_IDS` env var).

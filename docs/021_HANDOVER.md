@@ -1,4 +1,4 @@
-# Spec 021 — Handover to Claude Code
+# Spec 021 — Handover
 
 **Read this first, then `docs/021_SPEC_SERVER_TIME_DAY_NIGHT.md`.** Where the two disagree, **this file wins**. It records decisions Scar made after the spec was written.
 
