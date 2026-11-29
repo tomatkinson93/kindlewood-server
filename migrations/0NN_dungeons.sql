@@ -130,8 +130,8 @@ ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS event   JSONB;
 -- carries from the town's stores: { bandage: 2, rope: 1 }. A row from before
 -- holds '[]', which reads as an empty pack.
 ALTER TABLE dungeon_runs ALTER COLUMN pack SET DEFAULT '{}'::jsonb;
--- The five supplies are items like any other: made at the workshop (a tonic
--- at the smelter), kept in the stores, tradeable. No new resources.
+-- The five supplies are items like any other: made by a carpenter at the
+-- workshop, kept in the stores, tradeable. No new resources.
 INSERT INTO item_templates (item_key, name, description, icon, category, rarity, rarity_order, quality, equip_slot, stat_bonuses, sell_value, armor_class, item_effects) VALUES
   ('bandage',       'Bandage',       'Clean cloth, a splint and a pinch of herbs. For a dungeon: heals one citizen a third of their health, and stands a fallen one up.', '🩹', 'misc', 'common',   1, 'basic', NULL, '{}',  6, NULL, NULL),
   ('field_rations', 'Field Rations', 'Hard bread, cheese and dried fruit in a tin. For a dungeon: everyone on their feet gets back a tenth of their health.',          '🥖', 'misc', 'common',   1, 'basic', NULL, '{}',  6, NULL, NULL),
@@ -144,5 +144,7 @@ INSERT INTO recipes (recipe_key, name, class_key, spec, station, min_level, min_
   ('field_rations', 'Field Rations', 'carpenter', NULL, 'workshop', 1, 1, '{"resources":{"food":20,"timber":2}}',                                  'field_rations', 2,  600,  8, NULL, 'basic', 81),
   ('torch',         'Torches',       'carpenter', NULL, 'workshop', 1, 1, '{"resources":{"timber":6}}',                                            'torch',         2,  450,  6, NULL, 'basic', 82),
   ('rope',          'Rope',          'carpenter', NULL, 'workshop', 2, 1, '{"resources":{"timber":8}}',                                            'rope',          1,  900, 12, NULL, 'basic', 83),
-  ('tonic',         'Tonic',         'smelter',   NULL, 'smelter',  2, 1, '{"resources":{"food":10},"items":[{"item_key":"rare_sap","qty":1}]}',   'tonic',         1, 1200, 16, NULL, 'basic', 84)
+  ('tonic',         'Tonic',         'carpenter', NULL, 'workshop', 3, 1, '{"resources":{"food":10},"items":[{"item_key":"rare_sap","qty":1}]}',   'tonic',         1, 1200, 16, NULL, 'basic', 84)
 ON CONFLICT (recipe_key) DO NOTHING;
+-- (A tonic was first put at the smelter; a smelter's recipes make resources and nothing else, so it is the workshop's.)
+UPDATE recipes SET class_key='carpenter', station='workshop', min_level=3 WHERE recipe_key='tonic' AND station='smelter';

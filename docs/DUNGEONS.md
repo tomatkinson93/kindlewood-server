@@ -623,7 +623,7 @@ Step 9 of the build order (§8.1), on the board. Decided by the owner by quiz th
 |---|---|---|---|
 | 🩹 Bandage | One citizen heals a third of their health; a fallen one stands up with as much | The same, on yourself or someone beside you | Carpenter, workshop (two at a time) |
 | 🥖 Field rations | Everyone on their feet heals a tenth | The same, wherever they stand; does not stand the fallen up | Carpenter, workshop (two at a time) |
-| 🧪 Tonic | One citizen strikes a fifth harder in the next fight | The one who drinks it strikes a fifth harder for the rest of this fight | Smelter (needs rare sap) |
+| 🧪 Tonic | One citizen strikes a fifth harder in the next fight | The one who drinks it strikes a fifth harder for the rest of this fight | Carpenter, workshop, level 3 (needs rare sap) |
 | 🕯️ Torch | Not used here | Lights a dark lair for the whole party (the Owl's Hollow). Only offered where it is dark | Carpenter, workshop (two at a time) |
 | 🪢 Rope | Not used here | Not used here | Carpenter, workshop |
 
