@@ -103,6 +103,15 @@ router.post('/run/use', requireAuth, gate, async (req, res) => {
 router.get('/supplies', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.supplies(req.user.userId)) }); } catch (e) { fail(res, e); }
 });
+// A chest has been opened on screen: { run_id, id } (lib/dungeon_loot.js). And the loot table itself.
+router.post('/run/chest', requireAuth, gate, async (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.seenChest(req.user.userId, b.run_id, b.id)) }); } catch (e) { fail(res, e); }
+});
+router.get('/loot', requireAuth, gate, async (req, res) => {
+  try { const L = require('../lib/dungeon_loot'); const DEFS = require('../lib/dungeon_defs');
+    res.json({ ok: true, rarities: L.RARITIES, luck: D.CONFIG.LOOT_LUCK, table: L.table(D.CONFIG.LOOT_LUCK), wooden_in: L.WOODEN_IN,
+      tiers: DEFS.TIER_ORDER.map(k => ({ key: k, name: DEFS.TIERS[k].name, skull: DEFS.TIERS[k].skull })) }); } catch (e) { fail(res, e); }
+});
 router.post('/run/choose', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.choose(req.user.userId, (req.body || {}).option)) }); } catch (e) { fail(res, e); }
 });

@@ -287,6 +287,8 @@ router.get('/', requireAuth, async (req, res) => {
           memorial: memorials[c.id] || null, inheritance: deadExtras[c.id] || null,
         } : {}),
         visible_traits: c.visible_traits || [],
+        // Starred by the player: first wherever citizens are picked (POST /:id/star).
+        starred: !!c.starred,
         revealed_hidden_traits: [],
         ...(careerInfo.get(c.id) || {}),
         born_at: c.born_at,
@@ -354,6 +356,24 @@ router.get('/:id', requireAuth, async (req, res) => {
 // Answer an inheritance (until moments exist): who takes up the dead
 // citizen's things. Settles at once; unanswered, the default heir inherits
 // when the time is up (docs/PHASE_1_LIFE_CYCLE.md §4.8).
+// ── POST /api/citizens/:id/star { on } ───────────────────────────────────
+// A gold star on a citizen: they come first wherever citizens are picked.
+// It changes nothing else about them.
+router.post('/:id/star', requireAuth, async (req, res) => {
+  try {
+    const sRes = await query('SELECT id FROM settlements WHERE user_id=$1', [req.user.userId]);
+    const settlement = sRes.rows[0];
+    if (!settlement) return res.status(404).json({ error: 'No settlement.' });
+    const on = !!(req.body || {}).on;
+    const r = await query(`UPDATE citizens SET starred=$3 WHERE id=$1 AND settlement_id=$2 AND COALESCE(life_stage,'adult') <> 'deceased' RETURNING id, starred`, [Number(req.params.id) || 0, settlement.id, on]);
+    if (!r.rowCount) return res.status(404).json({ error: 'Citizen not found.' });
+    res.json({ ok: true, id: r.rows[0].id, starred: !!r.rows[0].starred });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not change the star.' });
+  }
+});
+
 router.post('/:id/heir', requireAuth, async (req, res) => {
   try {
     const sRes = await query('SELECT id FROM settlements WHERE user_id=$1', [req.user.userId]);

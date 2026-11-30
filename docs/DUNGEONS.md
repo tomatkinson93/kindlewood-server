@@ -756,3 +756,133 @@ Not simulated. A contract adds about a third to a clear's take, so the harder co
 - Quest dungeons in the notice board's own "In Progress" list (they are in the dungeon's window and on the board's cards).
 - A rumour that names what the far dungeon holds, or costs more for a better one.
 - Clan dungeons (§7: not for now).
+
+## 20. Built 2026-11-30: the loot table and chests
+
+Asked for by the owner on 2026-11-30: a loot table with a steady progression (easy dungeons give uncommon things and some rare ones, harder dungeons rarer ones, and the purple and orange things are fairly hard to get), and chests that are opened on a screen of their own. The rules are `lib/dungeon_loot.js`; the proof is `scripts/dungeon_loot_test.js` (26 checks) and section 18 of the frontend's `verify/dungeons_proofs.js`.
+
+### 20.1 Where chests are
+
+A chest holds **one piece of gear**. There are three kinds:
+
+| Chest | Where |
+|---|---|
+| 📦 Wooden | One treasure room in three (which rooms is the dungeon's own, by its seed). |
+| 🧰 Iron-bound | Every elite. |
+| 👑 Gilded | The boss, so every clear. |
+
+This is on top of what those rooms gave before (wealth and materials; an elite's keepsake). The piece of gear a boss chest used to hold by rote (`GEAR` in `lib/dungeon_gen.js`) is gone: the gilded chest's roll takes its place. An event's own treasure and fight leave no chest.
+
+### 20.2 The table
+
+The chance of each rarity, in hundredths, by the dungeon's skull and the kind of chest.
+
+**👑 Gilded (the boss)**
+
+| Skull | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 🟢 Easy | 20 | 62 | 18 | – | – |
+| 🟡 Moderate | 8 | 55 | 34 | 3 | – |
+| 🟠 Hard | – | 38 | 50 | 11 | 1 |
+| 🔴 Deadly | – | 18 | 56 | 23 | 3 |
+| 🟣 Nightmare | – | 5 | 50 | 37 | 8 |
+
+**🧰 Iron-bound (an elite)**
+
+| Skull | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 🟢 | 40 | 50 | 10 | – | – |
+| 🟡 | 25 | 53 | 21 | 1 | – |
+| 🟠 | 10 | 48 | 37 | 5 | – |
+| 🔴 | 4 | 34 | 49 | 12 | 1 |
+| 🟣 | – | 22 | 52 | 23 | 3 |
+
+**📦 Wooden (a treasure room)**
+
+| Skull | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 🟢 | 60 | 37 | 3 | – | – |
+| 🟡 | 42 | 48 | 10 | – | – |
+| 🟠 | 25 | 52 | 21 | 2 | – |
+| 🔴 | 12 | 48 | 34 | 6 | – |
+| 🟣 | 4 | 38 | 44 | 13 | 1 |
+
+What the rows keep to (the tests check each): every skull up, rare-and-better is likelier and common never more likely; a better chest is a better chance at every skull; nothing purple or orange from an easy dungeon; no legendary below a hard one; and legendary is 8 in a hundred at the very top.
+
+**What a rarity can be** (`POOL`; a piece is left out where a database does not have it, and a rarity with nothing gives the next one down):
+
+- **Common:** iron dagger, wooden buckler, iron sword, shortbow, oak staff, ember lantern, silver ring, and the five tools (hoe, plane, pick, axe, hammer).
+- **Uncommon:** chainmail, iron shield, war hammer, scale mail, longbow, rowan staff, brass hearth-lantern, the four trade charms, fisher's rod, obsidian axe, pack frame.
+- **Rare:** steel sword, halberd, falchion, composite bow, plate armour, tower shield, obsidian blade, gem pendant, moonsilver charm, gemset ring, healer's satchel, signet ring, gold chalice.
+- **Epic:** mithril blade, mithril mail, moonsilver circlet, gilded crown.
+- **Legendary:** heartwood bow, heartwood staff, the Everburning Lantern, the Heart of the Mountain.
+
+**Luck.** `DUNGEON_LOOT_LUCK` (Dev Tools → Life → Dungeons; 1 to begin with) multiplies the chance of the two rarest kinds, taking it from the commonest. It cannot make a chance where the table has none. This is the place for research or a building to weigh the odds one day.
+
+**The roll is the room's own:** the dungeon's seed, the town, the floor, the room and the kind of chest. It is the same whenever it is asked for, so nothing is gained by opening a chest again; two towns in the same dungeon get different pieces.
+
+The table can be read in the game: The Road → Dungeons → **What chests hold**.
+
+### 20.3 Opening one
+
+What a chest holds is **settled the moment it is found** and goes into what the run carries then. The opening is a show, so closing the window, or the game, loses nothing.
+
+1. The chest sits large in the middle of the screen, rocking from side to side and hopping. Nothing on the screen says how rare its piece is.
+2. Tapped (or Enter), it squashes, the lid is thrown back, the lock drops off and light pours out.
+3. A reel of **shadowed** pieces runs in the light, fast, then slower. The server sends the reel: pieces of every rarity (the rare ones seldom, to tease), never the same twice running, ending on what was won.
+4. The last shadow holds a breath, then takes its colour: the piece, its name and its rarity.
+5. **Take it.**
+
+**The rarer, the bigger the show:**
+
+| | Reel | Sparks | Rays | Rings | Flash | The screen shakes |
+|---|---|---|---|---|---|---|
+| Common | 2.4 s | 8 | – | – | – | – |
+| Uncommon | 2.9 s | 14 | faint | – | – | – |
+| Rare | 3.3 s | 24 | yes | 1 | – | – |
+| Epic | 3.8 s | 40 | strong | 2 | yes | – |
+| Legendary | 4.2 s | 70 | full, turning faster | 3, twice | yes | yes |
+
+**Skip** (or Escape) goes straight to the reveal. For players who ask their device for less motion there is no reel and no sparks: the chest is open and says what it held.
+
+**When.** On the path screen, never over a battle: a chest from a fight is opened when the battle is left. The battle's last screen says "an iron-bound chest, still shut". Until a chest has been opened its piece is left out of the lists of what the run carries, so they do not give it away. Chests wait one behind another if there are several. The server is told when one has been opened (`POST /api/dungeons/run/chest`), so it is not shown again on another device.
+
+Dev Tools → 💀 Dungeons → **Chests** opens a showing at each rarity (nothing is given).
+
+### 20.4 What it does to the numbers
+
+Not simulated. A gilded chest is worth about 65 wealth at green (mostly uncommon gear) and about 220 at purple by sale value, against a clear's budget of 120 and 1,600 (`DUNGEON_CONTENT.md` §8.2): at green it is a real part of the take, at purple it is the chance of the piece that matters, not its sale value. **Watch:** whether common pieces from a wooden chest at green feel like nothing (they sell for 12 to 35).
+
+### 20.5 Not built
+
+- Pieces only a dungeon gives (named gear), and a rarity above legendary.
+- A chest for a quest's reward (a contract pays wealth; the story pays what it says).
+- Sound made for it (it borrows the fishing reel and a card's flip).
+- Research that changes the luck number.
+
+## 21. Built 2026-11-30: the dungeon, full screen
+
+Decided by the owner on 2026-11-30. The dungeon's window is the whole screen (`KWWindow` size `full`, with no margin). On a screen at least 1,000 px wide the run is three columns:
+
+| Left | Middle | Right |
+|---|---|---|
+| The party, one under another, with faces, health and bonds. Under them, what they carry: blessings and curses, keepsakes, the pack, the chests opened. | The path, taller than it was (the rooms are bigger). At the door, the omen's cards above it. | This room: what happened, the talk by the fire, what it wants (a rest, an event, a fight). With nothing to decide, **the ways on**: a button for each, saying what the room is and who is in it. |
+
+Along the foot, always in view: what the run carries, and **Turn back**.
+
+Narrower than that, and on every phone, the four parts stack in the same order (the party, the path, the room, what they carry), as before. The road there and the ending are one column, no wider than a page.
+
+What it is for: nothing scrolls on a desktop any more (the talk scene and an event used to push the party off the top), and going from the path into a battle and back no longer changes the size of the screen.
+
+## 22. Built 2026-11-30: choosing a party
+
+Asked for by the owner on 2026-11-30. Wherever a dungeon's party is chosen (the tavern's board, and a dungeon's panel on the map) there is one picker (`KWCrew` in the frontend's `js/citizen-picker.js`):
+
+- **Search** by name, as it is typed.
+- **Show one class** (each class the free adults have, with how many), or only the **fighters** (guards, archers, wizards, hearthkeepers).
+- **Order** by level in their trade (to begin with) or by name.
+- Each citizen shows their class and level.
+- A **gold star** on each. Starred citizens are always listed first, here and in the tavern's own picker for solo and party quests. The star is kept by the server (`citizens.starred`; `POST /api/citizens/:id/star`), so it is the same on every device. It changes nothing else about the citizen.
+- Those already chosen are listed before everyone, whatever is being searched or shown.
+
+**Not built:** the star in the citizens' own panels, and the filters in the tavern's solo and party pickers (they have the star's order only).

@@ -173,3 +173,10 @@ CREATE TABLE IF NOT EXISTS dungeon_rumours (
   heard_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (settlement_id, day)
 );
+
+-- ── Chests (2026-11-30; lib/dungeon_loot.js, DUNGEONS.md §20) ──
+-- The chests a run has found: [{ id, kind, floor, room, tier, item, name, icon, rarity, reel, seen }]. What a
+-- chest holds is settled when it is found; `seen` is whether the screen has opened it yet.
+ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS chests JSONB NOT NULL DEFAULT '[]'::jsonb;
+-- A citizen the player has starred: they come first wherever citizens are picked (routes/citizens.js).
+ALTER TABLE citizens ADD COLUMN IF NOT EXISTS starred BOOLEAN NOT NULL DEFAULT FALSE;

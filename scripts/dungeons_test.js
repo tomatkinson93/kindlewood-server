@@ -95,11 +95,11 @@ function part1() {
   check(every(f => f.rooms.filter(r => r.type === 'treasure').every(t => t.loot.wealth >= 5 && t.loot.items.length === 1 && t.loot.items[0].qty >= 1)), 'every treasure room holds wealth and a material of the land');
   check(every(f => f.rooms.filter(r => DEFS.FIGHTS.includes(r.type)).every(r => r.enemies.length >= 2 && r.enemies.length <= 4)), 'every fight has two to four creatures');
   check(every((f, d) => f.rooms.filter(r => r.type === 'boss').every(r => r.enemies.length === (['green', 'yellow'].includes(d.tier) ? 2 : 3) && r.standin === true && r.boost.hp === 1) && !!d.clear.wealth), 'the boss has one companion at green and yellow and two from orange up; with no boss in the list a boosted stand-in, and a chest behind it');
-  check(gen(5, 'green', 'forest').clear.items[0].item === 'rare_sap' && gen(5, 'purple', 'ruins').clear.items.some(i => i.item === 'ancient_blueprint' && i.qty === 2) && gen(5, 'orange', 'hills').clear.items.some(i => i.item === 'hunters_dagger')
-    && gen(5, 'purple', 'hills').clear.items.some(i => i.item === 'dragon_tooth') && gen(5, 'purple', 'hills').clear.items.some(i => i.item === 'dragonscale_armour'),
-    "the boss chest by skull and land, as the content plan has it: sap in a green forest, blueprints in purple ruins, a hunter's dagger at orange, dragon teeth and dragonscale in purple hills");
+  check(gen(5, 'green', 'forest').clear.items[0].item === 'rare_sap' && gen(5, 'purple', 'ruins').clear.items.some(i => i.item === 'ancient_blueprint' && i.qty === 2) && !gen(5, 'orange', 'hills').clear.items.some(i => Object.values(GEN.GEAR).flat().includes(i.item))
+    && gen(5, 'purple', 'hills').clear.items.some(i => i.item === 'dragon_tooth') && !gen(5, 'purple', 'hills').clear.items.some(i => i.item === 'dragonscale_armour'),
+    "the boss chest's materials by skull and land, as the content plan has it: sap in a green forest, blueprints in purple ruins, dragon teeth in purple hills; its gear is rolled from the loot table now, not written in");
   const few = GEN.generate({ seed: 5, tier: 'purple', terrain: 'hills', creatures: CREATURES, items: GEN.SURE_KEYS });
-  check(few.clear.items.some(i => i.item === 'cut_gem') && few.clear.items.some(i => i.item === 'steel_sword') && !JSON.stringify(few).includes('dragon') && !JSON.stringify(few).includes('beast_horn'),
+  check(few.clear.items.some(i => i.item === 'cut_gem') && !few.clear.items.some(i => i.item === 'steel_sword') && !JSON.stringify(few).includes('dragon') && !JSON.stringify(few).includes('beast_horn'),
     'where a database lacks one of those items, the next on the list is given instead: nothing promised is missing');
   check(GEN.LOOT_KEYS.every(k => GEN.WORTH[k] != null || Object.values(GEN.GEAR).flat().includes(k)) && Object.values(GEN.MATERIALS).every(m => Object.values(m).every(l => GEN.SURE_KEYS.includes(l[l.length - 1]))) && Object.values(GEN.GEAR).every(l => GEN.SURE_KEYS.includes(l[l.length - 1])),
     'every preference list ends in an item every database has');
@@ -596,7 +596,7 @@ async function part2() {
     await TU.setSwitch('dungeons.on', true);
     await api(g, 'POST', '/api/dungeons/run/leave');
     const nums = (await TU.lifeAll()).filter(n => n.group === 'Dungeons');
-    check(nums.length === 16 && nums.some(n => n.key === 'DUNGEON_RUMOUR_COST') && nums.some(n => n.key === 'DUNGEON_OMEN_BLESSING') && nums.some(n => n.key === 'DUNGEON_WALK_SECS') && nums.filter(n => /^DUNGEON_FOE_(HP|POW)_/.test(n.key)).length === 10 && !nums.some(n => /^DUNGEON_(HP|STR)_|^DUNGEON_REST$/.test(n.key)),
+    check(nums.length === 17 && nums.some(n => n.key === 'DUNGEON_LOOT_LUCK') && nums.some(n => n.key === 'DUNGEON_RUMOUR_COST') && nums.some(n => n.key === 'DUNGEON_OMEN_BLESSING') && nums.some(n => n.key === 'DUNGEON_WALK_SECS') && nums.filter(n => /^DUNGEON_FOE_(HP|POW)_/.test(n.key)).length === 10 && !nums.some(n => /^DUNGEON_(HP|STR)_|^DUNGEON_REST$/.test(n.key)),
       "thirteen dungeon numbers are tunable from Dev Tools: each skull's foe health and power, the rest, the flight and the idle hours");
     await TU.setLife('DUNGEON_FOE_HP_GREEN', 0.8);
     const g2 = await player('Tuned');
