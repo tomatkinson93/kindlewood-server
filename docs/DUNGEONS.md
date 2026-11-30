@@ -687,3 +687,72 @@ Not simulated (the run simulator does not walk the run's own code). By design: a
 - A talk with more than three lines, or lines that know the citizens' careers and traits.
 - Research or a building that weighs the omen's odds.
 - An omen for the hand-written test dungeons.
+
+## 19. Built 2026-11-30: dungeons from the tavern's board
+
+Step 7 (§7). Decided by the owner on 2026-11-30: contracts, a story chain and rumours in the first round; each quest's dungeon is a set walk away; a contract pays wealth on a clear, a story chapter wealth and a fixed item, and the last chapter gives the party a name in the town's chronicle. The rules are `lib/dungeon_quests.js`; the proof is `scripts/dungeon_quests_test.js` (35 checks) and section 17 of the frontend's `verify/dungeons_proofs.js`.
+
+**Where it is.** The Road → Dungeons, and a third button on the notice board beside Solo Quests and Party Expeditions. One window: The Lantern Road at the top, the day's two contracts, and the rumour. Choosing a card opens "Who goes?": each free adult is a button to press in or out (fighters first), then the pack, then **Send them**.
+
+### 19.1 What a quest's dungeon is
+
+A row in `dungeons` with `source = 'quest'`, for one town (`settlement_id`), not on the map. `quest` says what it is: `{ kind, title, tiles, reward, chapter, of, outro, honour }`. Everything else is an ordinary run (§3): the omen at the door, the path, the fights on the board, supplies, bonds, the four endings.
+
+| | |
+|---|---|
+| The walk | The quest says how far off its dungeon is (`quest.tiles`). The party walks there and home at the usual pace (`DUNGEON_WALK_SECS` a tile), and can be called back on the road, as for a map dungeon (§15). It is not drawn on the map: it is off it. |
+| The reward | Paid on a **clear** only, on top of what was found. It is carried home with the rest, and lost with it on nothing (a clear cannot be a defeat). Turning back, fleeing or losing pays nothing. |
+| One party at a time | As everywhere: a town with a party in any dungeon cannot send another. |
+| Another town's | Each town has its own. One town cannot walk into another's. |
+
+### 19.2 Contracts
+
+Two a day for each town, turning over with the board (00:00 UTC by the game's clock): an **easier** one (green three times in five, else yellow) and a **harder** one (orange half the time, red 35%, purple 15%). Each is a generated dungeon (§5.3) of any land, three to eight tiles off, with a line saying who is paying. What the day's two are is settled by the town and the day, so it is the same whenever the board is looked at.
+
+| Skull | A clear pays |
+|---|---|
+| 🟢 | 40 wealth |
+| 🟡 | 80 |
+| 🟠 | 150 |
+| 🔴 | 260 |
+| 🟣 | 420 |
+
+About a third again of what a clear finds (`DUNGEON_CONTENT.md` §8.2). **One go at each**, however it ends. A contract nobody took is deleted a day after the board turned.
+
+### 19.3 The Lantern Road
+
+A story in three chapters, hand-written, given by Maren Tallowick the lamplighter: the lamps along the old road are going out. Each chapter is a dungeon; clearing one opens the next; each is cleared **once per town**.
+
+| | Skull, land | Off | At the end | A clear pays |
+|---|---|---|---|---|
+| 1. The Dark Mile | 🟢 plains, one floor | 4 tiles | Redtooth, who has been burning the road's oil | 50 wealth, a Brass Hearth-lantern |
+| 2. The Drowned Lamps | 🟡 river, one floor | 6 | Old Snapjaw, who keeps what shines | 110 wealth, a Moonsilver Charm |
+| 3. The First Flame | 🟠 ruins, two floors | 8 | the Hollow King, who has been calling the lamps home | 220 wealth, the Everburning Lantern, and the name |
+
+- A chapter that goes badly (turned back, fled, lost) is closed for the day and **on the board again when it turns over**: a story must not be something a town can fail for good.
+- Each chapter's ending is written into the town's chronicle in the story's own words. The last adds: "From that day the town called them **the Lantern-keepers**."
+- The board shows a lamp for each chapter: lit once it is done, glowing while it is the one on the board.
+- The layouts are in `lib/dungeon_quests.js` `CHAPTERS`, in the shape §5.1 checks, with event rooms, an elite in chapters 2 and 3, and each land's own boss (so its lair and its trick: `TACTICS.md` §7b). A chapter's dungeon is copied into its row when it goes on the board, so a later edit does not change one under way.
+
+*The Everburning Lantern is legendary gear at an orange skull.* On purpose: it is once per town, at the end of three dungeons. Watch whether it is too much.
+
+### 19.4 A rumour
+
+Once a day, for a little wealth (`DUNGEON_RUMOUR_COST`, 25): buy a round and hear of a **map** dungeon further off than word usually travels. Word reaches a town of dungeons within 8 tiles (§13); a rumour is of one 9 to 16 tiles off (`lib/dungeon_map.js` `FAR`), the nearest the town has not heard of this way and has not been to, with at least half a day left. If there is none, one is put on the map 9 to 12 tiles off for the rumour to be about (it is everyone's, like any map dungeon). Its tile is lit on the town's map, and **the town may walk to it** though it is beyond the usual reach: the walk is as long as the road (16 tiles is eight minutes each way). A town that did not hear the rumour cannot walk that far.
+
+A town that cannot pay is not charged; a town not on the map hears nothing.
+
+### 19.5 Dev Tools
+
+💀 Dungeons → **The tavern's board**: "New contracts and rumour" puts today's up again; "Start The Lantern Road again" forgets the chapters cleared.
+
+### 19.6 What it does to the numbers
+
+Not simulated. A contract adds about a third to a clear's take, so the harder contract is where the wealth is; the story's three chapters together pay 380 wealth and three pieces of gear, once.
+
+### 19.7 Not built
+
+- A second story, or a chapter with rooms only it has (its own events, a boss of its own).
+- Quest dungeons in the notice board's own "In Progress" list (they are in the dungeon's window and on the board's cards).
+- A rumour that names what the far dungeon holds, or costs more for a better one.
+- Clan dungeons (§7: not for now).

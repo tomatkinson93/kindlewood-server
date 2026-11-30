@@ -152,3 +152,24 @@ UPDATE recipes SET class_key='carpenter', station='workshop', min_level=3 WHERE 
 -- ── The omen at the door (2026-11-29; lib/dungeon_bonds.js, DUNGEONS.md §18) ──
 -- omen: the card the party drew before going in, and the two it did not: { picked, cards: [mark keys] }.
 ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS omen JSONB;
+
+-- ── Quest dungeons (2026-11-30; lib/dungeon_quests.js, DUNGEONS.md §19) ──
+-- A dungeon taken from the tavern's board is one town's (settlement_id), not
+-- on the map (q, r NULL). `quest` says what it is: { kind: 'contract' |
+-- 'story', title, tiles (how far off: the walk), reward: { wealth, items },
+-- chapter, of, outro, honour }. quest_key names it on the board
+-- ('contract:<day>:<slot>', 'story:<chapter>:<day>'): one row a town for each.
+ALTER TABLE dungeons ADD COLUMN IF NOT EXISTS settlement_id INTEGER REFERENCES settlements(id) ON DELETE CASCADE;
+ALTER TABLE dungeons ADD COLUMN IF NOT EXISTS quest JSONB;
+ALTER TABLE dungeons ADD COLUMN IF NOT EXISTS quest_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dungeons_quest ON dungeons (settlement_id, quest_key) WHERE source = 'quest';
+-- A rumour bought at the tavern: one a day for each town, and the far dungeon it told of. A town that heard of a
+-- dungeon this way may walk to it though it is beyond the usual reach (dungeon_sightings.rumour).
+ALTER TABLE dungeon_sightings ADD COLUMN IF NOT EXISTS rumour BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS dungeon_rumours (
+  settlement_id INTEGER NOT NULL REFERENCES settlements(id) ON DELETE CASCADE,
+  day           TEXT NOT NULL,
+  dungeon_id    INTEGER,
+  heard_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (settlement_id, day)
+);

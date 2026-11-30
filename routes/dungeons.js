@@ -11,6 +11,9 @@
 //    POST /run/choose     { option }  answer a rest room or a landing ('rest', 'deeper')
 //    POST /run/leave      turn back (between rooms): keep everything
 //    POST /run/flee       leave a fight: the run ends, half the loot is kept
+//    GET  /quests         the tavern board's dungeons: contracts, the story, the rumour (lib/dungeon_quests.js)
+//    POST /quests/accept  { key, citizen_ids, pack }  send a party to one of them
+//    POST /quests/rumour  buy the day's rumour of a dungeon further off
 //
 //  While the switch `dungeons.on` is off, only admins may use these.
 //
@@ -25,6 +28,7 @@
 //    POST /admin/win             win the open fight outright (to walk a path quickly)
 //    POST /admin/arrive          the walk is over now (to the door, or home)
 //    POST /admin/map             { expire? }  put dungeons on the map now (first sending every one away, with expire)
+//    POST /admin/quests/reset    { story? }   today's contracts and rumour again (and the story from its first chapter)
 //
 //  Fights are battles on the board, played through /api/tactics (battles/:id/act).
 // ══════════════════════════════════════════════════════════════════════════
@@ -60,6 +64,21 @@ router.post('/admin/map', requireAuth, requireAdmin, async (req, res) => {
     const made = await M.spawn();
     res.json({ ok: true, gone, made, told: await M.tell(), live: (await M.live()).length });
   } catch (e) { fail(res, e); }
+});
+
+// ── Dungeons from the tavern's board (docs/DUNGEONS.md §19) ──
+const Q = require('../lib/dungeon_quests');
+router.get('/quests', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await Q.board(req.user.userId)) }); } catch (e) { fail(res, e); }
+});
+router.post('/quests/accept', requireAuth, gate, async (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, ...(await Q.accept(req.user.userId, b.key, b.citizen_ids, b.pack)) }); } catch (e) { fail(res, e); }
+});
+router.post('/quests/rumour', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await Q.rumour(req.user.userId)) }); } catch (e) { fail(res, e); }
+});
+router.post('/admin/quests/reset', requireAuth, requireAdmin, async (req, res) => {
+  try { res.json({ ok: true, ...(await Q.reset(req.user.userId, { story: !!(req.body || {}).story })) }); } catch (e) { fail(res, e); }
 });
 
 router.get('/run', requireAuth, async (req, res) => {
