@@ -26,7 +26,7 @@ function part1() {
   check(opts.filter(o => o.try).every(o => ['strength', 'agility', 'endurance', 'intelligence', 'charisma'].includes(o.try.stat) && o.try.base >= 30 && o.try.base <= 60 && o.try.good.length && o.try.tag)
     && new Set(opts.filter(o => o.try).flatMap(o => o.try.good)).size >= 15, 'every try names a stat and the careers it suits; between them the events have a use for most careers', [...new Set(opts.filter(o => o.try).flatMap(o => o.try.good))].length + ' careers');
   check(evs.every(([, e]) => e.options.some(o => !o.cost)), 'no event can only be answered with coin');
-  check(Object.values(EV.MARKS).every(m => ['blessing', 'curse'].includes(m.kind) && m.name && m.icon && m.says && (m.party || m.foes || m.start)) && Object.values(EV.MARKS).some(m => m.kind === 'blessing') && Object.values(EV.MARKS).some(m => m.kind === 'curse') && EV.MARKS.spores.fights === 1,
+  check(Object.values(EV.MARKS).every(m => ['blessing', 'curse'].includes(m.kind) && m.name && m.icon && m.says && (m.party || m.foes || m.start || m.edge)) && Object.values(EV.MARKS).some(m => m.kind === 'blessing') && Object.values(EV.MARKS).some(m => m.kind === 'curse') && EV.MARKS.spores.fights === 1,
     'blessings and curses: each changes the party\'s stats, the foes\' numbers or how a fight starts; one lasts a single fight');
   check(Object.keys(EV.KEEPSAKES).length === 6 && Object.values(EV.KEEPSAKES).every(k => k.name && k.icon && k.says && (k.start || k.after || k.rest || k.luck)), 'six keepsakes, each with something it does', Object.values(EV.KEEPSAKES).map(k => k.name).join(', '));
 
@@ -138,7 +138,7 @@ async function part2() {
   const evRoom = (id, key) => ({ id, type: 'event', event: key, loot: LOOT, groups: GROUPS });
   async function dungeon(rooms, seed) {
     const line = rooms.concat([{ id: 'boss', type: 'boss', enemies: ['rat_cutpurse'] }]).map((r, i, all) => ({ ...r, step: i + 1, lane: 2, next: all[i + 1] ? [all[i + 1].id] : [] }));
-    const layout = { name: 'A Test of Events', tier: 'green', terrain: 'forest', intro: '', boss: 'a rat', floors: [{ rooms: line }], clear: { wealth: 10, items: [] } };
+    const layout = { name: 'A Test of Events', tier: 'green', terrain: 'forest', omen: false, intro: '', boss: 'a rat', floors: [{ rooms: line }], clear: { wealth: 10, items: [] } };
     return (await q(`INSERT INTO dungeons (source, terrain, tier, seed, layout) VALUES ('test','forest','green',$1,$2) RETURNING *`, [seed, JSON.stringify(layout)])).rows[0];
   }
   const runRow = async p => (await q(`SELECT * FROM dungeon_runs WHERE settlement_id=$1 ORDER BY id DESC LIMIT 1`, [p.sid])).rows[0];

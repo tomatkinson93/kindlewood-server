@@ -361,7 +361,7 @@ This is the larger part of the work.
 6. Events, rest rooms, blessings and curses; reviving; chronicle lines. **Events, blessings, curses and keepsakes built 2026-11-29 (§16).**
 7. Quest dungeons: story format, rumours.
 8. Content and tuning.
-9. Supplies and their crafting recipes (the extended part).
+9. Supplies and their crafting recipes (the extended part). **Built 2026-11-29 (§17).**
 
 ## 10. Tests
 
@@ -614,3 +614,275 @@ Not simulated: the run simulator walks past events as it walked past treasure, s
 - Chronicle lines for notable event outcomes.
 - Events that read a trait (only careers and stats so far), and events particular to a land.
 - A dungeon-wide effect of an event ("the next fight has one more minion", "skip to the boss").
+
+## 17. Built 2026-11-29: supplies
+
+Step 9 of the build order (§8.1), on the board. Decided by the owner by quiz the same day: **usable between rooms and in fights**, **five to begin with, reworked** (a torch and a rope as §8.1 had them no longer fit: rooms are always visible, and events are rolled), and **two for each citizen**. The catalogue and the rules are `lib/dungeon_supplies.js`; the proof is `scripts/dungeon_supplies_test.js` (35 checks) and section 15 of the frontend's `verify/dungeons_proofs.js`.
+
+| Supply | Between rooms (free) | In a fight (the citizen's action) | Made by |
+|---|---|---|---|
+| 🩹 Bandage | One citizen heals a third of their health; a fallen one stands up with as much | The same, on yourself or someone beside you | Carpenter, workshop (two at a time) |
+| 🥖 Field rations | Everyone on their feet heals a tenth | The same, wherever they stand; does not stand the fallen up | Carpenter, workshop (two at a time) |
+| 🧪 Tonic | One citizen strikes a fifth harder in the next fight | The one who drinks it strikes a fifth harder for the rest of this fight | Carpenter, workshop, level 3 (needs rare sap) |
+| 🕯️ Torch | Not used here | Lights a dark lair for the whole party (the Owl's Hollow). Only offered where it is dark | Carpenter, workshop (two at a time) |
+| 🪢 Rope | Not used here | Not used here | Carpenter, workshop |
+
+**A rope is used by itself, in an event:** the first try that misses costs nothing (no hurt, no curse, no fight, no stake), and the rope is used up in its place. The event's panel says when there is one in the pack.
+
+**Packing.** On a dungeon's card, under who goes, the town's supplies are listed with how many to take: two for each of the party at most (`SLOTS`). They leave the stores when the party sets out and are the party's, not any one citizen's (`dungeon_runs.pack`, a column the table has had since step 1). **Going home:** what was not used comes back to the stores on any ending but a defeat (in full, even fleeing, where loot is halved; with the walk home where there is one), and a party called back on the road brings it all back. A party that is beaten loses it with the loot.
+
+**In a fight** every citizen on their feet has an ability for each kind in the pack, in a tab of their own (the Pack), all drawing on one pool that the battle stores (the engine's "Supplies": `setup.pool`, `state.pool`), so a stored battle plays back with it and nothing can be used twice. Using one is the citizen's action for the turn; they may still walk. When the fight ends (or is fled) the run's pack is what the pool has left. The board's own mind never uses a supply: "Let them fight" and the simulators leave the pack alone, since it is the player's to spend.
+
+**No new resources.** The five are items and recipes on what exists (timber, food, rare sap), as §8.1 asked.
+
+**What it does to the numbers.** Not simulated (the mind does not use supplies). By design a full pack of eight for a party of four is worth about one rest: four bandages are a third of one citizen's health each. That should make the long road less of a gamble and red a little kinder, which is where the numbers were thinnest. **Watch in play:** whether a pack of eight bandages makes green and yellow trivial; if so, `SLOTS` is one number.
+
+**Not built:** supplies found inside a dungeon (an event's "search the pack" gives wealth and a keepsake, not a supply); better supplies made from dungeon finds; choosing whether to spend the rope on a given miss (it is spent on the first); using a supply on the walk.
+
+## 18. Built 2026-11-30: bonds in the party, the talk by the fire, the omen at the door
+
+Asked for by the owner on 2026-11-29: kinship while dungeoning (a slight buff for each of a bound pair, an indicator that says what it does, and a buff for standing side by side); a little scene at a rest where two of the party talk, on a topic the player picks, tied to the town's own mechanic; and a blessing or a curse at the start of every dungeon, drawn from cards shown face down, with the odds something research can weigh later. The rules are `lib/dungeon_bonds.js` and the engine's "Bonds"; the proof is `scripts/dungeon_bonds_test.js` (26 checks) and section 16 of the frontend's `verify/dungeons_proofs.js`.
+
+### 18.1 Bonds
+
+Two of a party are **bound** if they are partners, kin (a parent and child, or siblings), or close friends (the town's own score of 60 or more between them: `lib/social.js`). The strongest tie counts. It is read from the town as it is each time it is needed, so two who become close on the run are bound from the next room.
+
+| | What it is worth |
+|---|---|
+| In the party | Each of the two has a little more health for as long as both are in the party: partners 6%, kin 4%, close friends 3%. No one has more than 12% from all their bonds. |
+| Side by side | Standing beside someone they are bound to (who is on their feet), a citizen takes a tenth less from every hit. |
+
+**Where it shows.** On the path: each of the party has a face, and under it a chip for each one they are bound to, with the health it adds. In a battle: the placing panel names each bound pair; a citizen's card carries the bond (lit while they stand side by side) and their list says what it does; a forecast and a hit say "side by side"; and a soft tether is drawn on the board between two who are bound and adjacent.
+
+*Dungeons only, so far.* A quest's battle does not read bonds.
+
+### 18.2 The talk by the fire
+
+A rest now offers two things: rest in full (as before), or **let two of them talk**. The talk is the town's own Talk to… (§`lib/social.js`): the same sixteen topics, each citizen's same three likes and one dull topic, the same chance of getting along (a half, more if the listener or the speaker likes the topic, less if either finds it dull, a little more for a Charming speaker). The player taps two of the party (the first speaks) and a topic; what the town has already learned of what each likes is marked on the topics.
+
+- **Everyone rests half as much** as a full rest (the fallen stand up, as at any rest).
+- **If they get along** their bond grows by 6 (twice a town chat's 3: a night by a fire in a place like this counts for more), each is a little happier, **the two of them rest in full**, and the town's chronicle remembers it.
+- **If not,** the bond slips by 2.
+- Either way what each thinks of the topic is now known in the town, as after any chat.
+- It does not use up a citizen's one chat a day in town, and a talk never makes or unmakes partners (the town's simulation does that).
+- The roll is the room's own (the dungeon, the town and the room), so it is the same whenever it is asked for.
+
+The scene: the two of them either side, with their faces, three things said in turn (an opening for each topic; an answer that shows how the listener took it), and what came of it. It stays until the party walks on.
+
+### 18.3 The omen
+
+At the door of a dungeon, before the party can walk in, it **draws one of three cards**, face down. Each is a blessing or a curse that lasts the run (from §16.2's list: four blessings and four curses, never the same one twice among the three). The card drawn turns over, then the two that were not, so the player sees what else there was. What the three hold is settled by the dungeon and the town, not by which is picked, so there is nothing to draw again; a different town at the same door has different cards.
+
+**The odds** are one number: `DUNGEON_OMEN_BLESSING` (Dev Tools → Life → Dungeons), the chance that a card is a blessing, three in five to begin with. That is the place for research, a building or a keepsake to weigh them one day.
+
+A dungeon on the map or one the generator makes from Dev Tools begins with an omen. The hand-written test dungeons do not (a layout may say `omen: false`).
+
+### 18.4 What it does to the numbers
+
+Not simulated (the run simulator does not walk the run's own code). By design: a bound pair is worth about one more hit taken over a run; the omen is a blessing three times in five and the curses are mild (one or two points of a stat, or a tenth more health on the foes), so on balance it leans the party's way. **Watch in play:** whether a party of four who are all bound (12% health each, and a tenth off nearly every hit if they bunch up) makes the board too safe; bunching is also what a burst punishes, which may be balance enough.
+
+### 18.5 Not built
+
+- Bonds in a quest's battle.
+- A talk with more than three lines, or lines that know the citizens' careers and traits.
+- Research or a building that weighs the omen's odds.
+- An omen for the hand-written test dungeons.
+
+## 19. Built 2026-11-30: dungeons from the tavern's board
+
+Step 7 (§7). Decided by the owner on 2026-11-30: contracts, a story chain and rumours in the first round; each quest's dungeon is a set walk away; a contract pays wealth on a clear, a story chapter wealth and a fixed item, and the last chapter gives the party a name in the town's chronicle. The rules are `lib/dungeon_quests.js`; the proof is `scripts/dungeon_quests_test.js` (35 checks) and section 17 of the frontend's `verify/dungeons_proofs.js`.
+
+**Where it is.** The Road → Dungeons, and a third button on the notice board beside Solo Quests and Party Expeditions. One window: The Lantern Road at the top, the day's two contracts, and the rumour. Choosing a card opens "Who goes?": each free adult is a button to press in or out (fighters first), then the pack, then **Send them**.
+
+### 19.1 What a quest's dungeon is
+
+A row in `dungeons` with `source = 'quest'`, for one town (`settlement_id`), not on the map. `quest` says what it is: `{ kind, title, tiles, reward, chapter, of, outro, honour }`. Everything else is an ordinary run (§3): the omen at the door, the path, the fights on the board, supplies, bonds, the four endings.
+
+| | |
+|---|---|
+| The walk | The quest says how far off its dungeon is (`quest.tiles`). The party walks there and home at the usual pace (`DUNGEON_WALK_SECS` a tile), and can be called back on the road, as for a map dungeon (§15). It is not drawn on the map: it is off it. |
+| The reward | Paid on a **clear** only, on top of what was found. It is carried home with the rest, and lost with it on nothing (a clear cannot be a defeat). Turning back, fleeing or losing pays nothing. |
+| One party at a time | As everywhere: a town with a party in any dungeon cannot send another. |
+| Another town's | Each town has its own. One town cannot walk into another's. |
+
+### 19.2 Contracts
+
+Two a day for each town, turning over with the board (00:00 UTC by the game's clock): an **easier** one (green three times in five, else yellow) and a **harder** one (orange half the time, red 35%, purple 15%). Each is a generated dungeon (§5.3) of any land, three to eight tiles off, with a line saying who is paying. What the day's two are is settled by the town and the day, so it is the same whenever the board is looked at.
+
+| Skull | A clear pays |
+|---|---|
+| 🟢 | 40 wealth |
+| 🟡 | 80 |
+| 🟠 | 150 |
+| 🔴 | 260 |
+| 🟣 | 420 |
+
+About a third again of what a clear finds (`DUNGEON_CONTENT.md` §8.2). **One go at each**, however it ends. A contract nobody took is deleted a day after the board turned.
+
+### 19.3 The Lantern Road
+
+A story in three chapters, hand-written, given by Maren Tallowick the lamplighter: the lamps along the old road are going out. Each chapter is a dungeon; clearing one opens the next; each is cleared **once per town**.
+
+| | Skull, land | Off | At the end | A clear pays |
+|---|---|---|---|---|
+| 1. The Dark Mile | 🟢 plains, one floor | 4 tiles | Redtooth, who has been burning the road's oil | 50 wealth, a Brass Hearth-lantern |
+| 2. The Drowned Lamps | 🟡 river, one floor | 6 | Old Snapjaw, who keeps what shines | 110 wealth, a Moonsilver Charm |
+| 3. The First Flame | 🟠 ruins, two floors | 8 | the Hollow King, who has been calling the lamps home | 220 wealth, the Everburning Lantern, and the name |
+
+- A chapter that goes badly (turned back, fled, lost) is closed for the day and **on the board again when it turns over**: a story must not be something a town can fail for good.
+- Each chapter's ending is written into the town's chronicle in the story's own words. The last adds: "From that day the town called them **the Lantern-keepers**."
+- The board shows a lamp for each chapter: lit once it is done, glowing while it is the one on the board.
+- The layouts are in `lib/dungeon_quests.js` `CHAPTERS`, in the shape §5.1 checks, with event rooms, an elite in chapters 2 and 3, and each land's own boss (so its lair and its trick: `TACTICS.md` §7b). A chapter's dungeon is copied into its row when it goes on the board, so a later edit does not change one under way.
+
+*The Everburning Lantern is legendary gear at an orange skull.* On purpose: it is once per town, at the end of three dungeons. Watch whether it is too much.
+
+### 19.4 A rumour
+
+Once a day, for a little wealth (`DUNGEON_RUMOUR_COST`, 25): buy a round and hear of a **map** dungeon further off than word usually travels. Word reaches a town of dungeons within 8 tiles (§13); a rumour is of one 9 to 16 tiles off (`lib/dungeon_map.js` `FAR`), the nearest the town has not heard of this way and has not been to, with at least half a day left. If there is none, one is put on the map 9 to 12 tiles off for the rumour to be about (it is everyone's, like any map dungeon). Its tile is lit on the town's map, and **the town may walk to it** though it is beyond the usual reach: the walk is as long as the road (16 tiles is eight minutes each way). A town that did not hear the rumour cannot walk that far.
+
+A town that cannot pay is not charged; a town not on the map hears nothing.
+
+### 19.5 Dev Tools
+
+💀 Dungeons → **The tavern's board**: "New contracts and rumour" puts today's up again; "Start The Lantern Road again" forgets the chapters cleared.
+
+### 19.6 What it does to the numbers
+
+Not simulated. A contract adds about a third to a clear's take, so the harder contract is where the wealth is; the story's three chapters together pay 380 wealth and three pieces of gear, once.
+
+### 19.7 Not built
+
+- A second story, or a chapter with rooms only it has (its own events, a boss of its own).
+- Quest dungeons in the notice board's own "In Progress" list (they are in the dungeon's window and on the board's cards).
+- A rumour that names what the far dungeon holds, or costs more for a better one.
+- Clan dungeons (§7: not for now).
+
+## 20. Built 2026-11-30: the loot table and chests
+
+Asked for by the owner on 2026-11-30: a loot table with a steady progression (easy dungeons give uncommon things and some rare ones, harder dungeons rarer ones, and the purple and orange things are fairly hard to get), and chests that are opened on a screen of their own. The rules are `lib/dungeon_loot.js`; the proof is `scripts/dungeon_loot_test.js` (26 checks) and section 18 of the frontend's `verify/dungeons_proofs.js`.
+
+### 20.1 Where chests are
+
+A chest holds **one piece of gear**. There are three kinds:
+
+| Chest | Where |
+|---|---|
+| 📦 Wooden | One treasure room in three (which rooms is the dungeon's own, by its seed). |
+| 🧰 Iron-bound | Every elite. |
+| 👑 Gilded | The boss, so every clear. |
+
+This is on top of what those rooms gave before (wealth and materials; an elite's keepsake). The piece of gear a boss chest used to hold by rote (`GEAR` in `lib/dungeon_gen.js`) is gone: the gilded chest's roll takes its place. An event's own treasure and fight leave no chest.
+
+### 20.2 The table
+
+The chance of each rarity, in hundredths, by the dungeon's skull and the kind of chest.
+
+**👑 Gilded (the boss)**
+
+| Skull | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 🟢 Easy | 20 | 62 | 18 | – | – |
+| 🟡 Moderate | 8 | 55 | 34 | 3 | – |
+| 🟠 Hard | – | 38 | 50 | 11 | 1 |
+| 🔴 Deadly | – | 18 | 56 | 23 | 3 |
+| 🟣 Nightmare | – | 5 | 50 | 37 | 8 |
+
+**🧰 Iron-bound (an elite)**
+
+| Skull | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 🟢 | 40 | 50 | 10 | – | – |
+| 🟡 | 25 | 53 | 21 | 1 | – |
+| 🟠 | 10 | 48 | 37 | 5 | – |
+| 🔴 | 4 | 34 | 49 | 12 | 1 |
+| 🟣 | – | 22 | 52 | 23 | 3 |
+
+**📦 Wooden (a treasure room)**
+
+| Skull | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 🟢 | 60 | 37 | 3 | – | – |
+| 🟡 | 42 | 48 | 10 | – | – |
+| 🟠 | 25 | 52 | 21 | 2 | – |
+| 🔴 | 12 | 48 | 34 | 6 | – |
+| 🟣 | 4 | 38 | 44 | 13 | 1 |
+
+What the rows keep to (the tests check each): every skull up, rare-and-better is likelier and common never more likely; a better chest is a better chance at every skull; nothing purple or orange from an easy dungeon; no legendary below a hard one; and legendary is 8 in a hundred at the very top.
+
+**What a rarity can be** (`POOL`; a piece is left out where a database does not have it, and a rarity with nothing gives the next one down):
+
+- **Common:** iron dagger, wooden buckler, iron sword, shortbow, oak staff, ember lantern, silver ring, and the five tools (hoe, plane, pick, axe, hammer).
+- **Uncommon:** chainmail, iron shield, war hammer, scale mail, longbow, rowan staff, brass hearth-lantern, the four trade charms, fisher's rod, obsidian axe, pack frame.
+- **Rare:** steel sword, halberd, falchion, composite bow, plate armour, tower shield, obsidian blade, gem pendant, moonsilver charm, gemset ring, healer's satchel, signet ring, gold chalice.
+- **Epic:** mithril blade, mithril mail, moonsilver circlet, gilded crown.
+- **Legendary:** heartwood bow, heartwood staff, the Everburning Lantern, the Heart of the Mountain.
+
+**Luck.** `DUNGEON_LOOT_LUCK` (Dev Tools → Life → Dungeons; 1 to begin with) multiplies the chance of the two rarest kinds, taking it from the commonest. It cannot make a chance where the table has none. This is the place for research or a building to weigh the odds one day.
+
+**The roll is the room's own:** the dungeon's seed, the town, the floor, the room and the kind of chest. It is the same whenever it is asked for, so nothing is gained by opening a chest again; two towns in the same dungeon get different pieces.
+
+The table can be read in the game: The Road → Dungeons → **What chests hold**.
+
+### 20.3 Opening one
+
+What a chest holds is **settled the moment it is found** and goes into what the run carries then. The opening is a show, so closing the window, or the game, loses nothing.
+
+1. The chest sits large in the middle of the screen, rocking from side to side and hopping. Nothing on the screen says how rare its piece is.
+2. Tapped (or Enter), it squashes, the lid is thrown back, the lock drops off and light pours out.
+3. A reel of **shadowed** pieces runs in the light, fast, then slower. The server sends the reel: pieces of every rarity (the rare ones seldom, to tease), never the same twice running, ending on what was won.
+4. The last shadow holds a breath, then takes its colour: the piece, its name and its rarity.
+5. **Take it.**
+
+**The rarer, the bigger the show:**
+
+| | Reel | Sparks | Rays | Rings | Flash | The screen shakes |
+|---|---|---|---|---|---|---|
+| Common | 2.4 s | 8 | – | – | – | – |
+| Uncommon | 2.9 s | 14 | faint | – | – | – |
+| Rare | 3.3 s | 24 | yes | 1 | – | – |
+| Epic | 3.8 s | 40 | strong | 2 | yes | – |
+| Legendary | 4.2 s | 70 | full, turning faster | 3, twice | yes | yes |
+
+**Skip** (or Escape) goes straight to the reveal. For players who ask their device for less motion there is no reel and no sparks: the chest is open and says what it held.
+
+**When.** On the path screen, never over a battle: a chest from a fight is opened when the battle is left. The battle's last screen says "an iron-bound chest, still shut". Until a chest has been opened its piece is left out of the lists of what the run carries, so they do not give it away. Chests wait one behind another if there are several. The server is told when one has been opened (`POST /api/dungeons/run/chest`), so it is not shown again on another device.
+
+Dev Tools → 💀 Dungeons → **Chests** opens a showing at each rarity (nothing is given).
+
+### 20.4 What it does to the numbers
+
+Not simulated. A gilded chest is worth about 65 wealth at green (mostly uncommon gear) and about 220 at purple by sale value, against a clear's budget of 120 and 1,600 (`DUNGEON_CONTENT.md` §8.2): at green it is a real part of the take, at purple it is the chance of the piece that matters, not its sale value. **Watch:** whether common pieces from a wooden chest at green feel like nothing (they sell for 12 to 35).
+
+### 20.5 Not built
+
+- Pieces only a dungeon gives (named gear), and a rarity above legendary.
+- A chest for a quest's reward (a contract pays wealth; the story pays what it says).
+- Sound made for it (it borrows the fishing reel and a card's flip).
+- Research that changes the luck number.
+
+## 21. Built 2026-11-30: the dungeon, full screen
+
+Decided by the owner on 2026-11-30. The dungeon's window is the whole screen (`KWWindow` size `full`, with no margin). On a screen at least 1,000 px wide the run is three columns:
+
+| Left | Middle | Right |
+|---|---|---|
+| The party, one under another, with faces, health and bonds. Under them, what they carry: blessings and curses, keepsakes, the pack, the chests opened. | The path, taller than it was (the rooms are bigger). At the door, the omen's cards above it. | This room: what happened, the talk by the fire, what it wants (a rest, an event, a fight). With nothing to decide, **the ways on**: a button for each, saying what the room is and who is in it. |
+
+Along the foot, always in view: what the run carries, and **Turn back**.
+
+Narrower than that, and on every phone, the four parts stack in the same order (the party, the path, the room, what they carry), as before. The road there and the ending are one column, no wider than a page.
+
+What it is for: nothing scrolls on a desktop any more (the talk scene and an event used to push the party off the top), and going from the path into a battle and back no longer changes the size of the screen.
+
+## 22. Built 2026-11-30: choosing a party
+
+Asked for by the owner on 2026-11-30. Wherever a dungeon's party is chosen (the tavern's board, and a dungeon's panel on the map) there is one picker (`KWCrew` in the frontend's `js/citizen-picker.js`):
+
+- **Search** by name, as it is typed.
+- **Show one class** (each class the free adults have, with how many), or only the **fighters** (guards, archers, wizards, hearthkeepers).
+- **Order** by level in their trade (to begin with) or by name.
+- Each citizen shows their class and level.
+- A **gold star** on each. Starred citizens are always listed first, here and in the tavern's own picker for solo and party quests. The star is kept by the server (`citizens.starred`; `POST /api/citizens/:id/star`), so it is the same on every device. It changes nothing else about the citizen.
+- Those already chosen are listed before everyone, whatever is being searched or shown.
+
+**Not built:** the star in the citizens' own panels, and the filters in the tavern's solo and party pickers (they have the star's order only).

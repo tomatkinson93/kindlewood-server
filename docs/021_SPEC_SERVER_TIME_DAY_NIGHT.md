@@ -2,11 +2,11 @@
 
 **Status:** Build-ready. All design decisions resolved (see §0).
 **Repos:** `kindlewood-server`, `kindlewood-frontend`
-**Builder:** Claude Code. Run the verify harnesses; don't just write them.
+**Builder:** run the verify harnesses; don't just write them.
 
 ---
 
-## How to use this spec (for Claude Code)
+## How to use this spec
 
 Work **one phase at a time**, in order. At the end of each phase:
 

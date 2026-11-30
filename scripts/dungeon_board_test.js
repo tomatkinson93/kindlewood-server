@@ -141,7 +141,7 @@ async function main() {
     check(m3.down === !stood && m3.was_down === true && (stood ? m3.hp > 0 : m3.hp === 0), 'after it they are down still, unless someone healed them back up; either way they went down', stood ? 'healed back up in the fight' : 'still down');
     // Rest, then the boss.
     r = await api(a, 'POST', '/api/dungeons/run/move', { room: 'c2' });
-    check(r.body.run.pending.kind === 'rest' && r.body.run.pending.options.map(o => o.key).join() === 'rest', 'a rest room on the board offers a rest (there are no cards to hone)');
+    check(r.body.run.pending.kind === 'rest' && r.body.run.pending.options.map(o => o.key).join() === 'rest,talk', 'a rest room on the board offers a rest, or a talk (there are no cards to hone)');
     const hurt = r.body.run.party.map(m => m.hp), half = D.CONFIG.BOARD_REST;
     check(half === 0.5 && D.CONFIG.REST === undefined && /gets back 50% of their full health/.test(r.body.run.pending.options[0].text), 'a rest gives back half of full health (the board\'s own share)');
     r = await api(a, 'POST', '/api/dungeons/run/choose', { option: 'rest' });
@@ -209,7 +209,7 @@ async function main() {
     let gv = r.run, rooms = 0, fights = 0;
     for (let guard = 0; gv && gv.status === 'active' && guard < 60; guard++) {
       if (gv.pending && gv.pending.kind === 'battle') { const x = await fight(g, gv.pending.battle_id); fights++; gv = x.last.body.dungeon.run; }
-      else if (gv.pending) gv = (await api(g, 'POST', '/api/dungeons/run/choose', { option: (pd => (pd.kind === 'event' ? (pd.options.find(o => o.kind === 'certain' && !o.disabled && !/fight/.test(o.text)) || pd.options.find(o => !o.disabled)).key : pd.options.some(o => o.key === 'rest') ? 'rest' : 'deeper'))(gv.pending) }      /* an event room: its plain option */)).body.run;
+      else if (gv.pending) gv = (await api(g, 'POST', '/api/dungeons/run/choose', { option: (pd => (pd.kind === 'omen' ? 'omen:0' : pd.kind === 'event' ? (pd.options.find(o => o.kind === 'certain' && !o.disabled && !/fight/.test(o.text)) || pd.options.find(o => !o.disabled)).key : pd.options.some(o => o.key === 'rest') ? 'rest' : 'deeper'))(gv.pending) }      /* an event room: its plain option */)).body.run;
       else { gv = (await api(g, 'POST', '/api/dungeons/run/move', { room: gv.moves[0] })).body.run; rooms++; }
     }
     check(gv && (gv.status === 'cleared' || gv.status === 'defeat') && fights >= 2, 'a generated dungeon is walked to its end on the board', `${gv && gv.status}, ${fights} fights in ${rooms} rooms`);

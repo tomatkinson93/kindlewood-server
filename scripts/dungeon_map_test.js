@@ -46,6 +46,7 @@ async function main() {
     let v = (await D.current(p.id)).run;
     for (let g = 0; g < 80 && v && v.status === 'active'; g++) {
       if (v.pending && v.pending.kind === 'battle') { const r = await D.adminWin(p.id); v = r.run; continue; }
+      if (v.pending && v.pending.kind === 'omen') { v = (await D.choose(p.id, 'omen:0')).run; continue; }      // the card drawn at the door
       if (v.pending && v.pending.kind === 'event') { v = (await D.choose(p.id, (v.pending.options.find(o => o.kind === 'certain' && !o.disabled && !/fight/.test(o.text)) || v.pending.options.find(o => !o.disabled)).key)).run; continue; }      // an event room: its plain option
       if (v.pending) { v = (await D.choose(p.id, (v.pending.options || []).some(o => o.key === 'deeper') ? 'deeper' : 'rest')).run; continue; }
       if (!v.moves.length) break;
@@ -175,8 +176,8 @@ async function main() {
     check(r.status === 200 && r.body.run.status === 'travelling', 'the town sends a party again', r.body.error);
     await q(`UPDATE dungeon_runs SET arrives_at = NOW() - interval '1 second' WHERE settlement_id=$1 AND status='travelling'`, [a.sid]);
     r = await api(a, 'GET', '/api/dungeons/run');
-    check(r.body.run && r.body.run.status === 'active' && r.body.run.moves.length > 0 && r.body.run.can_leave && !r.body.run.can_recall && r.body.run.arrives_at === null
-      && (await api(a, 'GET', '/api/dungeons')).body.dungeons.find(d => d.id === g.id).mine === 'active', 'when the time is up they are at the door, and the way in is open');
+    check(r.body.run && r.body.run.status === 'active' && r.body.run.pending && r.body.run.pending.kind === 'omen' && r.body.run.moves.length === 0 && r.body.run.can_leave && !r.body.run.can_recall && r.body.run.arrives_at === null
+      && (await api(a, 'GET', '/api/dungeons')).body.dungeons.find(d => d.id === g.id).mine === 'active', 'when the time is up they are at the door, where the omen is drawn before they go in');
     r = await api(a, 'POST', '/api/dungeons/run/recall');
     check(r.status === 400, 'a party at the door cannot be called back: it turns back instead');
     r = await api(a, 'POST', '/api/dungeons/run/leave');

@@ -11,6 +11,9 @@
 //    POST /run/choose     { option }  answer a rest room or a landing ('rest', 'deeper')
 //    POST /run/leave      turn back (between rooms): keep everything
 //    POST /run/flee       leave a fight: the run ends, half the loot is kept
+//    GET  /quests         the tavern board's dungeons: contracts, the story, the rumour (lib/dungeon_quests.js)
+//    POST /quests/accept  { key, citizen_ids, pack }  send a party to one of them
+//    POST /quests/rumour  buy the day's rumour of a dungeon further off
 //
 //  While the switch `dungeons.on` is off, only admins may use these.
 //
@@ -25,6 +28,7 @@
 //    POST /admin/win             win the open fight outright (to walk a path quickly)
 //    POST /admin/arrive          the walk is over now (to the door, or home)
 //    POST /admin/map             { expire? }  put dungeons on the map now (first sending every one away, with expire)
+//    POST /admin/quests/reset    { story? }   today's contracts and rumour again (and the story from its first chapter)
 //
 //  Fights are battles on the board, played through /api/tactics (battles/:id/act).
 // ══════════════════════════════════════════════════════════════════════════
@@ -52,7 +56,7 @@ router.get('/:id(\\d+)', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await M.card(req.user.userId, req.params.id)) }); } catch (e) { fail(res, e); }
 });
 router.post('/:id(\\d+)/enter', requireAuth, gate, async (req, res) => {
-  try { res.json({ ok: true, ...(await M.enter(req.user.userId, req.params.id, (req.body || {}).citizen_ids)) }); } catch (e) { fail(res, e); }
+  try { res.json({ ok: true, ...(await M.enter(req.user.userId, req.params.id, (req.body || {}).citizen_ids, (req.body || {}).pack)) }); } catch (e) { fail(res, e); }
 });
 router.post('/admin/map', requireAuth, requireAdmin, async (req, res) => {
   try {
@@ -60,6 +64,21 @@ router.post('/admin/map', requireAuth, requireAdmin, async (req, res) => {
     const made = await M.spawn();
     res.json({ ok: true, gone, made, told: await M.tell(), live: (await M.live()).length });
   } catch (e) { fail(res, e); }
+});
+
+// ── Dungeons from the tavern's board (docs/DUNGEONS.md §19) ──
+const Q = require('../lib/dungeon_quests');
+router.get('/quests', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await Q.board(req.user.userId)) }); } catch (e) { fail(res, e); }
+});
+router.post('/quests/accept', requireAuth, gate, async (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, ...(await Q.accept(req.user.userId, b.key, b.citizen_ids, b.pack)) }); } catch (e) { fail(res, e); }
+});
+router.post('/quests/rumour', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await Q.rumour(req.user.userId)) }); } catch (e) { fail(res, e); }
+});
+router.post('/admin/quests/reset', requireAuth, requireAdmin, async (req, res) => {
+  try { res.json({ ok: true, ...(await Q.reset(req.user.userId, { story: !!(req.body || {}).story })) }); } catch (e) { fail(res, e); }
 });
 
 router.get('/run', requireAuth, async (req, res) => {
@@ -71,6 +90,27 @@ router.get('/run', requireAuth, async (req, res) => {
 });
 router.post('/run/move', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.move(req.user.userId, (req.body || {}).room)) }); } catch (e) { fail(res, e); }
+});
+// At a rest: two of the party talk about a topic: { a, b, topic } (lib/dungeon_bonds.js).
+router.post('/run/talk', requireAuth, gate, async (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.talk(req.user.userId, b.a, b.b, b.topic)) }); } catch (e) { fail(res, e); }
+});
+// A supply from the party's pack, between rooms: { item, citizen? } (lib/dungeon_supplies.js).
+router.post('/run/use', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await D.useSupply(req.user.userId, (req.body || {}).item, (req.body || {}).citizen)) }); } catch (e) { fail(res, e); }
+});
+// What the town has that a party could pack, and how many each citizen carries.
+router.get('/supplies', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await D.supplies(req.user.userId)) }); } catch (e) { fail(res, e); }
+});
+// A chest has been opened on screen: { run_id, id } (lib/dungeon_loot.js). And the loot table itself.
+router.post('/run/chest', requireAuth, gate, async (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.seenChest(req.user.userId, b.run_id, b.id)) }); } catch (e) { fail(res, e); }
+});
+router.get('/loot', requireAuth, gate, async (req, res) => {
+  try { const L = require('../lib/dungeon_loot'); const DEFS = require('../lib/dungeon_defs');
+    res.json({ ok: true, rarities: L.RARITIES, luck: D.CONFIG.LOOT_LUCK, table: L.table(D.CONFIG.LOOT_LUCK), wooden_in: L.WOODEN_IN,
+      tiers: DEFS.TIER_ORDER.map(k => ({ key: k, name: DEFS.TIERS[k].name, skull: DEFS.TIERS[k].skull })) }); } catch (e) { fail(res, e); }
 });
 router.post('/run/choose', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.choose(req.user.userId, (req.body || {}).option)) }); } catch (e) { fail(res, e); }
@@ -104,10 +144,10 @@ router.post('/admin/switch', requireAuth, requireAdmin, async (req, res) => {
 });
 router.post('/admin/test', requireAuth, requireAdmin, async (req, res) => {
   // Every dungeon is fought on the board now (docs/TACTICS.md §8): a run with cards can no longer be started from the game.
-  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startTest(req.user.userId, b.story, b.citizen_ids)) }); } catch (e) { fail(res, e); }
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startTest(req.user.userId, b.story, b.citizen_ids, b.pack)) }); } catch (e) { fail(res, e); }
 });
 router.post('/admin/generate', requireAuth, requireAdmin, async (req, res) => {
-  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startGenerated(req.user.userId, { tier: b.tier, terrain: b.terrain, seed: b.seed }, b.citizen_ids)) }); } catch (e) { fail(res, e); }
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.startGenerated(req.user.userId, { tier: b.tier, terrain: b.terrain, seed: b.seed }, b.citizen_ids, b.pack)) }); } catch (e) { fail(res, e); }
 });
 router.post('/admin/sweep', requireAuth, requireAdmin, async (req, res) => {
   try {
