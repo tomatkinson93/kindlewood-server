@@ -886,3 +886,55 @@ Asked for by the owner on 2026-11-30. Wherever a dungeon's party is chosen (the 
 - Those already chosen are listed before everyone, whatever is being searched or shown.
 
 **Not built:** the star in the citizens' own panels, and the filters in the tavern's solo and party pickers (they have the star's order only).
+
+## 23. From the owner's play, 2026-12-01
+
+Nine things the owner found or asked for after playing the merged build. The proofs are section 19 of the frontend's `verify/dungeons_proofs.js`, `scripts/dungeon_bonds_test.js` (29 checks) and `scripts/tactics_ground_test.js` (Defend).
+
+### 23.1 A dungeon on the map: an entry, a window, then who goes
+
+The tile's panel was overloaded: the dungeon's whole card, the party picker and the pack were all in it. Now:
+
+1. **The tile's panel** is the land's usual panel with one short entry for the dungeon: its name, its skull, one line on where the town stands with it, and a button, **The dungeon**.
+2. **The dungeon's window** (a small one): what it is, in a few facts (floors, who lives there, who it is written for, what is at the end, when it goes), the race for it, and one thing to do: **Dispatch a party**. Nobody is listed yet.
+3. **Dispatch** opens the party picker (§22) and the pack, with a way back; then **Send them**.
+
+The Land → Dungeons leads to the same window.
+
+### 23.2 The road is a window, with the party walking along it
+
+While the party is on the road the dungeon's screen is a small window, not the whole screen: a strip from home to the door with the party's faces walking along it (the clock moves them), the time left, who went, and **Call them back**. When they reach the door the same window becomes the whole screen (§21); when the run is over it is a window again, and a party walking home is the same strip the other way.
+
+### 23.3 An omen at every floor's door
+
+Going deeper used to show the first floor's three cards turning over again. Now **each floor has a draw of its own**: three new cards, face down, none of them a mark the party already carries, and what is drawn is added to what was. A two-floor dungeon gives two omens; they stack. (`dungeon_runs.omen` is `{ floors: { "0": { picked, cards }, … } }`.)
+
+### 23.4 What a chest's piece does
+
+Hovering what a chest gave (or tabbing to it; always, on a touch screen) shows a bubble: the piece's name, where it is worn and what it adds ("Weapon · Combat +7"), and its own words. The same bubble is on a chest's chip under the party and on the ending.
+
+### 23.5 Two bugs
+
+- **Everyone started a fight a little hurt.** A citizen bound to someone in the party has more health for it (§18.1), but the board capped the health they walked in with to their health *before* bonds. A party all bound to each other (+12%) began every fight about a tenth down. They walk in with the health the run has for them now.
+- **The land flashed by between a battle and the dungeon.** The battle was taken away before the dungeon's screen had been read again and put up. The dungeon's screen is put up first.
+
+### 23.6 Skull colours and boxes
+
+On the owner's machine the coloured-circle emoji (and several newer ones) drew as empty boxes. A skull's colour is a dot drawn by the page now, everywhere on the dungeon's screens; the title's subtitle says the difficulty in words. For the rest, the game's two fonts fall back to the device's own emoji and then to **Noto Color Emoji** (a web font, fetched only for the emoji a device lacks). That covers the windows drawn with the design tokens; the older screens' own font rules do not have the fallback yet. The lasting answer is the game's own icons (`TACTICS_ASSETS.md` §7.1).
+
+### 23.7 Injuries: what the odds are
+
+Asked: two citizens fell in one dungeon, were stood back up, and both came home with a limb "permanently broken". Unlucky, not broken. Anyone who went down rolls once at the end of the run (`lib/injury_table.js`), a number from 1 to 100:
+
+| Roll | | For a citizen stood back up |
+|---|---|---|
+| 1–34 | nothing | 34% |
+| 35–64 | a scratch (a day) | 30% |
+| 65–82 | a wound (five days) | 18% |
+| 83–93 | a scar (for good, no effect) | 11% |
+| 94–98 | crippling (for good, with a stat penalty) | **7%** |
+| 99–100 | fatal | cannot happen to them: it becomes crippling, which is why the line above is 7 and not 5 |
+
+Two cripplings from two rolls is about 1 in 200 for plain adults. It is likelier for some: an elder rolls 10 higher (17% crippling), a frail citizen 12 higher, each lasting injury already carried 3 higher.
+
+**Worth deciding** (not changed): a board fight puts citizens down far more often than the old battles did, so a 7% chance of a lasting penalty every time is harsher in dungeons than it was meant to be. Options: a fall that was stood back up from tops out at a scar; or it rolls only if the citizen was down when the fight ended.

@@ -98,7 +98,8 @@ async function part2() {
     const c1 = r.body.found && r.body.found.chest;
     check(r.status === 200 && c1 && c1.kind === 'wooden' && c1.item === want1.item && c1.rarity === want1.rarity && c1.seen === false && c1.id === '0:t1' && c1.chest.name === 'Wooden chest' && c1.name && c1.icon
       && c1.reel.length >= 16 && c1.reel[c1.reel.length - 1].rarity === c1.rarity && c1.reel.every(x => x.icon && L.RARITIES.includes(x.rarity)) && !c1.reel.some(x => x.item)
-      && r.body.run.loot.items.some(i => i.item === c1.item) && r.body.run.chests.length === 1,
+      && r.body.run.loot.items.some(i => i.item === c1.item) && r.body.run.chests.length === 1
+      && c1.about && typeof c1.about.says === 'string' && c1.about.says.length > 5 && c1.about.stats && typeof c1.about.stats === 'object' && 'slot' in c1.about,
       'one treasure room in three holds a wooden chest: what it holds is the table\'s roll for that room and town, and it is carried from that moment', c1 && `${c1.rarity} ${c1.name}`);
     r = await move(a, 't2');
     check(r.status === 200 && !r.body.found.chest && r.body.run.chests.length === 1, 'the next treasure room holds none');

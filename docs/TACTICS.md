@@ -434,6 +434,14 @@ Four things the owner asked for after playing §7b, all built the same day.
 
 A unit may be **bound** to others on its side (`bonds`: a list of unit ids, frozen into the battle's setup). While one of them who is on their feet stands on a tile beside it, every hit it takes is a tenth less (`RULES.BESIDE`, 0.9). The forecast and the hit both say so (`beside`). Only a dungeon's party is given bonds so far: partners, kin and close friends (`DUNGEONS.md` §18). On the board a soft tether is drawn between two who are bound and adjacent, and a citizen's card carries the bond, lit while it counts.
 
+## 7e. The bar in four commands, and Defend (built 2026-12-01)
+
+From the owner's play: a high-level citizen's abilities filled the bar. The bar is four commands now: **Attack** (their class's own, as before), **Abilities** (opens the list of what their class has taught, with the second school's tab if they have one, and a way back), **Defend**, and **Items** (opens what the party packed; closed when nothing is packed). Keys: A, S, D, I; with a list open, 1 to 9 choose from it and 0 swaps school.
+
+**Defend** is new, and everyone has it. It ends the turn on guard: the citizen gains block worth 8% of their health (never less than 3; `RULES.DEFEND`, `DEFEND_MIN`), which lasts as all block does, until their next turn begins. It is the turn's action: it cannot follow an attack or an ability, but it can follow a walk. The player chooses which way to face, as at any end of turn. Creatures never defend (the mind does not choose it), and an ordinary End turn gives no block. In the engine it is the end of a turn with `defend: true` (`endTurn(state, face, defend)`), sent, stored and replayed like any other action.
+
+*Small on purpose.* A Guard's Shield Up is about twice as much and can be given to others; Defend is for a turn with nothing better to do, so that waiting is a choice and not a waste.
+
 ## 8. What happened to the cards
 
 **The owner's word, 2026-11-22:** "we can peel away/archive the card combat system we had originally planned, I am confident in tactics replacing it." And on 2026-11-25: "finish up Phase 5". The cards went in three steps.

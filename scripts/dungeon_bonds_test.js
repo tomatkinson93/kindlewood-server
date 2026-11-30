@@ -113,7 +113,7 @@ async function part2() {
       'they set out with that much more health: 10% for the one with a partner and a child beside her, 6%, 4%, and nothing for the stranger', v.party.map(x => x.max).join(' '));
     let r = await move(a, 'f');
     const bt = (await api(a, 'GET', '/api/tactics/battles/' + r.body.board_battle_id)).body.battle, pu = bt.setup.party;
-    check(pu[0].bonds.sort().join() === ['c' + a.cits[1], 'c' + a.cits[2]].sort().join() && pu[1].bonds.join() === 'c' + a.cits[0] && !pu[3].bonds && pu[0].bond_info.length === 2 && pu[0].maxHp === m(0).max && pu[3].maxHp === m(3).max,
+    check(pu[0].bonds.sort().join() === ['c' + a.cits[1], 'c' + a.cits[2]].sort().join() && pu[1].bonds.join() === 'c' + a.cits[0] && !pu[3].bonds && pu[0].bond_info.length === 2 && pu[0].maxHp === m(0).max && pu.every((u, i) => u.hp === m(i).hp && u.hp === u.maxHp) && pu[3].maxHp === m(3).max,
       'in a fight each carries who they are bound to (for standing side by side) and the same health');
     await D.adminWin(a.id);
 
@@ -170,6 +170,27 @@ async function part2() {
     v = (await D.startGenerated(c.id, { tier: 'green', terrain: 'forest', seed: 4242 }, c.cits)).run;
     check(noOmen && v.pending && v.pending.kind === 'omen', 'a dungeon the generator makes begins with an omen; the hand-written test dungeons do not');
     await end(c);
+    // Going deeper: every floor has a door, and a draw of its own that adds to what the party carries.
+    const e = await player('Deep');
+    const two = (await q(`INSERT INTO dungeons (source, terrain, tier, seed, layout) VALUES ('test','forest','green',7303,$1) RETURNING *`, [JSON.stringify({ name: 'Two Floors of Omens', tier: 'green', terrain: 'forest', floors: [
+      { rooms: [{ id: 'f', step: 1, lane: 2, type: 'fight', enemies: ['rat_cutpurse'], next: ['l'] }, { id: 'l', step: 2, lane: 2, type: 'landing', next: [] }] },
+      { rooms: [{ id: 'g', step: 1, lane: 2, type: 'fight', enemies: ['rat_cutpurse'], next: ['r'] }, { id: 'r', step: 2, lane: 2, type: 'rest', next: ['boss'] }, { id: 'boss', step: 3, lane: 2, type: 'boss', enemies: ['rat_cutpurse'], next: [] }] }] })])).rows[0];
+    await D.start(e.id, two.id, e.cits);
+    v = (await api(e, 'POST', '/api/dungeons/run/choose', { option: 'omen:0' })).body.run;
+    const first = v.carried[0].key;
+    await move(e, 'f'); await D.adminWin(e.id); await move(e, 'l');
+    v = (await api(e, 'POST', '/api/dungeons/run/choose', { option: 'deeper' })).body.run;
+    const share = TU.value('DUNGEON_OMEN_BLESSING') ?? 0.6, deep = B.omenCards([7303, e.sid, 'floor', 1], share, [first]);
+    check(v.floor === 1 && v.pending && v.pending.kind === 'omen' && v.pending.floor === 1 && /added to what the party already carries/.test(v.pending.text) && v.omen === null && v.omens === 1 && v.moves.length === 0 && v.carried.length === 1
+      && (await move(e, 'g')).status === 400, 'a floor deeper there is a new omen to draw before walking on: the first floor\'s cards are not shown again');
+    r = await api(e, 'POST', '/api/dungeons/run/choose', { option: 'omen:2' }); v = r.body.run;
+    check(r.status === 200 && deep.length === 3 && !deep.includes(first) && v.omen.floor === 1 && v.omen.picked === 2 && v.omen.cards.map(c => c.key).join() === deep.join() && v.omens === 2
+      && v.carried.map(c => c.key).join() === [first, deep[2]].join() && v.moves.join() === 'g', 'its three are others than the party carries, and what is drawn is added: the two stack', v.carried.map(c => c.name).join(' + '));
+    r = await move(e, 'g');
+    const pm = EV.partyMods([{ key: first, kind: 'mark' }, { key: deep[2], kind: 'mark' }]), fb = EV.foeBoost([{ key: first, kind: 'mark' }, { key: deep[2], kind: 'mark' }]);
+    const bt2 = (await api(e, 'GET', '/api/tactics/battles/' + r.body.board_battle_id)).body.battle;
+    check(r.status === 200 && bt2.setup.carried.length === 2 && (Object.keys(pm).length + (fb.hp || fb.str ? 1 : 0)) >= 1, 'and both go into the next fight');
+    await end(e);
   } finally {
     await TU.setSwitch('dungeons.on', wasOn);
     await pool.end();

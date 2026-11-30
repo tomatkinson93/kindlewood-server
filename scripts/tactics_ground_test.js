@@ -208,6 +208,39 @@ function seasonsPlay() {
   check(covered > 0, 'cover comes up in ordinary play');
 }
 
-maps(); ground(); cover(); hidden(); placing(); seasonsPlay();
+// Defend (docs/TACTICS.md §7e): ending a turn on guard gives a little block, where no action was used.
+function defend() {
+  console.log('Defend');
+  const flat = { w: 7, h: 7, land: 'plains', tiles: Array.from({ length: 49 }, () => ({ h: 0, t: 'grass' })) };
+  let st = battle(flat, [unit('a', { agility: 99 }), unit('b', { agility: 98, maxHp: 20 })], [foe('x', { move: 0 })], { a: [3, 4, 'n'], b: [0, 6, 'n'], x: [3, 3, 's'] });
+  const A = E.unit(st, 'a'), B = E.unit(st, 'b');
+  const ev = E.endTurn(st, 'n', true);
+  const blk = ev.find(e => e.type === 'block');
+  check(blk && blk.defend === true && blk.amount === 16 && A.block === 16 && E.RULES.DEFEND === 0.08 && E.current(st).id === 'b', 'a unit that ends its turn defending gains block: 8% of its health', `${A.block} of ${A.maxHp}`);
+  const evB = E.endTurn(st, 'n', true), bb = evB.find(e => e.type === 'block' && e.id === 'b');
+  check(bb && bb.amount === E.RULES.DEFEND_MIN && E.RULES.DEFEND_MIN === 3, 'never less than 3', String(bb && bb.amount));
+  // The foe's blow: whatever it would have done, 16 less.
+  const hit = E.aiTurn(st).find(e => e.type === 'hit' && e.id === 'a');
+  check(hit && hit.blocked === 16 && hit.dmg >= 4 && A.hp === 200 - hit.dmg, 'the block takes the next blow', hit && `${hit.dmg} after ${hit.blocked} blocked`);
+  check(E.current(st).id === 'a' && A.block === 0, 'and is gone when their next turn begins, as all block is');
+  // Not where the action is used; not by default.
+  st = battle(flat, [unit('a', { agility: 99 })], [foe('x', { move: 0 })], { a: [3, 4, 'n'], x: [3, 3, 's'] });
+  E.use(st, 'hit', 3, 3);
+  check(!E.endTurn(st, 'n', true).some(e => e.type === 'block'), 'there is no defending after an action: it is the turn\'s action');
+  st = battle(flat, [unit('a', { agility: 99 })], [foe('x', { move: 0 })], { a: [3, 4, 'n'], x: [3, 3, 's'] });
+  check(!E.endTurn(st, 'n').some(e => e.type === 'block') && !E.apply(battle(flat, [unit('a', { agility: 99 })], [foe('x', { move: 0 })], { a: [3, 4, 'n'], x: [6, 0, 's'] }), { t: 'end', face: 'n' }).some(e => e.type === 'block'), 'an ordinary end of turn gives none');
+  const st2 = battle(flat, [unit('a', { agility: 99 })], [foe('x', { move: 0 })], { a: [3, 4, 'n'], x: [6, 0, 's'] });
+  const viaApply = E.apply(st2, { t: 'end', face: 'n', defend: true });
+  const setup = { seed: 5, land: 'plains', map: flat, party: [unit('a', { agility: 99 })], enemies: [foe('x', { move: 0 })] };
+  const r1 = E.replay(setup, [{ t: 'end', face: 'n', defend: true }]), r2 = E.replay(setup, [{ t: 'end', face: 'n' }]);
+  check(viaApply.some(e => e.type === 'block' && e.defend) && r1.state && r2.state && E.checksum(r1.state) === E.checksum(E.replay(setup, [{ t: 'end', face: 'n', defend: true }]).state), 'it is an action like any other: sent, stored and replayed');
+  // The mind never defends: a foe that only walks gains nothing.
+  let any = false;
+  const st3 = battle(flat, [unit('a', { agility: 1, move: 0 })], [foe('x', { agility: 99, move: 1 })], { a: [0, 6, 'n'], x: [6, 0, 's'] });
+  for (let i = 0; i < 6 && st3.status === 'active'; i++) for (const e of E.aiTurn(st3)) if (e.type === 'block' && e.defend) any = true;
+  check(!any, 'creatures do not defend: it is a choice the player makes');
+}
+
+maps(); ground(); cover(); hidden(); placing(); seasonsPlay(); defend();
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

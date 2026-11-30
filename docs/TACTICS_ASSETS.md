@@ -512,3 +512,120 @@ Prompts for a music generator (Suno, Udio or the like). Make two or three takes 
 > Instrumental tactics battle music in deep snow. Around 108 bpm. Celesta and glockenspiel over muted strings and soft sleigh-bell percussion, a lone oboe melody, brave and a little melancholy. Crisp and quiet at heart with steady forward motion. No vocals, loopable.
 
 The two short endings (`victory`, `defeat`) are sounds, in §5.
+
+## 7. Dungeons: what the dungeon content still needs
+
+Asked for by the owner on 2026-12-01: everything in sound, music and art that the dungeons (`docs/DUNGEONS.md`) use or stand in for. **None of this is wired yet** unless a line says so: today the dungeon's screens are drawn with emoji, CSS shapes and the borrowed sounds named below. Say when a file exists and it is wired the same day. The folders are proposals: `assets/dungeons/` for art, `assets/audio/dungeons/` for sound.
+
+**Why the icons come first.** Emoji are drawn by the player's device, and an older one has none of the newer ones: on the owner's machine the skull colours, several class icons and a trophy drew as empty boxes (2026-12-01). The skull colours are dots drawn by the page now, and newer emoji fall back to a web font (Noto Color Emoji), but a game's own icons should not depend on either. §7.1 is the list that replaces them.
+
+### 7.1 Icons (the first thing to make)
+
+One sheet each, 64 × 64 a cell, transparent, in the style of §4.1's ability icons (bold shape, dark outline, three or four flat colours, readable at 24 × 24).
+
+| Sheet | Cells | What |
+|---|---|---|
+| `icons_rooms.png` | 7 | The rooms of the path: fight (crossed swords), elite (a horned skull), boss (a crown), treasure (a small chest), rest (a campfire), landing (a stair going down), event (a question mark on a door). Used on the path and in "The way on". |
+| `icons_marks.png` | 12 | Blessings and curses (`DUNGEONS.md` §16.2): Keen Edges, the Wood's Favour, Light Step, Thorn's Strength, Warmed Through, the Whisperer's Bargain; Sodden, Chilled, Chilled to the Bone, Slighted, the Alarm is Raised, Blight Spores. Blessings on a warm ground, curses on a cold one. |
+| `icons_keepsakes.png` | 6 | Whetted Edge, Owl Feather, Old Banner, Hearthstone, Travelling Kettle, Lucky Acorn. |
+| `icons_supplies.png` | 5 | Bandage, Field Rations, Tonic, Torch, Rope. (These are items too: the same picture serves the stores.) |
+| `icons_bonds.png` | 4 | Partners (two rings), kin (a family tree), close friends (clasped hands), side by side (two figures, shoulder to shoulder). |
+| `icons_gear.png` | 47 | Every piece in the loot table (`lib/dungeon_loot.js` `POOL`): 12 common, 14 uncommon, 13 rare, 4 epic, 4 legendary. **These are what spin on a chest's reel**, as shadows, so each needs a strong outline that reads in black. The same pictures serve the stores and a citizen's gear. |
+| `icons_classes.png` | 21 | One for each career (forager … artisan). The party picker, the citizens' panels and the careers screen all show them; several are among the emoji that draw as boxes. |
+| `icons_trophies.png` | 7 | One for each boss's trophy (`lib/dungeon_trophies.js`): Redtooth's Crown, Greyfeather's Pinion, Grum's Tusk, the Matriarch's Talon, Snapjaw's Shell-plate, the Bog Mother's Lantern, the Hollow King's (crown or blade). The mounts (oak, copper, silver, gold, …) are five frames: `trophy_mount_<skull>.png`, 96 × 96. |
+
+### 7.2 Chests (`DUNGEONS.md` §20.3; drawn in CSS today)
+
+| Save as | Size | What |
+|---|---|---|
+| `chest_wooden.png`, `chest_iron.png`, `chest_gilded.png` | a strip of 4 frames, 256 × 208 each | Each chest: shut; squashed (the moment it is tapped); lid half up; open, with the lid thrown back. Pixel art, front on, the lock in the middle. Wooden: plain planks, dull bands. Iron-bound: grey iron bands and studs. Gilded: gold bands, a little filigree, a faint shine. |
+| `chest_lock.png` | 48 × 56 | The lock that drops off. |
+| `chest_beam.png` | 300 × 380 | The light out of the chest: a soft upward cone, white, to be tinted by rarity. |
+| `chest_rays.png` | 900 × 900 | A wheel of rays, white on transparent, to be tinted and turned behind an uncommon or better piece. |
+| `chest_spark.png` | 16 × 16 | One spark (a four-pointed glint). |
+| `rarity_frame_<rarity>.png` | 96 × 96, five | A frame round a piece's icon in the stores, the chest's chips and the ending: grey, green, blue, purple, orange. |
+
+> Pixel art for a cosy storybook game: a treasure chest seen from the front, [wooden with dull iron bands / bound in grey iron with studs / banded in gold with filigree], warm brown wood, a brass lock in the middle, a dark outline, soft shading, on a transparent ground. Four frames in a row: shut; squashed a little; the lid half open with light showing; fully open with the lid thrown back and the inside glowing.
+
+### 7.3 The omen (`DUNGEONS.md` §18.3; CSS cards today)
+
+| Save as | Size | What |
+|---|---|---|
+| `omen_back.png` | 220 × 300 | The back of an omen card: a woodland pattern (leaves, a star or an eye in the middle), in the game's dark brown and gold. One back for all. |
+| `omen_front_blessing.png`, `omen_front_curse.png` | 220 × 300 | The two faces: a warm parchment for a blessing, a cold one for a curse, with room for the mark's icon (§7.1), its name and a line. |
+
+### 7.4 The path, the road and the board
+
+| Save as | Size | What |
+|---|---|---|
+| `path_<land>.png` | 960 × 540, seven | A backdrop behind the path of rooms, one for each land's dungeon: a cut-away of burrows and roots (forest), a barrow under grass (plains), a mine gallery (hills, mountain), a flooded tunnel (river), a sunken chapel (marsh), a broken keep's undercroft (ruins). Dark, low in contrast, so the rooms and the lines between them stand out. |
+| `lair_<boss>.png` | 960 × 540, seven | A sky for each boss's lair (the battle's backdrop, as §4.4's "a sky for each land"): Redtooth's hall of stolen lamps, Greyfeather's dark hollow oak, the Matriarch's storm crag, Grum's bone-yard, Snapjaw's drowned ford, the Bog Mother's lantern fen, the Hollow King's throne room. |
+| `road_home.png`, `road_door.png` | 64 × 64 | The two ends of the road strip ("On the road"): the town's gate, and a dungeon's mouth. |
+| `road_ground.png` | a 64 × 16 tile | The road between them: a dirt track that repeats. |
+| `tavern_board.png` | 980 × 300 | The top of the tavern's dungeon board: a pinboard of notices with a lantern hung beside it. |
+| `notice_<skull>.png` | 320 × 60, five | The strip across the top of a contract: a torn paper edge and a wax seal in the skull's colour. |
+
+### 7.5 The Lantern Road (`DUNGEONS.md` §19.3)
+
+| Save as | Size | What |
+|---|---|---|
+| `maren.png` | 256 × 256 | Maren Tallowick, the lamplighter: an old mouse (or the town's own folk) in a patched coat, with a long lighting-pole and a handcart. A portrait for the board and the story's endings. |
+| `lamp_unlit.png`, `lamp_lit.png` | 88 × 88 | A road lamp on its post, dark and lit: the three chapters' markers. |
+| `lantern_road_1.png`, `_2.png`, `_3.png` | 640 × 360 | A plate for each chapter's ending: the brigands' hollow with Maren's cart outside; the ford at night with lamp glass shining under the water; the keep at the road's end with one steady flame. |
+
+### 7.6 Events (`DUNGEONS.md` §16.1)
+
+Sixteen small plates, 480 × 270, one for each event room, shown above its choices: the Clear Spring, an Old Campfire, the Whetstone, the Mossy Shrine, the Lookout's Cache, a Rockfall, the Sucking Mire, Blight Spores, a Cold Draught, the Sealed Door, the Brigands' Toll, the Gambling Crow, the Chained Chest, the Altar of Thorns, the Wounded Stranger, Whispers in the Dark. No characters of the party; the thing itself, lit by a torch from off the edge. (Low in the order: the text carries them today.)
+
+### 7.7 Sounds
+
+Folder `assets/audio/dungeons/`, as §5 (the file name is what matters; short, clean, dry). **What plays today** is borrowed: a chest's opening uses `card-flip.wav`, its reel the fishing `reel.wav`, its reveal `bowl.wav` or `fishcatch.wav`; everything else on the dungeon's screens is silent.
+
+| Save as | When it plays | What it should be |
+|---|---|---|
+| `chest_rattle` | A chest waits to be tapped (a loop) | A wooden box shaking and hopping: two rattles and a thump, about two seconds, loops cleanly |
+| `chest_open` | It is tapped | A lock snapping, a creak, a whoosh of light |
+| `reel_tick` | Each piece that passes on the reel | One soft wooden tick (the game speeds and slows them) |
+| `reel_stop` | The reel stops | A firm clack, a held breath |
+| `reveal_common`, `reveal_uncommon`, `reveal_rare`, `reveal_epic`, `reveal_legendary` | The piece shows itself | Five steps of the same idea: a small chime; a brighter chime; a chime with a shimmer; a short fanfare with a swell; a full, ringing fanfare with a low boom under it (the screen shakes) |
+| `chest_take` | Take it | A soft pocketing sound: cloth, a clink |
+| `omen_draw` | A card is drawn at the door | A card slid from a deck and turned |
+| `omen_blessing`, `omen_curse` | It turns over | A warm rising tone; a cold falling one |
+| `room_enter` | The party walks into a room | Footsteps on stone and a door settling |
+| `room_treasure` | A treasure room's find | Coins and a lid |
+| `room_rest` | A rest begins | A fire catching and crackling, two seconds |
+| `talk_murmur` | Two of them talk by the fire | Low, wordless voices, two or three seconds |
+| `talk_good`, `talk_flat` | How it went | A small warm phrase; a short awkward one |
+| `event_try_good`, `event_try_bad` | A try or a gamble in an event comes off, or does not | A bright two-note rise; a dull two-note fall |
+| `keepsake` | A keepsake is found | A small bell and a sparkle |
+| `deeper` | Going down a floor | Steps going down, an echo opening out |
+| `dispatch` | A party is sent | A gate, and boots setting off |
+| `arrive` | They reach the door | A low horn, far off |
+| `home` | They are home | The town's gate, and a few voices |
+| `contract_paid` | A contract or a chapter pays | A purse set down on wood |
+| `rumour` | A round is bought | A tankard set down, a murmur |
+| `lamp_lit` | A chapter of The Lantern Road is done | A lamp catching: a soft whoomph and a steady hum |
+| `cleared`, `turned_back`, `driven_out` | A run's ending | A proud six-second fanfare; a calm settling phrase; a low, rueful one (not grim) |
+| `defend` | Defend, in a battle (`docs/TACTICS.md` §7e) | A shield brought up and feet set. `block` plays today |
+
+### 7.8 Music
+
+As §6 (`assets/audio/tactics/music/` for battles). New:
+
+| Save as (folder `assets/audio/dungeons/music/`) | Where | What |
+|---|---|---|
+| `path-<land>-<title>.mp3`, seven or more | The path screen, between fights (silent today) | Quiet, held, a little wary: a slow pulse, low strings or a hurdy-gurdy drone, one soft melody. It must sit under reading, and fade into the battle's music. Two to three minutes, loops. |
+| `lair-<boss>-<title>.mp3`, seven | A boss's fight (a `boss` piece plays today, the same for six of them) | One for each boss, so each lair sounds like itself: Redtooth brash and swaggering; Greyfeather hushed and sudden; the Matriarch wind and drums; Grum heavy and slow; Snapjaw deep and patient; the Bog Mother thin and eerie; the Hollow King cold and grand. |
+| `omen-<title>.mp3` | At a door, while the cards wait | Thirty seconds that loops: a held chord and a slow tick, like a breath before a choice. |
+| `tavern-<title>.mp3` | The tavern's dungeon board | Warm, wooden, a fiddle and a low room: the opposite of the path's music. |
+| `lantern-road-<title>.mp3` | The Lantern Road's board and its chapter endings | One gentle tune for the story: a music-box or a tin whistle, a little sad, hopeful at the end. |
+| `road-<title>.mp3` | A party on the road (the window with the walking strip) | A walking tune, light and steady, about a minute, loops. |
+
+### 7.9 In what order
+
+1. **The icons** (§7.1): rooms, classes and gear first. They fix the empty boxes for good and are on every screen.
+2. **The three chests** and the five reveal sounds (§7.2, §7.7): the chest is the reward's moment, and it is drawn with shapes and borrowed sounds.
+3. **The omen's card back and two faces**, with their three sounds.
+4. **The path's seven backdrops** and the path's music: the screen a player looks at longest, and it is a dark panel in silence.
+5. **The seven lairs** (a sky and a piece of music each).
+6. The Lantern Road's portrait, lamps and plates; then the events' plates; then the rest of the sounds.
