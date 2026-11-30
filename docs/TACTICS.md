@@ -430,6 +430,10 @@ Four things the owner asked for after playing §7b, all built the same day.
 - **Placing by dragging.** In the placing step a press on one of the party picks them up; they follow the pointer from tile to tile, snapping to each tile of the party's rows, and a friend on that tile is shown where the two would change places. Let go anywhere else and they go back. Tapping (one of yours, then a tile) still works.
 - **The turn card and the forecast card.** Whose turn it is (or who has been tapped) is a card over the board's lower left, in the manner of the genre: a face (a citizen's head from the villager sheet, a foe's picture or emoji), the name, class and level (a foe: its rank), health, the steps left this turn, statuses and what they hold. It slides in as the turn changes hands. What the chosen action would do is a card over the lower right: a row for each unit it would touch, with their face, the number (−17, +25, 🛡 +8), their health now and after with the stretch that would be lost or gained lit on the bar, and the reasons in words beneath (from behind, in cover, on the shell). There is no chance to hit shown because nothing in these rules misses. The zoom and turn buttons moved to the top right to make room, and the panel below the board no longer holds the unit card, so on a phone it is 60px shorter and the board that much taller.
 
+## 7d. Side by side (built 2026-11-30)
+
+A unit may be **bound** to others on its side (`bonds`: a list of unit ids, frozen into the battle's setup). While one of them who is on their feet stands on a tile beside it, every hit it takes is a tenth less (`RULES.BESIDE`, 0.9). The forecast and the hit both say so (`beside`). Only a dungeon's party is given bonds so far: partners, kin and close friends (`DUNGEONS.md` §18). On the board a soft tether is drawn between two who are bound and adjacent, and a citizen's card carries the bond, lit while it counts.
+
 ## 8. What happened to the cards
 
 **The owner's word, 2026-11-22:** "we can peel away/archive the card combat system we had originally planned, I am confident in tactics replacing it." And on 2026-11-25: "finish up Phase 5". The cards went in three steps.

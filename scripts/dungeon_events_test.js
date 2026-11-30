@@ -138,7 +138,7 @@ async function part2() {
   const evRoom = (id, key) => ({ id, type: 'event', event: key, loot: LOOT, groups: GROUPS });
   async function dungeon(rooms, seed) {
     const line = rooms.concat([{ id: 'boss', type: 'boss', enemies: ['rat_cutpurse'] }]).map((r, i, all) => ({ ...r, step: i + 1, lane: 2, next: all[i + 1] ? [all[i + 1].id] : [] }));
-    const layout = { name: 'A Test of Events', tier: 'green', terrain: 'forest', intro: '', boss: 'a rat', floors: [{ rooms: line }], clear: { wealth: 10, items: [] } };
+    const layout = { name: 'A Test of Events', tier: 'green', terrain: 'forest', omen: false, intro: '', boss: 'a rat', floors: [{ rooms: line }], clear: { wealth: 10, items: [] } };
     return (await q(`INSERT INTO dungeons (source, terrain, tier, seed, layout) VALUES ('test','forest','green',$1,$2) RETURNING *`, [seed, JSON.stringify(layout)])).rows[0];
   }
   const runRow = async p => (await q(`SELECT * FROM dungeon_runs WHERE settlement_id=$1 ORDER BY id DESC LIMIT 1`, [p.sid])).rows[0];

@@ -311,8 +311,8 @@ async function part2() {
     r = await api(a, 'POST', '/api/dungeons/run/choose', { option: 'rest' });
     check(r.status === 400, 'nothing to decide outside a rest room');
     r = await api(a, 'POST', '/api/dungeons/run/move', { room: 'c2' });
-    check(r.status === 200 && r.body.run.pending.kind === 'rest' && r.body.run.pending.options.map(o => o.key).join() === 'rest' && r.body.run.moves.length === 0 && /gets back 50% of their full health/.test(r.body.run.pending.options[0].text),
-      'a rest room asks before the party walks on: a rest, and nothing else');
+    check(r.status === 200 && r.body.run.pending.kind === 'rest' && r.body.run.pending.options.map(o => o.key).join() === 'rest,talk' && r.body.run.pending.talk && r.body.run.pending.talk.topics.length === 16 && r.body.run.moves.length === 0 && /gets back 50% of their full health/.test(r.body.run.pending.options[0].text),
+      'a rest room asks before the party walks on: rest in full, or rest a little while two of them talk');
     r = await api(a, 'POST', '/api/dungeons/run/choose', { option: 'deeper' });
     check(r.status === 400, 'an answer that is not offered is refused');
     check((await api(a, 'POST', '/api/dungeons/run/choose', { option: 'hone', citizen_id: party[0], card: 'g_strike' })).status === 400, 'honing a card went with the cards');
@@ -471,7 +471,7 @@ async function part2() {
     await api(o, 'POST', '/api/dungeons/run/choose', { option: 'rest' });
     r = await api(o, 'POST', '/api/dungeons/run/move', { room: 'land' });
     v = r.body.run;
-    check(v.pending.kind === 'landing' && v.pending.options.map(x => x.key).join() === 'rest,deeper' && v.can_leave === true && v.moves.length === 0, 'the landing: rest, go deeper, or turn back');
+    check(v.pending.kind === 'landing' && v.pending.options.map(x => x.key).join() === 'rest,talk,deeper' && v.can_leave === true && v.moves.length === 0, 'the landing: rest (or talk), go deeper, or turn back');
     r = await api(o, 'POST', '/api/dungeons/run/choose', { option: 'rest' });
     check(r.status === 200 && r.body.run.pending.kind === 'landing' && r.body.run.pending.options.map(x => x.key).join() === 'deeper', 'the party can rest once at a landing');
     r = await api(o, 'POST', '/api/dungeons/run/choose', { option: 'rest' });
@@ -509,7 +509,7 @@ async function part2() {
       let view = (await api(p, 'GET', '/api/dungeons/run')).body.run, rooms = 0;
       for (let guard = 0; view && view.status === 'active' && guard < 80; guard++) {
         if (view.pending && view.pending.kind === 'battle') view = (await D.adminWin(p.id)).run;
-        else if (view.pending) view = (await api(p, 'POST', '/api/dungeons/run/choose', { option: (pd => (pd.kind === 'event' ? (pd.options.find(o => o.kind === 'certain' && !o.disabled && !/fight/.test(o.text)) || pd.options.find(o => !o.disabled)).key : pd.options.some(o => o.key === 'rest') ? 'rest' : 'deeper'))(view.pending) }      /* an event room: its plain option */)).body.run;
+        else if (view.pending) view = (await api(p, 'POST', '/api/dungeons/run/choose', { option: (pd => (pd.kind === 'omen' ? 'omen:0' : pd.kind === 'event' ? (pd.options.find(o => o.kind === 'certain' && !o.disabled && !/fight/.test(o.text)) || pd.options.find(o => !o.disabled)).key : pd.options.some(o => o.key === 'rest') ? 'rest' : 'deeper'))(view.pending) }      /* an event room: its plain option */)).body.run;
         else { view = (await api(p, 'POST', '/api/dungeons/run/move', { room: view.moves[0] })).body.run; rooms++; }
       }
       return { view, rooms };
@@ -531,8 +531,11 @@ async function part2() {
     const t1 = await player('Twin'), t2 = await player('Twin');
     const v1 = (await D.start(t1.id, shared.id, t1.cits.slice(0, 4))).run, v2 = (await D.start(t2.id, shared.id, t2.cits.slice(0, 4))).run;
     check(JSON.stringify(v1.rooms) === JSON.stringify(v2.rooms) && v1.dungeon.name === v2.dungeon.name, 'two towns in the same dungeon see the same rooms');
-    const tb1 = await battleOf(t1, (await api(t1, 'POST', '/api/dungeons/run/move', { room: v1.moves[0] })).body.board_battle_id);
-    const tb2 = await battleOf(t2, (await api(t2, 'POST', '/api/dungeons/run/move', { room: v2.moves[0] })).body.board_battle_id);
+    // Each draws its omen at the door (the same dungeon, a different town: its own three cards), then walks in.
+    const o1 = (await D.choose(t1.id, 'omen:0')).run, o2 = (await D.choose(t2.id, 'omen:0')).run;
+    check(o1.omen && o2.omen && o1.moves.join() === o2.moves.join() && o1.moves.length > 0, 'each town draws its own omen, and then the same way in is open to both');
+    const tb1 = await battleOf(t1, (await api(t1, 'POST', '/api/dungeons/run/move', { room: o1.moves[0] })).body.board_battle_id);
+    const tb2 = await battleOf(t2, (await api(t2, 'POST', '/api/dungeons/run/move', { room: o2.moves[0] })).body.board_battle_id);
     check(tb1.setup.enemies.map(x => x.key).join() === tb2.setup.enemies.map(x => x.key).join() && String(tb1.seed) !== String(tb2.seed), 'and meet the same foes there, each with their own rolls');
     await api(t1, 'POST', '/api/dungeons/run/flee'); await api(t2, 'POST', '/api/dungeons/run/flee');
 
@@ -593,7 +596,7 @@ async function part2() {
     await TU.setSwitch('dungeons.on', true);
     await api(g, 'POST', '/api/dungeons/run/leave');
     const nums = (await TU.lifeAll()).filter(n => n.group === 'Dungeons');
-    check(nums.length === 14 && nums.some(n => n.key === 'DUNGEON_WALK_SECS') && nums.filter(n => /^DUNGEON_FOE_(HP|POW)_/.test(n.key)).length === 10 && !nums.some(n => /^DUNGEON_(HP|STR)_|^DUNGEON_REST$/.test(n.key)),
+    check(nums.length === 15 && nums.some(n => n.key === 'DUNGEON_OMEN_BLESSING') && nums.some(n => n.key === 'DUNGEON_WALK_SECS') && nums.filter(n => /^DUNGEON_FOE_(HP|POW)_/.test(n.key)).length === 10 && !nums.some(n => /^DUNGEON_(HP|STR)_|^DUNGEON_REST$/.test(n.key)),
       "thirteen dungeon numbers are tunable from Dev Tools: each skull's foe health and power, the rest, the flight and the idle hours");
     await TU.setLife('DUNGEON_FOE_HP_GREEN', 0.8);
     const g2 = await player('Tuned');

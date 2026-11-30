@@ -148,3 +148,7 @@ INSERT INTO recipes (recipe_key, name, class_key, spec, station, min_level, min_
 ON CONFLICT (recipe_key) DO NOTHING;
 -- (A tonic was first put at the smelter; a smelter's recipes make resources and nothing else, so it is the workshop's.)
 UPDATE recipes SET class_key='carpenter', station='workshop', min_level=3 WHERE recipe_key='tonic' AND station='smelter';
+
+-- ── The omen at the door (2026-11-29; lib/dungeon_bonds.js, DUNGEONS.md §18) ──
+-- omen: the card the party drew before going in, and the two it did not: { picked, cards: [mark keys] }.
+ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS omen JSONB;

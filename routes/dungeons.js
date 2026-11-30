@@ -72,6 +72,10 @@ router.get('/run', requireAuth, async (req, res) => {
 router.post('/run/move', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.move(req.user.userId, (req.body || {}).room)) }); } catch (e) { fail(res, e); }
 });
+// At a rest: two of the party talk about a topic: { a, b, topic } (lib/dungeon_bonds.js).
+router.post('/run/talk', requireAuth, gate, async (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, ...(await D.talk(req.user.userId, b.a, b.b, b.topic)) }); } catch (e) { fail(res, e); }
+});
 // A supply from the party's pack, between rooms: { item, citizen? } (lib/dungeon_supplies.js).
 router.post('/run/use', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.useSupply(req.user.userId, (req.body || {}).item, (req.body || {}).citizen)) }); } catch (e) { fail(res, e); }

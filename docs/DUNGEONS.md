@@ -638,3 +638,52 @@ Step 9 of the build order (§8.1), on the board. Decided by the owner by quiz th
 **What it does to the numbers.** Not simulated (the mind does not use supplies). By design a full pack of eight for a party of four is worth about one rest: four bandages are a third of one citizen's health each. That should make the long road less of a gamble and red a little kinder, which is where the numbers were thinnest. **Watch in play:** whether a pack of eight bandages makes green and yellow trivial; if so, `SLOTS` is one number.
 
 **Not built:** supplies found inside a dungeon (an event's "search the pack" gives wealth and a keepsake, not a supply); better supplies made from dungeon finds; choosing whether to spend the rope on a given miss (it is spent on the first); using a supply on the walk.
+
+## 18. Built 2026-11-30: bonds in the party, the talk by the fire, the omen at the door
+
+Asked for by the owner on 2026-11-29: kinship while dungeoning (a slight buff for each of a bound pair, an indicator that says what it does, and a buff for standing side by side); a little scene at a rest where two of the party talk, on a topic the player picks, tied to the town's own mechanic; and a blessing or a curse at the start of every dungeon, drawn from cards shown face down, with the odds something research can weigh later. The rules are `lib/dungeon_bonds.js` and the engine's "Bonds"; the proof is `scripts/dungeon_bonds_test.js` (26 checks) and section 16 of the frontend's `verify/dungeons_proofs.js`.
+
+### 18.1 Bonds
+
+Two of a party are **bound** if they are partners, kin (a parent and child, or siblings), or close friends (the town's own score of 60 or more between them: `lib/social.js`). The strongest tie counts. It is read from the town as it is each time it is needed, so two who become close on the run are bound from the next room.
+
+| | What it is worth |
+|---|---|
+| In the party | Each of the two has a little more health for as long as both are in the party: partners 6%, kin 4%, close friends 3%. No one has more than 12% from all their bonds. |
+| Side by side | Standing beside someone they are bound to (who is on their feet), a citizen takes a tenth less from every hit. |
+
+**Where it shows.** On the path: each of the party has a face, and under it a chip for each one they are bound to, with the health it adds. In a battle: the placing panel names each bound pair; a citizen's card carries the bond (lit while they stand side by side) and their list says what it does; a forecast and a hit say "side by side"; and a soft tether is drawn on the board between two who are bound and adjacent.
+
+*Dungeons only, so far.* A quest's battle does not read bonds.
+
+### 18.2 The talk by the fire
+
+A rest now offers two things: rest in full (as before), or **let two of them talk**. The talk is the town's own Talk to… (§`lib/social.js`): the same sixteen topics, each citizen's same three likes and one dull topic, the same chance of getting along (a half, more if the listener or the speaker likes the topic, less if either finds it dull, a little more for a Charming speaker). The player taps two of the party (the first speaks) and a topic; what the town has already learned of what each likes is marked on the topics.
+
+- **Everyone rests half as much** as a full rest (the fallen stand up, as at any rest).
+- **If they get along** their bond grows by 6 (twice a town chat's 3: a night by a fire in a place like this counts for more), each is a little happier, **the two of them rest in full**, and the town's chronicle remembers it.
+- **If not,** the bond slips by 2.
+- Either way what each thinks of the topic is now known in the town, as after any chat.
+- It does not use up a citizen's one chat a day in town, and a talk never makes or unmakes partners (the town's simulation does that).
+- The roll is the room's own (the dungeon, the town and the room), so it is the same whenever it is asked for.
+
+The scene: the two of them either side, with their faces, three things said in turn (an opening for each topic; an answer that shows how the listener took it), and what came of it. It stays until the party walks on.
+
+### 18.3 The omen
+
+At the door of a dungeon, before the party can walk in, it **draws one of three cards**, face down. Each is a blessing or a curse that lasts the run (from §16.2's list: four blessings and four curses, never the same one twice among the three). The card drawn turns over, then the two that were not, so the player sees what else there was. What the three hold is settled by the dungeon and the town, not by which is picked, so there is nothing to draw again; a different town at the same door has different cards.
+
+**The odds** are one number: `DUNGEON_OMEN_BLESSING` (Dev Tools → Life → Dungeons), the chance that a card is a blessing, three in five to begin with. That is the place for research, a building or a keepsake to weigh them one day.
+
+A dungeon on the map or one the generator makes from Dev Tools begins with an omen. The hand-written test dungeons do not (a layout may say `omen: false`).
+
+### 18.4 What it does to the numbers
+
+Not simulated (the run simulator does not walk the run's own code). By design: a bound pair is worth about one more hit taken over a run; the omen is a blessing three times in five and the curses are mild (one or two points of a stat, or a tenth more health on the foes), so on balance it leans the party's way. **Watch in play:** whether a party of four who are all bound (12% health each, and a tenth off nearly every hit if they bunch up) makes the board too safe; bunching is also what a burst punishes, which may be balance enough.
+
+### 18.5 Not built
+
+- Bonds in a quest's battle.
+- A talk with more than three lines, or lines that know the citizens' careers and traits.
+- Research or a building that weighs the omen's odds.
+- An omen for the hand-written test dungeons.
