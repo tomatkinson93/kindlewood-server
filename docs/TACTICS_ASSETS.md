@@ -22,7 +22,7 @@ It lists what is there in `assets/tactics/manifest.json`, and the game uses it f
 | 4 | Ability icons: the villager's and the trades' eight (§4.1) | the same generator as the classes' | **The four classes' twenty are in (2026-11-23).** These eight finish the set |
 | 5 | The mouse's battle animations (§2) | PixelLab | attacks read as a nudge until these exist |
 | 6 | Class looks for the mouse (§2) | PixelLab | a Guard and a Wizard look the same |
-| 7 | The other four bands (§1), then the seven bosses | PixelLab | a band at a time: each is a dungeon's worth |
+| 7 | The other three bands (§1), then their bosses | PixelLab | **The Night Pack's four are in (2026-12-01)**, with Old Greyfeather. A band at a time: each is a dungeon's worth |
 | 8 | Icons for what foes do (§4.1): 21 shared icons | PixelLab or a pixel editor | one set covers every foe |
 | 9 | Portraits, band emblems, backdrops (§4.4) | PixelLab or ChatGPT | polish that makes it look finished. **The six status pips are in (2026-11-23)** |
 | 10 | Trees, rocks and ground (§3) | PixelLab or ChatGPT | the code-drawn ones are decent |
@@ -35,7 +35,12 @@ It lists what is there in `assets/tactics/manifest.json`, and the game uses it f
 
 **Who they are.** Everyone in Kindlewood walks on two legs and wears clothes, and so do those who mean it harm. No animal here walks on four legs: a foe is an outlaw, a raider, one of the marsh folk, a villager the blight has hollowed out, or something out of a story (an ogre, a harpy; the owner's rule is "no four-legged animals", and anything mythical is welcome). There are 30, in five bands, and every band has someone who fights up close, someone who strikes from far off, and someone who heals or casts. The list, with what each does, is `lib/tactics_foes.js` on the server.
 
-**In the game (2026-11-23): all seven Redtooth Brigands**, from the owner's PixelLab exports: the Rat Cutpurse, Weasel Slinger, Fox Footpad, Polecat Sawbones, Boar Bruiser, the Stoat Captain and Redtooth himself. They turn to face all four ways, stand at their own height beside a citizen (Redtooth at 1.9 of a mouse), and show their faces in the row of who acts next. **Next to make:** a band at a time; the Night Pack is the one a forest dungeon meets, so it is the next most seen.
+**In the game (2026-11-23): all seven Redtooth Brigands**, from the owner's PixelLab exports: the Rat Cutpurse, Weasel Slinger, Fox Footpad, Polecat Sawbones, Boar Bruiser, the Stoat Captain and Redtooth himself. They turn to face all four ways, stand at their own height beside a citizen (Redtooth at 1.9 of a mouse), and show their faces in the row of who acts next. **And four of the Night Pack (2026-12-01):** the Wolf Raider, the Wolf Bowhunter, the Pack Chieftain and Old Greyfeather, from the owner's PixelLab exports; they suit the band's brief (blue war paint, grey hide and bone; the owl's cloak of stars and moon staff) and stand at 1.3, 1.25, 1.65 and 1.9 of a mouse. Two things about these four exports:
+
+- **Their idle animations are not used yet.** They came facing north, east, south and west. Standing side on, a foe facing down-right and one facing up-right would look the same, and which way a foe faces matters in a fight; so an idle is used only when it is drawn for the four diagonals. The frames are kept in `art/tactics/foes/<key>/idle/` and the four breathe by the game's own breath meanwhile.
+- **The Wolf Raider came without its walk to the west.** Its walk east is mirrored for it (the hatchet changes hands while it walks). Export the west walk, or better the four diagonals, and the mirror goes.
+
+**Next to make:** the Crag Reavers (the hills and the mountain), then the Mire Folk.
 
 **How a foe gets in.** Export the character from PixelLab with its **eight rotations** (that is what the five came as), unzip it into `art/tactics/foes/<key>/` in the frontend repo so that it has a `rotations` folder (`south-east.png` and the other seven), then:
 
