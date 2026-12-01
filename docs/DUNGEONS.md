@@ -937,4 +937,16 @@ Asked: two citizens fell in one dungeon, were stood back up, and both came home 
 
 Two cripplings from two rolls is about 1 in 200 for plain adults. It is likelier for some: an elder rolls 10 higher (17% crippling), a frail citizen 12 higher, each lasting injury already carried 3 higher.
 
-**Worth deciding** (not changed): a board fight puts citizens down far more often than the old battles did, so a 7% chance of a lasting penalty every time is harsher in dungeons than it was meant to be. Options: a fall that was stood back up from tops out at a scar; or it rolls only if the citizen was down when the fight ended.
+**Decided by the owner, 2026-12-01, and built: a citizen who was stood back up tops out at a scar.** A board fight puts citizens down far more often than the old battles did, so a 7% chance of a lasting penalty every time was harsher in dungeons than it was meant to be. For them the table is now: nothing 34%, a scratch 30%, a wound 18%, a scar 18% (for good, no effect), and nothing worse, whatever their age or traits. A citizen still down when the run ends, and everyone in a party that is driven out, roll on the whole table as before (crippling 5%, fatal 2%). (`lib/combat_resolver.js` `rollInjuryFor`, `no_fatal`.)
+
+### 23.8 A start that is refused is never silent
+
+Reported by the owner on 2026-12-01: starting debug dungeons and sending citizens to nearby dungeons, "nothing happened"; the console showed a party setting out (`dungeon_started`) and then every start after it answered 400. Run locally, the live server and site start dungeons from Dev Tools and from the map without trouble on a town with no party out, so the 400s were most likely the rule that **a town sends one party at a time**, met by screens that had been drawn before the party set out and still offered to start. The refusal was written beside the button (or, in Dev Tools, at the foot of a long panel), which is easy to miss. (Not confirmed on the live town: the 400's own words were not in the report.)
+
+Now, wherever a run is started (the map, the tavern's board, Dev Tools):
+
+- A refusal is a **toast** as well as words beside the button.
+- If the reason is that the town's party is already out, **that party's dungeon is opened**, and the map and the lists are read again.
+- When a party sets out, every dungeon screen that is open reads its data again (the live event `dungeon_started` had no handler), so a stale screen does not go on offering.
+- Dev Tools says why its start buttons are closed ("A party is already out … one party at a time") and points to **The run**, where it can be opened or ended.
+- A dungeon's window, while the town's party is in another dungeon, has no Dispatch and a button to where the party is.

@@ -139,9 +139,14 @@ function part1() {
     'five ways to fight, each with its job, and every ability in a kit is in the catalogue');
   check(!CA.PACKS && !CA.honed && !CA.poolFor && !CA.seed, 'packs, honing, pools and the card table went with the cards');
   const CR = require('../lib/combat_resolver');
-  let fatal = 0, fatalSafe = 0;
-  for (let i = 0; i < 4000; i++) { if (CR.rollInjuryFor({}).severity === 'fatal') fatal++; if (CR.rollInjuryFor({ no_fatal: true }).severity === 'fatal') fatalSafe++; }
-  check(fatal > 0 && fatalSafe === 0, 'the roll for a citizen who was stood back up has no fatal result');
+  let fatal = 0, crippled = 0, worstSafe = 0, scarsSafe = 0;
+  const ORDER = ['none', 'scratch', 'wound', 'scar', 'crippling', 'fatal'];
+  for (let i = 0; i < 4000; i++) {
+    const open = CR.rollInjuryFor({}).severity; if (open === 'fatal') fatal++; if (open === 'crippling') crippled++;
+    // (An elder who is frail rolls 22 higher: the cap still holds.)
+    for (const safe of [CR.rollInjuryFor({ no_fatal: true }).severity, CR.rollInjuryFor({ no_fatal: true, life_stage: 'elder', traits: ['frail'] }).severity]) { worstSafe = Math.max(worstSafe, ORDER.indexOf(safe)); if (safe === 'scar') scarsSafe++; }
+  }
+  check(fatal > 0 && crippled > 0 && worstSafe === ORDER.indexOf('scar') && scarsSafe > 0, 'the roll for a citizen who was stood back up tops out at a scar: no crippling injury and no death, whoever they are');
 }
 
 async function part2() {
