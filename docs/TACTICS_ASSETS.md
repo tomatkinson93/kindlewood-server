@@ -643,3 +643,12 @@ As §6 (`assets/audio/tactics/music/` for battles). New:
 | `icons_meetings.png` | 5 cells of 64 × 64 | The five as icons (a bridge, a pack, a storm cloud, a wolf's head, a cart): the mark over the stopped party on the road strip, and in the town's news. |
 
 Sounds (folder `assets/audio/dungeons/`, none wired): `road_stop` (boots halting, a held breath: the party stops), `road_toll` (coins counted into a hat), `road_storm` (wind and the first rain, two seconds), `road_wolves` (one howl, far off), `road_on` (packs shouldered, boots setting off again). A road fight uses the battle's own sounds and its land's music.
+
+### 7.11 Bosses' second forms and their own gear (`TACTICS.md` §7f, `DUNGEONS.md` §25; added 2026-12-01)
+
+| Save as | Size | What |
+|---|---|---|
+| `art/tactics/foes/<boss>_form/` (the same export as the boss) | 128 × 128, eight rotations | **A second look for each boss**, used from the moment it changes. Redtooth with the coat torn and both cutlasses up; Greyfeather with wings wide and the crescent dark; the Matriarch wreathed in lightning; Grum red-faced with the floor in his fist; Snapjaw with his head drawn in; the Bog Mother risen off her throne with the mire climbing her; the Hollow King with a pale frost-fire in the crown. Not wired: today a boss keeps one picture. |
+| `icons_named.png` | 14 cells of 64 × 64 | An icon for each named piece, in the order of the table in `DUNGEONS.md` §25.1 (worn, then weapon, boss by boss). They are the rarest things in the game and are emoji today. |
+| `boss_form.mp3` | under 2 s | The change: a low hit and a rising swell. Today it borrows the sound of a citizen going down. |
+| `hold.mp3` | under 1 s | A stun or a shove that does not take: a dull clang. |

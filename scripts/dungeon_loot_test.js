@@ -30,7 +30,7 @@ function part1() {
   const a = L.roll('gilded', 'red', [5, 9, 1, 'boss', 'gilded']), b = L.roll('gilded', 'red', [5, 9, 1, 'boss', 'gilded']), c = L.roll('gilded', 'red', [5, 10, 1, 'boss', 'gilded']);
   let differ = 0; for (let i = 0; i < 40; i++) if (L.roll('gilded', 'red', [i, 9, 1, 'boss', 'gilded']).item !== L.roll('gilded', 'red', [i, 10, 1, 'boss', 'gilded']).item) differ++;
   check(a.item === b.item && a.rarity === b.rarity && L.POOL[a.rarity].includes(a.item) && c && differ > 20, 'a chest is the room\'s own: the same whenever it is opened, and another town\'s is its own');
-  check(L.RARITIES.every(r => L.POOL[r].length >= 4) && new Set(L.ALL_KEYS).size === Object.values(L.POOL).flat().length, 'each rarity has at least four pieces, and no piece is in two');
+  check(L.RARITIES.every(r => L.POOL[r].length >= 4) && new Set(Object.values(L.POOL).flat()).size === Object.values(L.POOL).flat().length && L.ALL_KEYS.length === Object.values(L.POOL).flat().length + L.NAMED_KEYS.length, 'each rarity has at least four pieces, and no piece is in two');
   const none = L.roll('gilded', 'purple', [1, 2, 3], new Set(['iron_sword'])), nothing = L.roll('gilded', 'purple', [1, 2, 3], new Set());
   check(none.item === 'iron_sword' && none.rarity === 'common' && nothing === null, 'where a database lacks a rarity\'s pieces the chest gives the best it has, and it is never an empty promise');
   console.log('Luck');
@@ -46,6 +46,32 @@ function part1() {
     && r1.every(x => L.POOL[x.rarity].includes(x.item)) && new Set(r1.map(x => x.rarity)).size >= 3, 'what spins past is a mix of pieces of every kind, never the same twice running, and it stops on what was won');
   const t = L.table();
   check(t.length === 3 && t[2].kind === 'gilded' && t[2].tiers.length === 5 && t[2].tiers[4].odds.join() === g.purple.join() && t[0].name === 'Wooden chest', 'the whole table can be read out, for a screen or a doc');
+}
+
+// The bosses' own named pieces (DUNGEONS.md §25): pure checks.
+function part1b() {
+  console.log('Named pieces');
+  const F = require('../lib/tactics_foes'), G = require('../lib/gear_kinds');
+  const bosses = Object.keys(F.FOES).filter(k => F.FOES[k].rank === 'boss');
+  check(bosses.length === 7 && bosses.every(b => (L.NAMED[b] || []).length === 2) && Object.keys(L.NAMED).every(b => bosses.includes(b)) && new Set(L.NAMED_KEYS).size === 14 && !L.NAMED_KEYS.some(k => Object.values(L.POOL).flat().includes(k)),
+    'each of the seven bosses has two pieces of its own, and none of them is in the ordinary table');
+  const rate = (tier, luck = 1, n = 20000) => { let hit = 0, weapon = 0; for (let i = 0; i < n; i++) { const r = L.named('redtooth', tier, [i, 7, i * 3, 0, 'boss'], null, null, luck); if (r) { hit++; if (r.rarity === 'legendary') weapon++; } } return [100 * hit / n, 100 * weapon / n]; };
+  const by = Object.fromEntries(TIERS.map(t => [t, rate(t)]));
+  check(TIERS.every(t => Math.abs(by[t][0] - L.NAMED_ODDS[t]) < 1) && TIERS.every((t, i) => i === 0 || L.NAMED_ODDS[t] > L.NAMED_ODDS[TIERS[i - 1]]) && L.NAMED_ODDS.green === 3 && L.NAMED_ODDS.purple === 20,
+    'the chance rises with the skull: three in a hundred at green, twenty at purple', TIERS.map(t => `${t} ${by[t][0].toFixed(1)}%`).join(', '));
+  check(Math.abs(by.purple[1] / by.purple[0] - L.NAMED_WEAPON / 100) < 0.04 && L.NAMED_WEAPON === 30, 'three in ten of them are the boss\'s weapon (legendary); the rest its worn piece (epic)', `${by.purple[1].toFixed(1)} of ${by.purple[0].toFixed(1)}`);
+  const one = L.named('grum', 'purple', [1, 2, 3], null, null, 5), again = L.named('grum', 'purple', [1, 2, 3], null, null, 5);
+  check(one && JSON.stringify(one) === JSON.stringify(again) && one.boss === 'grum' && L.NAMED.grum.includes(one.item) && L.bossOfPiece(one.item) === 'grum' && L.named('rat_cutpurse', 'purple', [1], null, null, 5) === null && rate('purple', 0)[0] === 0,
+    'the same run always gives the same answer; only a boss has any; with luck at nothing, never');
+  let fresh = 0, n = 0;
+  for (let i = 0; i < 400; i++) { const r = L.named('redtooth', 'purple', [i, 'x'], null, new Set(['brigand_kings_coat']), 5); if (r) { n++; if (r.item === 'redtooths_cutlass') fresh++; } }
+  const both = L.named('redtooth', 'purple', [3, 'x'], null, new Set(L.NAMED.redtooth), 5), gone = L.named('redtooth', 'purple', [3, 'x'], new Set(['redtooths_cutlass']), null, 5);
+  check(n === 400 && fresh === 400 && both && L.NAMED.redtooth.includes(both.item) && gone && gone.item === 'redtooths_cutlass' && L.named('redtooth', 'purple', [3, 'x'], new Set(), null, 5) === null,
+    'a piece the town has never won comes before one it has; with both won it is either; a piece the database lacks is never given');
+  check(G.kindOf({ key: 'grums_tree' }) === 'hammer' && G.kindOf({ key: 'snapjaws_anchor' }) === 'halberd' && G.kindOf({ key: 'redtooths_cutlass' }) === 'sword' && G.kindOf({ key: 'greyfeathers_moon_staff' }) === 'staff'
+    && G.kindOf({ key: 'stormfeather_bow' }) === 'longbow' && G.kindOf({ key: 'bog_mothers_lantern' }) === 'lantern' && G.shieldWorth({ key: 'cartwheel_shield' }) === 9, 'each boss\'s weapon is of a kind and does what its kind does; Grum\'s shield blocks more than any made');
+  const t = L.namedTable();
+  check(t.bosses.length === 7 && t.odds.length === 5 && t.odds[4].chance === 20 && t.weapon === 30 && t.bosses[0].pieces[0].rarity === 'epic' && t.bosses[0].pieces[1].rarity === 'legendary' && L.namedTable(2).odds[4].chance === 40, 'the named pieces can be read out for a screen, luck applied');
 }
 
 async function part2() {
@@ -130,6 +156,50 @@ async function part2() {
     const wantB = L.roll('wooden', 'purple', [seed, b.sid, 0, 't1', 'wooden'], have);
     check(r.body.found.chest && r.body.found.chest.item === wantB.item, 'its chest is rolled for it, not copied', `${c1.name} / ${r.body.found.chest && r.body.found.chest.name}`);
 
+    console.log('A boss\'s own pieces');
+    {
+      const rows = (await q('SELECT item_key, rarity, tradeable, equip_slot, metadata FROM item_templates WHERE item_key = ANY($1::text[])', [L.NAMED_KEYS])).rows;
+      const recipes = (await q('SELECT COUNT(*)::int AS n FROM recipes WHERE output_key = ANY($1::text[])', [L.NAMED_KEYS])).rows[0].n;
+      check(rows.length === 14 && rows.every(x => x.tradeable === false && x.equip_slot && x.metadata && x.metadata.named === L.bossOfPiece(x.item_key)) && Object.keys(L.NAMED).every(b => rows.find(x => x.item_key === L.NAMED[b][0]).rarity === 'epic' && rows.find(x => x.item_key === L.NAMED[b][1]).rarity === 'legendary') && recipes === 0,
+        'the fourteen are items: worn pieces epic, weapons legendary, not for trade, and no workshop makes them');
+      const c = await player('Named');
+      // A town goes into a dungeon once; Redtooth is met again in another of his camps.
+      let lair = null, camps = 0;
+      const clear = async () => {
+        lair = (await q(`INSERT INTO dungeons (source, terrain, tier, seed, layout) VALUES ('test','plains','purple',$1,$2) RETURNING *`, [seed + 77 + camps++, JSON.stringify({ name: 'The King\'s Camp', tier: 'purple', terrain: 'plains', omen: false,
+          floors: [{ rooms: [{ id: 'boss', type: 'boss', enemies: ['redtooth'], step: 1, lane: 2, next: [] }] }], clear: { wealth: 10, items: [] } })])).rows[0];
+        await D.start(c.id, lair.id, c.cits); await move(c, 'boss'); return (await D.adminWin(c.id)).run;
+      };
+      // As the table is written the chest is asked first for a named piece, and mostly says no.
+      let run = await clear();
+      const asked = L.named('redtooth', 'purple', [lair.seed, c.sid, run.id, 0, 'boss'], null, new Set());
+      const g0 = run.chests.find(x => x.kind === 'gilded');
+      check(!!g0 && (asked ? g0.item === asked.item && !!g0.named : !g0.named && g0.item === L.roll('gilded', 'purple', [lair.seed, c.sid, 0, 'boss', 'gilded'], have).item), 'a boss\'s gilded chest holds what the named roll says: a named piece, or else the table\'s', `${g0 && g0.name}${asked ? ' (named)' : ''}`);
+      const had = new Set(g0 && g0.named ? [g0.item] : []);
+      // With luck as high as it goes, a purple boss's chest always holds one.
+      await TU.setLife('DUNGEON_LOOT_LUCK', 5);
+      try {
+        run = await clear();
+        const g1 = run.chests.find(x => x.kind === 'gilded');
+        check(g1 && L.NAMED.redtooth.includes(g1.item) && g1.named && g1.named.boss === 'redtooth' && /Redtooth/.test(g1.named.name) && g1.named.first === true && !had.has(g1.item) && ['epic', 'legendary'].includes(g1.rarity) && g1.about && g1.about.says.length > 10
+          && g1.reel[g1.reel.length - 1].rarity === g1.rarity && run.result.kept.items.some(i => (i.item_key || i.item) === g1.item), 'with luck high the chest holds one of Redtooth\'s own: it says whose it is and that it is the town\'s first, and it comes home', g1 && `${g1.rarity} ${g1.name}`);
+        had.add(g1.item);
+        run = await clear();
+        const g2 = run.chests.find(x => x.kind === 'gilded');
+        check(g2 && L.NAMED.redtooth.includes(g2.item) && (had.size === 2 ? g2.named.first === false : (!had.has(g2.item) && g2.named.first === true)), 'the next clear gives the piece the town has not yet won', g2 && g2.name);
+        had.add(g2.item);
+        run = await clear();
+        const g3 = run.chests.find(x => x.kind === 'gilded');
+        check(had.size === 2 && g3 && L.NAMED.redtooth.includes(g3.item) && g3.named.first === false, 'with both won, another is a second of one of them, and is not called a first', g3 && g3.name);
+      } finally { await TU.resetLife('DUNGEON_LOOT_LUCK'); }
+      const inv = (await q('SELECT item_key, tradeable, rarity FROM inventory_items WHERE settlement_id=$1 AND item_key = ANY($2::text[])', [c.sid, L.NAMED.redtooth])).rows;
+      check(new Set(inv.map(x => x.item_key)).size === 2 && inv.length >= 3 && inv.every(x => x.tradeable === false), 'in the stores they are not for trade (both pieces, and a second of one)', inv.length);
+      r = await api(c, 'GET', '/api/dungeons/loot');
+      const nt = r.body.named, red = nt && nt.bosses.find(x => x.boss === 'redtooth'), owl = nt && nt.bosses.find(x => x.boss === 'greyfeather');
+      check(r.status === 200 && nt && nt.bosses.length === 7 && nt.of === 14 && nt.won === 2 && red.pieces.every(x => x.won && x.name && x.about && x.about.slot) && owl.pieces.every(x => !x.won) && /Greyfeather/.test(owl.name) && owl.lands.includes('forest') && nt.odds.length === 5,
+        'the game can read the named pieces: each boss\'s two, what they are, where the boss is met, and which this town has won', nt && `${nt.won} of ${nt.of}`);
+    }
+
     console.log('A gold star');
     const star = (p, id, on) => api(p, 'POST', `/api/citizens/${id}/star`, { on });
     r = await star(a, a.cits[2], true);
@@ -144,6 +214,7 @@ async function part2() {
 
 (async () => {
   part1();
+  part1b();
   if (process.env.DATABASE_URL) await part2(); else console.log('\n(no DATABASE_URL: the table only)');
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

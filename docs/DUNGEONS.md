@@ -1011,3 +1011,54 @@ Not simulated. Over many walks the cautious choices cost a little (the toll, the
 - A neighbour's patrol, a clanmate's party met on the same road.
 - A meeting on the way **there**.
 - The stopped party drawn as stopped on the world map: the map's travel layer shows it walking until the time it would first have been home, then not at all until the meeting is settled.
+
+## 25. Built 2026-12-01: named gear that only a dungeon gives
+
+Decided by the owner on 2026-12-01: each boss has pieces of its own, and they are won as **a chance in the boss's chest**. The rules are `lib/dungeon_loot.js` (`NAMED`, `NAMED_ODDS`, `named`); the items are made by the dungeons' migration; the proof is `scripts/dungeon_loot_test.js` (40 checks) and section 22 of the frontend's `verify/dungeons_proofs.js`.
+
+### 25.1 The pieces
+
+Two for each boss: something it wore (**epic**), and its own weapon (**legendary**). Nothing else gives them, no workshop makes them, and they are **not for trade**: a town that has one beat that boss.
+
+| Boss (where it is met) | Worn | Weapon |
+|---|---|---|
+| Redtooth (plains) | 🧥 The Brigand King's Coat: armour, combat +5, mood +4 | ⚔️ Redtooth's Cutlass: a sword, combat +8, 1d10+3 |
+| Old Greyfeather (forest) | ✨ Cloak of Stars: trinket, scouting +4, combat +2, fewer injuries | 🌙 Greyfeather's Moon Staff: a staff, combat +7 |
+| The Storm Matriarch (mountain) | 👑 The Matriarch's Circlet: trinket, scouting +3, combat +2, mood +5 | 🪶 Stormfeather Bow: a longbow, combat +8 |
+| Grum (hills) | 🛞 The Cart-wheel Shield: a shield, combat +4, blocks 9 (a tower shield is 8), fewer injuries | 🌳 Grum's Tree: a hammer, combat +8, 1d12+2 |
+| Old Snapjaw (river) | 🐢 The Toll-keeper's Shell: armour, combat +4, armour class 9 | ⚓ Snapjaw's Anchor: a polearm, combat +8, 1d10+2 |
+| The Bog Mother (marsh) | 🍄 Crown of Toadstools: trinket, farming +4, crafting +2, mood +4 | 🏮 The Bog Mother's Lantern: a lantern, combat +7 |
+| The Hollow King (ruins) | 👑 The Rusted Crown: trinket, combat +4, fewer injuries | 🗡️ The Hollow King's Blade: a sword, combat +8, 1d10+3 |
+
+Each weapon is of a kind (`lib/gear_kinds.js`) and does on the board what its kind does: the Tree hits a quarter harder and its bearer walks one less, the Anchor reaches two tiles, the Moon Staff makes Wild magic a fifth stronger, and so on. They are a little better than the best a workshop makes (a mithril blade is combat +7, 1d10+2), not a different game.
+
+### 25.2 How one is won
+
+A boss's **gilded chest** is asked first whether it holds one of that boss's pieces. If it does, that is the chest's piece, in place of the loot table's (§20); if not, the table's roll stands as before.
+
+| Skull | 🟢 | 🟡 | 🟠 | 🔴 | 🟣 |
+|---|---|---|---|---|---|
+| A named piece | 3% | 5% | 9% | 14% | 20% |
+| …of which the weapon | 0.9% | 1.5% | 2.7% | 4.2% | 6% |
+
+- Three in ten are the weapon, the rest the worn piece.
+- **A piece the town has never won comes before one it has**: a town with the Coat that rolls a named piece gets the Cutlass. With both won, another is a second of one.
+- The roll is the run's own (the seed, the town, the run), so it is the same however often it is asked; a town goes into a dungeon once, and meets the boss again in another of that land's dungeons, where it is asked afresh.
+- `DUNGEON_LOOT_LUCK` multiplies this chance as it does the rare end of the table.
+- The Lantern Road's three bosses are bosses like any other: their chests can hold their pieces.
+
+### 25.3 On screen
+
+The chest's reveal marks a named piece (⚜, "Redtooth's own") under its name, and its bubble says "Only that chest gives it", and "Your town's first" when it is. Among a run's chests it has a double border and the same line in its tip. **What chests hold** has a new part, *The bosses' own*: how many of the fourteen the town has won, the chance by skull, and each boss with where it is met and its two pieces (what each is, what it does, won or not yet).
+
+### 25.4 What it does to the numbers
+
+Not simulated. At red, a town that clears a boss's dungeon every day sees one of its pieces about once a week and its weapon about once in three weeks; at green, about once a month and once in three. The pieces are a step above crafted gear, so a town with several is a little stronger in every fight: **watch** whether that makes red and purple too easy for a town that has farmed orange.
+
+### 25.5 Not built
+
+- A thing on the board that only the named piece does (the Cutlass answering a blow, the Cloak hiding its wearer). Today they are their kind, with better numbers.
+- A hall or a wall at home where the fourteen are shown; the star in a citizen's panel for one who carries one.
+- Pieces for elites, and for the Lantern Road's ending.
+- Art: each piece wants an icon of its own (`TACTICS_ASSETS.md` §7).
+
