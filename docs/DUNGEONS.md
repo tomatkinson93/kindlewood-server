@@ -951,6 +951,10 @@ Now, wherever a run is started (the map, the tavern's board, Dev Tools):
 - Dev Tools says why its start buttons are closed ("A party is already out … one party at a time") and points to **The run**, where it can be opened or ended.
 - A dungeon's window, while the town's party is in another dungeon, has no Dispatch and a button to where the party is.
 
+### 23.9 Health missing at the start of a fight: the other cause (2026-12-01)
+
+§23.5 put right bonds. The same thing was still seen with a **blessing that gives health** (The Wood's Favour: endurance +2, which is six more health): the path showed everyone full, and the fight began with each of them six short, because the run's count of their health was carried in as a number and the fight's maximum had grown. Now health is carried in as a **share**: whoever the path shows at full health begins the fight at full health, and one at half begins at half of whatever their health is in that fight (more under a blessing or with a bond beside them, less under a curse). The proof is in `scripts/dungeon_bonds_test.js`.
+
 ## 24. Built 2026-12-01: something met on the road home
 
 §15 named this as the next step. Decided by the owner on 2026-12-01: events, some of which lead to a fight; at worst a share of the loot; about one walk in three; and the party waits for the player. The rules are `lib/dungeon_road.js`; the proof is `scripts/dungeon_road_test.js` (32 checks) and section 21 of the frontend's `verify/dungeons_proofs.js`.

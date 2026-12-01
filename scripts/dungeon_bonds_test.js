@@ -162,6 +162,25 @@ async function part2() {
       && v.carried[0].kind === v.omen.cards[1].kind && v.pending === null && v.moves.join() === 'f', 'the card drawn is the run\'s to carry, a blessing or a curse; the other two are shown for what they were; and the way in opens', `${v.omen.cards.map(c => c.kind).join(', ')}: drew ${v.carried[0].name}`);
     check((await api(b, 'POST', '/api/dungeons/run/choose', { option: 'omen:0' })).status === 400 && (await api(b, 'GET', '/api/dungeons/run')).body.run.omen.picked === 1, 'an omen is drawn once');
     await end(b);
+    // A blessing that gives more health does not leave a citizen short of it (the owner saw "health missing", 2026-12-01).
+    {
+      const EVm = require('../lib/dungeon_events');
+      const f = await player('Favour');
+      const fd = await dungeon([{ id: 'f', type: 'fight', enemies: ['rat_cutpurse'] }], 7203, false);
+      await D.start(f.id, fd.id, f.cits);
+      const before = (await api(f, 'GET', '/api/dungeons/run')).body.run.party;
+      const half = before[1];
+      await q(`UPDATE dungeon_runs SET carried=$2, party_state = jsonb_set(party_state, $3, to_jsonb($4::int)) WHERE settlement_id=$1 AND status='active'`,
+        [f.sid, JSON.stringify(EVm.carry([], 'woods_favour', 'omen')), `{${half.id},hp}`, Math.round(half.max / 2)]);
+      await move(f, 'f');
+      const fu = (await q(`SELECT setup FROM tactics_battles WHERE settlement_id=$1 AND status='active' ORDER BY id DESC LIMIT 1`, [f.sid])).rows[0].setup.party;
+      const of = id => fu.find(u => u.citizen_id === id), was = id => before.find(x => x.id === id);
+      check(before.every(x => x.hp === x.max) && fu.every(u => u.maxHp > was(u.citizen_id).max) && fu.filter(u => u.citizen_id !== half.id).every(u => u.hp === u.maxHp)
+        && Math.abs(of(half.id).hp / of(half.id).maxHp - 0.5) < 0.02 && of(half.id).hp > Math.round(half.max / 2),
+        'a blessing that gives more health: whoever was at full health walks into the fight at full health, and one at half walks in at half of the more',
+        fu.map(u => `${u.hp}/${u.maxHp} (was ${u.citizen_id === half.id ? Math.round(half.max / 2) : was(u.citizen_id).hp}/${was(u.citizen_id).max})`).join(', '));
+      await end(f);
+    }
     // The hand-written test dungeons have none; a generated one has.
     const c = await player('Omeg');
     v = (await D.startTest(c.id, 'test_green', c.cits)).run;
