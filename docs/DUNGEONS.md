@@ -950,3 +950,64 @@ Now, wherever a run is started (the map, the tavern's board, Dev Tools):
 - When a party sets out, every dungeon screen that is open reads its data again (the live event `dungeon_started` had no handler), so a stale screen does not go on offering.
 - Dev Tools says why its start buttons are closed ("A party is already out … one party at a time") and points to **The run**, where it can be opened or ended.
 - A dungeon's window, while the town's party is in another dungeon, has no Dispatch and a button to where the party is.
+
+## 24. Built 2026-12-01: something met on the road home
+
+§15 named this as the next step. Decided by the owner on 2026-12-01: events, some of which lead to a fight; at worst a share of the loot; about one walk in three; and the party waits for the player. The rules are `lib/dungeon_road.js`; the proof is `scripts/dungeon_road_test.js` (32 checks) and section 21 of the frontend's `verify/dungeons_proofs.js`.
+
+### 24.1 When
+
+A party that **walks** home (a map dungeon, or one from the tavern's board) **carrying something** may meet someone half way.
+
+| | |
+|---|---|
+| How likely | `DUNGEON_ROAD_MEET` (Dev Tools → Life → Dungeons), one walk in three to begin with. A tenth more if what they carry is worth 150 or more (its wealth, and 20 for each thing in the packs); a tenth more on a road of five tiles or more. 0 turns meetings off. |
+| Never | On a walk of under two tiles; with nothing carried; for a party driven out (it has nothing); for one called back on the road; for a run that ended because nobody was there (left idle). |
+| Settled when | As the run ends, by the dungeon's seed, the town and the run. Nothing on the screen gives it away until they reach it. One meeting a walk at most. |
+
+### 24.2 The party waits
+
+Half way home the party **stops**. The town is told ("your party has met something… they are waiting for you"), and the dungeon's window shows the stopped party before anything else, even if the town has sent another party out meanwhile.
+
+- **Nothing they carry reaches the stores** until the meeting is settled, however long that is. The four stay busy.
+- **Left for a day** (`DUNGEON_IDLE_HOURS`), they take the meeting's cautious choice by themselves and walk on. A road fight nobody came back to is given up as lost.
+- Settled, they walk the rest of the road: the half that was left, longer if they sheltered or went out of their way.
+
+### 24.3 The five meetings
+
+Each is an event in the shape of an event room's (§16): a certain choice, a try (the same odds: the stat, +35% for a suited career, the best of the party tries), or a gamble; the roll is the run's own. The first choice listed is the cautious one.
+
+| Meeting | Choices |
+|---|---|
+| 🌉 **Brigands at the Bridge** | **Pay the toll:** lose 15% of the wealth carried. **Talk them down** (charisma; a Merchant, Tavernkeep or Shopkeeper): nothing, or lose 30%. **Fight them for the bridge:** won, 30 wealth from the hat; lost, lose 50%. |
+| 🧳 **A Lost Traveller** | **Point the way and walk on:** nothing. **See them to the right road:** 15 wealth, and the rest of the walk is a quarter longer. **Ask what brings them out here** (55%): an ancient coin, or lose 10% (a cutpurse). |
+| ⛈️ **A Storm Breaks** | **Shelter until it passes:** the rest of the walk is half as long again. **Heads down and push on** (endurance; a Porter, Woodcutter or Miner): nothing, or one thing from the packs is lost. |
+| 🐺 **Wolves on the Scent** | **Throw them the rations and go:** lose 10%. **Run for the ford** (agility; a Scout, Archer or Forager): nothing, or lose 25%. **Turn and drive them off:** won, 20 wealth; lost, lose 40%. |
+| 🛒 **An Overturned Cart** | **Step round it and walk on:** nothing. **Right the cart** (strength; a Builder, Blacksmith or Woodcutter): 25 wealth, or the rest of the walk is a quarter longer. **Take what has spilled** (50%): three wool, or it was bait: a fight with brigands (lost, lose 40%). |
+
+**The stakes.** A toll is a share of the *wealth* carried, never more than half (`MAX_TOLL`); a party with no wealth loses one thing from its packs in its place. Nothing takes the rest. Chests' pieces are in the packs like anything else, so a storm can take one; nothing targets them.
+
+### 24.4 A fight on the road
+
+A battle on the board like any other, against three brigands or three wolves **at the dungeon's skull**, on the dungeon's land. The party fights as the run left it (the same health; whoever was down stays down); the run's blessings, curses and pack are over and do not come. With nobody on their feet, the choices that fight or try are closed.
+
+- **Won:** what the meeting promised, experience for the fight, and they walk on. Whoever fell is picked up: a scar at most (§23.7).
+- **Lost:** they are not driven out of anything; the meeting takes its share and they walk on. Whoever fell rolls on the whole injury table.
+- The battle can be stepped away from and come back to; the party stands where it is until it is over.
+
+### 24.5 On screen
+
+The road strip (§23.2) with the party standing half way and the meeting's mark above them; the meeting, with what they are carrying; its choices as buttons with their odds and what each can bring or cost; and a note of what happens if nobody answers. Afterwards the run's last screen has "On the road home": the choice, the roll, the fight if there was one, and what changed; the town's news says it too. Dev Tools → 💀 Dungeons → **Meet something on the road now** makes the party walking home meet a chosen meeting.
+
+Where it lives: `dungeon_runs.meet` (`ahead`, `waiting`, `fighting`, `done`); `lib/dungeons.js` `meetingFor` (in `finishTx`), `arrivals` (reaching it), `answerMeeting`, `roadResolved` and `afterRoad` (the fight), `sweep` (nobody answers); `POST /api/dungeons/run/meet`; live events `dungeon_met` and `dungeon_road`.
+
+### 24.6 What it does to the numbers
+
+Not simulated. Over many walks the cautious choices cost a little (the toll, the rations) or nothing, and the bold ones pay on average for a party that can win a fight at its dungeon's skull after a whole run, which is the point: the walk home is where a party that came out strong is rewarded and one that limped out is careful. **Watch:** whether a road fight at red or purple, after the boss, is winnable at all by a party that has just cleared it; if not, the fight choices there are a trap and should be at a skull lower.
+
+### 24.7 Not built
+
+- More meetings, and ones that know the land (a ferry on a river road, a rockfall in the hills) or the season.
+- A neighbour's patrol, a clanmate's party met on the same road.
+- A meeting on the way **there**.
+- The stopped party drawn as stopped on the world map: the map's travel layer shows it walking until the time it would first have been home, then not at all until the meeting is settled.

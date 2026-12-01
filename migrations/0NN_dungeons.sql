@@ -180,3 +180,8 @@ CREATE TABLE IF NOT EXISTS dungeon_rumours (
 ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS chests JSONB NOT NULL DEFAULT '[]'::jsonb;
 -- A citizen the player has starred: they come first wherever citizens are picked (routes/citizens.js).
 ALTER TABLE citizens ADD COLUMN IF NOT EXISTS starred BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- ── Something met on the road home (2026-12-01; lib/dungeon_road.js, DUNGEONS.md §24) ──
+-- { key, state: 'ahead' | 'waiting' | 'fighting' | 'done', at, left, since, battle_id, pending, happened }.
+-- While it is waiting or fighting the party stands still: nothing it carries reaches the stores.
+ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS meet JSONB;

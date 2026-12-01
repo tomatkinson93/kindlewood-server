@@ -629,3 +629,12 @@ As §6 (`assets/audio/tactics/music/` for battles). New:
 4. **The path's seven backdrops** and the path's music: the screen a player looks at longest, and it is a dark panel in silence.
 5. **The seven lairs** (a sky and a piece of music each).
 6. The Lantern Road's portrait, lamps and plates; then the events' plates; then the rest of the sounds.
+
+### 7.10 The road home (`DUNGEONS.md` §24; added 2026-12-01)
+
+| Save as | Size | What |
+|---|---|---|
+| `meet_bridge.png`, `meet_traveller.png`, `meet_storm.png`, `meet_wolves.png`, `meet_cart.png` | 640 × 270 | A plate for each meeting, shown above its choices: three stoats on the rail of a plank bridge with a hat on the planks; somebody on a milestone with a map upside down; a slate sky coming sideways across a road; grey shapes on a ridge at dusk; a cart on its side in a ditch with sacks spilled. No party in the picture. |
+| `icons_meetings.png` | 5 cells of 64 × 64 | The five as icons (a bridge, a pack, a storm cloud, a wolf's head, a cart): the mark over the stopped party on the road strip, and in the town's news. |
+
+Sounds (folder `assets/audio/dungeons/`, none wired): `road_stop` (boots halting, a held breath: the party stops), `road_toll` (coins counted into a hat), `road_storm` (wind and the first rain, two seconds), `road_wolves` (one howl, far off), `road_on` (packs shouldered, boots setting off again). A road fight uses the battle's own sounds and its land's music.

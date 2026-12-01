@@ -11,6 +11,7 @@
 //    POST /run/choose     { option }  answer a rest room or a landing ('rest', 'deeper')
 //    POST /run/leave      turn back (between rooms): keep everything
 //    POST /run/flee       leave a fight: the run ends, half the loot is kept
+//    POST /run/meet       { option }  answer what the party met on the road home (lib/dungeon_road.js)
 //    GET  /quests         the tavern board's dungeons: contracts, the story, the rumour (lib/dungeon_quests.js)
 //    POST /quests/accept  { key, citizen_ids, pack }  send a party to one of them
 //    POST /quests/rumour  buy the day's rumour of a dungeon further off
@@ -27,6 +28,7 @@
 //    POST /admin/heal            the party back to full health, everyone up
 //    POST /admin/win             win the open fight outright (to walk a path quickly)
 //    POST /admin/arrive          the walk is over now (to the door, or home)
+//    POST /admin/meet            { key? }     the party walking home meets something now
 //    POST /admin/map             { expire? }  put dungeons on the map now (first sending every one away, with expire)
 //    POST /admin/quests/reset    { story? }   today's contracts and rumour again (and the story from its first chapter)
 //
@@ -103,6 +105,13 @@ router.post('/run/use', requireAuth, gate, async (req, res) => {
 router.get('/supplies', requireAuth, gate, async (req, res) => {
   try { res.json({ ok: true, ...(await D.supplies(req.user.userId)) }); } catch (e) { fail(res, e); }
 });
+// Something met on the road home: the player's choice { option } (lib/dungeon_road.js).
+router.post('/run/meet', requireAuth, gate, async (req, res) => {
+  try { res.json({ ok: true, ...(await D.answerMeeting(req.user.userId, (req.body || {}).option)) }); } catch (e) { fail(res, e); }
+});
+router.post('/admin/meet', requireAuth, requireAdmin, async (req, res) => {
+  try { res.json({ ok: true, ...(await D.meetNow(req.user.userId, (req.body || {}).key)) }); } catch (e) { fail(res, e); }
+});
 // A chest has been opened on screen: { run_id, id } (lib/dungeon_loot.js). And the loot table itself.
 router.post('/run/chest', requireAuth, gate, async (req, res) => {
   try { const b = req.body || {}; res.json({ ok: true, ...(await D.seenChest(req.user.userId, b.run_id, b.id)) }); } catch (e) { fail(res, e); }
@@ -174,6 +183,8 @@ router.post('/admin/arrive', requireAuth, requireAdmin, async (req, res) => {
     const s = (await query('SELECT id FROM settlements WHERE user_id=$1', [req.user.userId])).rows[0];
     if (!s) return res.status(404).json({ error: 'No settlement.' });
     await query(`UPDATE dungeon_runs SET arrives_at = NOW() WHERE settlement_id=$1 AND status='travelling'`, [s.id]);
+    // (A meeting still ahead on the road home is reached now; one that is waiting keeps the party where it is.)
+    await query(`UPDATE dungeon_runs SET meet = jsonb_set(meet, '{at}', to_jsonb(NOW())) WHERE settlement_id=$1 AND owed IS NOT NULL AND meet->>'state' = 'ahead'`, [s.id]).catch(() => {});
     await query(`UPDATE dungeon_runs SET home_at = NOW() WHERE settlement_id=$1 AND owed IS NOT NULL`, [s.id]);
     res.json({ ok: true, arrived: await D.arrivals(s.id), ...(await D.current(req.user.userId)) });
   } catch (e) { fail(res, e); }

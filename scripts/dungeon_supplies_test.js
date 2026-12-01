@@ -231,7 +231,7 @@ async function part2() {
     if (r.run && r.run.status === 'travelling') {
       const gone = !(await have(c)).rope;
       await D.recall(c.id);
-      await q(`UPDATE dungeon_runs SET home_at = NOW() - INTERVAL '1 second' WHERE settlement_id=$1`, [c.sid]);
+      await q(`UPDATE dungeon_runs SET home_at = NOW() - INTERVAL '1 second', meet = NULL WHERE settlement_id=$1`, [c.sid]);
       await D.arrivals(c.sid);
       check(gone && (await have(c)).rope === 2 && !(await q(`SELECT 1 FROM dungeon_runs WHERE settlement_id=$1`, [c.sid])).rows.length, 'a party called back on the road brings its pack home with it');
     } else check(false, 'a party called back on the road brings its pack home with it', 'the test dungeon was not walked to: ' + JSON.stringify(r.error || (r.run && r.run.status)));
