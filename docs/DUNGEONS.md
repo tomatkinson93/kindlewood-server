@@ -1062,3 +1062,45 @@ Not simulated. At red, a town that clears a boss's dungeon every day sees one of
 - Pieces for elites, and for the Lantern Road's ending.
 - Art: each piece wants an icon of its own (`TACTICS_ASSETS.md` §7).
 
+## 26. Built 2026-12-01: the first lesson, a teaching dungeon
+
+Asked for by the owner on 2026-12-01. One short, **safe** dungeon for every town, on the tavern's board until the town has cleared it: **The Cellar Under the Hill**. It is a quest dungeon like the others (`lib/dungeon_quests.js` `LESSON`, kind `lesson`); the proof is `scripts/dungeon_lesson_test.js` (25 checks) and section 23 of the frontend's `verify/dungeons_proofs.js`.
+
+### 26.1 What it is
+
+One floor, five rooms in a straight line, at the easiest skull, one tile off (a walk of `DUNGEON_WALK_SECS` each way). Each room teaches one thing, in a few lines:
+
+| Room | Teaches | The lesson says |
+|---|---|---|
+| A fight: one rat | Walking and striking | A turn is a walk and one thing, in either order; the blue tiles; Attack, confirm, End turn. |
+| A fight on a hill: a rat and a slinger | Sides, backs and high ground | A blow from the side does a quarter more, from behind half as much again; height; choosing which way to face. |
+| A rest | Resting | Health does not come back between rooms; a rest mends once; two can talk by the fire; read the path ahead. |
+| A treasure room (a wooden chest, for certain) | Chests | What a treasure room gives; who guards the iron-bound and the gilded chests; harder dungeons hold rarer things. |
+| The last room, among trees: a fox and a polecat | Abilities, Defend, and who to strike first | Abilities and their turns to be ready again; Defend; put the healer down first; cover; and that a real boss has a trick and changes at half health. |
+
+An omen is drawn at the door as anywhere, and the last room leaves a gilded chest like any dungeon's (it is not a boss's, so it holds nothing named).
+
+### 26.2 Why it is safe
+
+- **Nobody is hurt.** Whoever falls there rolls for no injury, whether the party clears it or is driven out.
+- **The foes are feeble**: ordinary brigands with about three fifths of the health and half the bite of an easy dungeon's. No real boss is down there.
+- **It can be tried again at once.** A party driven out finds it on the board again the same day, as a new attempt; the board says how many times it has been tried.
+- The walk is too short for anything to be met on the road (§24.1).
+
+A clear pays 30 wealth, two bandages and a torch (the first supplies, so the next dungeon can be packed for), on top of what is found. Cleared once, it is off the board for good; the board keeps a line, "learned".
+
+### 26.3 On screen
+
+- **The board:** the lesson's card is the first thing on it: who asks, what each of the five rooms teaches, that it is safe, what it pays, and "Choose a party" (the same picker and packing as a contract).
+- **The path:** a box at the top of the room's column says what the room ahead teaches (or, in a room that waits on something, that room); the run's heading says it is a safe place.
+- **The fight:** the lesson is the first thing on the placing screen, and through the fight a card over the top left of the board, which can be put away (on a phone it begins put away, as a chip).
+
+How it is made: a room of a hand-written layout may carry `lesson: { title, text }`, a land of its own for its fight (`land`), a chest for certain (`chest: 'wooden'`), and its layout `safe: true`. Any story could use them. Dev Tools → 💀 Dungeons → the board's reset, with the story, puts the lesson back.
+
+### 26.4 Not built
+
+- Lessons that watch what the player does (a prompt that waits for the walk, then the Attack). These are words beside a real fight.
+- Fields made for the lesson: the hill and the trees are the land's own, by the seed, so the high ground is there but not always between the party and the slinger.
+- A second lesson for what comes later: events, supplies, bonds, omens in depth, the road home.
+- Pointing a new town at the board when it is founded (a note in the town's first news, a mark on the tavern).
+
