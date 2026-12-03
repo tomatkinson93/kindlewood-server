@@ -5,6 +5,7 @@
 //
 //    DATABASE_URL=… node scripts/tactics_boss_sim.js [fights a line] [skull …]
 //    BOSS_HP=redtooth:0.9,grum:0.85 …      try a boss with that share of its health
+//    BOSS_FORM=off …                       the bosses without their second form, and not hard to hold (as before 2026-12-01)
 //
 //  The party walks in at 80% health, as it reaches a boss's door in the run
 //  simulator. A line: how often the party wins, and the health it has left
@@ -37,6 +38,8 @@ function fight(base, tier, land, seed, tricks) {
   const boss = enemies.find(e => e.rank === 'boss');
   if (tricks && boss && SHARE[boss.key]) boss.maxHp = Math.max(1, Math.round(boss.maxHp * SHARE[boss.key]));
   if (!tricks) enemies = enemies.map(e => { const c = { ...e, abilities: e.abilities.map(a => { const fx = { ...a.fx }; delete fx.rubble; delete fx.pull; return { ...a, fx }; }) }; for (const k of TRICKS) delete c[k]; return c; });
+  // BOSS_FORM=off: the bosses as they were before 2026-12-01 (no second form, and held by a stun or a shove like anyone).
+  if (process.env.BOSS_FORM === 'off') enemies = enemies.map(e => { const c = { ...e, abilities: e.abilities.filter(x => !x.form) }; delete c.form; delete c.steady; return c; });
   const bSeed = DEFS.battleSeed(seed, 1, story.floors.length - 1, room.id);
   const field = tricks ? T.fieldOf(bSeed, land, enemies) : { w: 8, h: 8 };
   const st = E.autoplay({ seed: bSeed, land, ...field, party, enemies }, 1200);

@@ -139,9 +139,14 @@ function part1() {
     'five ways to fight, each with its job, and every ability in a kit is in the catalogue');
   check(!CA.PACKS && !CA.honed && !CA.poolFor && !CA.seed, 'packs, honing, pools and the card table went with the cards');
   const CR = require('../lib/combat_resolver');
-  let fatal = 0, fatalSafe = 0;
-  for (let i = 0; i < 4000; i++) { if (CR.rollInjuryFor({}).severity === 'fatal') fatal++; if (CR.rollInjuryFor({ no_fatal: true }).severity === 'fatal') fatalSafe++; }
-  check(fatal > 0 && fatalSafe === 0, 'the roll for a citizen who was stood back up has no fatal result');
+  let fatal = 0, crippled = 0, worstSafe = 0, scarsSafe = 0;
+  const ORDER = ['none', 'scratch', 'wound', 'scar', 'crippling', 'fatal'];
+  for (let i = 0; i < 4000; i++) {
+    const open = CR.rollInjuryFor({}).severity; if (open === 'fatal') fatal++; if (open === 'crippling') crippled++;
+    // (An elder who is frail rolls 22 higher: the cap still holds.)
+    for (const safe of [CR.rollInjuryFor({ no_fatal: true }).severity, CR.rollInjuryFor({ no_fatal: true, life_stage: 'elder', traits: ['frail'] }).severity]) { worstSafe = Math.max(worstSafe, ORDER.indexOf(safe)); if (safe === 'scar') scarsSafe++; }
+  }
+  check(fatal > 0 && crippled > 0 && worstSafe === ORDER.indexOf('scar') && scarsSafe > 0, 'the roll for a citizen who was stood back up tops out at a scar: no crippling injury and no death, whoever they are');
 }
 
 async function part2() {
@@ -596,7 +601,7 @@ async function part2() {
     await TU.setSwitch('dungeons.on', true);
     await api(g, 'POST', '/api/dungeons/run/leave');
     const nums = (await TU.lifeAll()).filter(n => n.group === 'Dungeons');
-    check(nums.length === 17 && nums.some(n => n.key === 'DUNGEON_LOOT_LUCK') && nums.some(n => n.key === 'DUNGEON_RUMOUR_COST') && nums.some(n => n.key === 'DUNGEON_OMEN_BLESSING') && nums.some(n => n.key === 'DUNGEON_WALK_SECS') && nums.filter(n => /^DUNGEON_FOE_(HP|POW)_/.test(n.key)).length === 10 && !nums.some(n => /^DUNGEON_(HP|STR)_|^DUNGEON_REST$/.test(n.key)),
+    check(nums.length === 18 && nums.some(n => n.key === 'DUNGEON_ROAD_MEET') && nums.some(n => n.key === 'DUNGEON_LOOT_LUCK') && nums.some(n => n.key === 'DUNGEON_RUMOUR_COST') && nums.some(n => n.key === 'DUNGEON_OMEN_BLESSING') && nums.some(n => n.key === 'DUNGEON_WALK_SECS') && nums.filter(n => /^DUNGEON_FOE_(HP|POW)_/.test(n.key)).length === 10 && !nums.some(n => /^DUNGEON_(HP|STR)_|^DUNGEON_REST$/.test(n.key)),
       "thirteen dungeon numbers are tunable from Dev Tools: each skull's foe health and power, the rest, the flight and the idle hours");
     await TU.setLife('DUNGEON_FOE_HP_GREEN', 0.8);
     const g2 = await player('Tuned');

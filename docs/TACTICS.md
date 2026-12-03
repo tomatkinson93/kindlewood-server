@@ -434,6 +434,44 @@ Four things the owner asked for after playing §7b, all built the same day.
 
 A unit may be **bound** to others on its side (`bonds`: a list of unit ids, frozen into the battle's setup). While one of them who is on their feet stands on a tile beside it, every hit it takes is a tenth less (`RULES.BESIDE`, 0.9). The forecast and the hit both say so (`beside`). Only a dungeon's party is given bonds so far: partners, kin and close friends (`DUNGEONS.md` §18). On the board a soft tether is drawn between two who are bound and adjacent, and a citizen's card carries the bond, lit while it counts.
 
+## 7e. The bar in four commands, and Defend (built 2026-12-01)
+
+From the owner's play: a high-level citizen's abilities filled the bar. The bar is four commands now: **Attack** (their class's own, as before), **Abilities** (opens the list of what their class has taught, with the second school's tab if they have one, and a way back), **Defend**, and **Items** (opens what the party packed; closed when nothing is packed). Keys: A, S, D, I; with a list open, 1 to 9 choose from it and 0 swaps school.
+
+**Defend** is new, and everyone has it. It ends the turn on guard: the citizen gains block worth 8% of their health (never less than 3; `RULES.DEFEND`, `DEFEND_MIN`), which lasts as all block does, until their next turn begins. It is the turn's action: it cannot follow an attack or an ability, but it can follow a walk. The player chooses which way to face, as at any end of turn. Creatures never defend (the mind does not choose it), and an ordinary End turn gives no block. In the engine it is the end of a turn with `defend: true` (`endTurn(state, face, defend)`), sent, stored and replayed like any other action.
+
+*Small on purpose.* A Guard's Shield Up is about twice as much and can be given to others; Defend is for a turn with nothing better to do, so that waiting is a choice and not a waste.
+
+## 7f. A boss's second form, and bosses hard to hold (built 2026-12-01)
+
+Decided by the owner on 2026-12-01: every boss changes **once, at half health**; and a boss is **hard to hold**, where before two stuns kept one standing still. The rules are the engine's ("Second form", "Hard to hold"); who changes into what is `lib/tactics_foes.js` (`form`, and abilities marked `form: true`); the proof is `scripts/tactics_form_test.js` (37 checks) and section 23 of the frontend's `verify/tactics_proofs.js`.
+
+**The second form.** The first time a boss's health stands at half or less (a blow, an answer to its own blow, or poison), it changes, in the same go:
+
+- it **shakes off** what ails it (weak, vulnerable, slow, poison, a stun); what emboldens it stays;
+- its **trick sharpens**;
+- the **ability it kept back** is its to use, at once.
+
+Felled outright from above half, it never changes. It changes once. The Hollow King is the exception to "half health": he changes **as he rises**.
+
+| Boss | Second form | Its trick, sharper | Kept back until then |
+|---|---|---|---|
+| Redtooth | 🩸 Cornered | his riposte lands at three quarters, not half | Whirl of Steel: everyone beside him |
+| Old Greyfeather | 🌑 Moonless | without a light nobody aims further than **two** tiles (it was three); a lair that has been lit stays lit | Moonfall: a tile and those beside it, from far off |
+| The Storm Matriarch | ⛈️ The Storm Breaks | a shot from below her does two fifths, not half | Thunderclap: everyone within two tiles, thrown back |
+| Grum | 🌋 Bellowing | he walks a tile further | Rockslide: down a whole row, and it leaves its rock |
+| Old Snapjaw | 🛡️ Drawn In | a blow to his **side** does three quarters; only his back is soft | Clamp: a bite that slows for three turns |
+| The Bog Mother | 🌊 The Mire Wakes | her tongue reaches two tiles further | Mire Surge: everyone within two tiles, slowed |
+| The Hollow King | ❄️ Risen (as he rises) | his blows are a tenth stronger | Grave Chill: everyone within two tiles, weakened and slowed |
+
+**Hard to hold.** A stun works on a boss once; then it cannot be stunned again until it has begun **two turns of its own**, and stuns do not add up on it while it is stunned. A shove or a drag is the same, counted apart: it moves the first time, then stands firm for two of its turns. The damage of the ability is done either way. So a stun still buys a turn and a shove still opens a gap, but neither can pin a boss. Nobody else is hard to hold, and a boss stuns and shoves the party as before.
+
+**On screen.** Before the first turn the placing screen tells of the second form beside the trick. A boss's card has a mark at half on its health bar until it has changed, a chip for the form ("Changes at half health", then its name) and one for "Hard to hold" ("Standing firm" while a stun or a shove would not take). Looked at, the boss shows what it keeps back (🔒, "kept for its second form"). The forecast says, before an action is spent, "shrugs off the stun" or "stands firm: not moved". The change itself: the board shakes, a banner names it, and the line under the board says what it does. "Let them fight" plays the same rules without the show.
+
+**What it does to the numbers** (`scripts/tactics_boss_sim.js`, 100 fights a line, the mind on both sides; `BOSS_FORM=off` is the bosses as they were). Green to orange: every boss is still beaten nearly every time, with a few points less health left. Red, where it was already close: Redtooth 80% → 91%, Greyfeather 95% → 86%, Grum 88% → 80%, the Storm Matriarch 70% → 65%, Old Snapjaw 97% → 93%, the Bog Mother 92% → 91%, the Hollow King 60% → 55%. The first numbers for the Matriarch and the King were worse (48% and 48%), so her thunderclap and his chill were made lighter. The mind does not stun-lock, so the simulator does not show what "hard to hold" takes from a party that did; play will.
+
+**Not built:** a look of its own for the second form (a boss is the same picture: see `TACTICS_ASSETS.md`); a sound of its own for the change; second forms for elites.
+
 ## 8. What happened to the cards
 
 **The owner's word, 2026-11-22:** "we can peel away/archive the card combat system we had originally planned, I am confident in tactics replacing it." And on 2026-11-25: "finish up Phase 5". The cards went in three steps.

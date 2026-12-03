@@ -65,7 +65,7 @@ async function part2() {
   const board = async p => (await api(p, 'GET', '/api/dungeons/quests')).body;
   const accept = (p, key, ids) => api(p, 'POST', '/api/dungeons/quests/accept', { key, citizen_ids: ids });
   const arrive = async p => { await q(`UPDATE dungeon_runs SET arrives_at = NOW() - interval '1 second' WHERE settlement_id=$1 AND status='travelling'`, [p.sid]); return D.arrivals(p.sid); };
-  const walkHome = async p => { await q(`UPDATE dungeon_runs SET home_at = NOW() - interval '1 second' WHERE settlement_id=$1 AND owed IS NOT NULL`, [p.sid]); return D.arrivals(p.sid); };
+  const walkHome = async p => { await q(`UPDATE dungeon_runs SET home_at = NOW() - interval '1 second', meet = NULL WHERE settlement_id=$1 AND owed IS NOT NULL`, [p.sid]); return D.arrivals(p.sid); };      // (a walk that meets nothing)
   const wealthOf = async p => Number((await q('SELECT wealth FROM settlements WHERE id=$1', [p.sid])).rows[0].wealth);
   const has = async (p, item) => Number((await q('SELECT COALESCE(SUM(quantity),0)::int AS n FROM inventory_items WHERE settlement_id=$1 AND item_key=$2', [p.sid, item])).rows[0].n);
   // Walk a run to its end, every fight won outright (Dev Tools' "win the open fight").
@@ -102,7 +102,7 @@ async function part2() {
     check(b.rumour && b.rumour.cost === 25 && b.rumour.heard === null && b.rumour.far === M.FAR && b.rotates_at && new Date(b.rotates_at) > new Date() && b.in_dungeon === null, 'and a rumour can be bought, once a day');
     const again = await board(a);
     const rows = (await q(`SELECT count(*)::int AS n FROM dungeons WHERE source='quest' AND settlement_id=$1`, [a.sid])).rows[0].n;
-    check(again.contracts.map(c => c.dungeon_id).join() === b.contracts.map(c => c.dungeon_id).join() && again.story.chapters[0].card.dungeon_id === ch1.card.dungeon_id && rows === 3, 'looking again makes nothing new: the same three dungeons');
+    check(again.contracts.map(c => c.dungeon_id).join() === b.contracts.map(c => c.dungeon_id).join() && again.story.chapters[0].card.dungeon_id === ch1.card.dungeon_id && rows === 4 && again.lesson.card.dungeon_id === b.lesson.card.dungeon_id, 'looking again makes nothing new: the same four dungeons (two contracts, the chapter, the first lesson)');
     const other = await player('Other'); mine.push(other);
     const ob = await board(other);
     check(ob.contracts.every(c => !b.contracts.some(x => x.dungeon_id === c.dungeon_id)) && (await D.start(other.id, easy.dungeon_id, other.cits.slice(0, 4)).then(() => false, e => e.status === 404))

@@ -38,7 +38,7 @@ async function main() {
   };
   // The walk is over: a party on the road is at the door; a party walking home is home.
   const arrive = async p => { await q(`UPDATE dungeon_runs SET arrives_at = NOW() - interval '1 second' WHERE settlement_id=$1 AND status='travelling'`, [p.sid]); return D.arrivals(p.sid); };
-  const walkHome = async p => { await q(`UPDATE dungeon_runs SET home_at = NOW() - interval '1 second' WHERE settlement_id=$1 AND owed IS NOT NULL`, [p.sid]); return D.arrivals(p.sid); };
+  const walkHome = async p => { await q(`UPDATE dungeon_runs SET home_at = NOW() - interval '1 second', meet = NULL WHERE settlement_id=$1 AND owed IS NOT NULL`, [p.sid]); return D.arrivals(p.sid); };      // (a walk that meets nothing: scripts/dungeon_road_test.js has the meetings)
   const wealthOf = async p => Number((await q('SELECT wealth FROM settlements WHERE id=$1', [p.sid])).rows[0].wealth);
   const away = async (p, ids) => (await D.busyCitizenIds(ids)).length;
   // Walk a run to its end, every fight won outright (Dev Tools' "win the open fight").

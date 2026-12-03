@@ -180,3 +180,29 @@ CREATE TABLE IF NOT EXISTS dungeon_rumours (
 ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS chests JSONB NOT NULL DEFAULT '[]'::jsonb;
 -- A citizen the player has starred: they come first wherever citizens are picked (routes/citizens.js).
 ALTER TABLE citizens ADD COLUMN IF NOT EXISTS starred BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- ── Something met on the road home (2026-12-01; lib/dungeon_road.js, DUNGEONS.md §24) ──
+-- { key, state: 'ahead' | 'waiting' | 'fighting' | 'done', at, left, since, battle_id, pending, happened }.
+-- While it is waiting or fighting the party stands still: nothing it carries reaches the stores.
+ALTER TABLE dungeon_runs ADD COLUMN IF NOT EXISTS meet JSONB;
+
+-- ── Named pieces (2026-12-01; lib/dungeon_loot.js NAMED, DUNGEONS.md §25) ────
+-- Each boss's own two pieces: a worn piece (epic) and its weapon (legendary).
+-- Only that boss's gilded chest gives them: there is no recipe, and they are
+-- not for trade (they say a town beat that boss). metadata.named: the boss.
+INSERT INTO item_templates (item_key, name, description, icon, category, rarity, rarity_order, quality, equip_slot, stat_bonuses, sell_value, armor_class, damage_dice, damage_bonus, item_effects, metadata, tradeable) VALUES
+  ('brigand_kings_coat',      'The Brigand King''s Coat',  'Crimson, gold braid, and far too fine for him. Knife-proof where it matters.',          '🧥', 'equipment', 'epic',      4, 'basic', 'armour',  '{"combat": 5}',                 450, 8,    NULL,   0, '[{"type": "mood", "value": 4}]',    '{"named": "redtooth"}',        FALSE),
+  ('redtooths_cutlass',       'Redtooth''s Cutlass',       'One of the pair. The notches along the back are a tally.',                              '⚔️', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 8}',                 600, NULL, '1d10', 3, NULL,                                '{"named": "redtooth"}',        FALSE),
+  ('cloak_of_stars',          'Cloak of Stars',            'Midnight blue, stitched with small silver stars that are never in the same place twice.', '✨', 'equipment', 'epic',      4, 'basic', 'trinket', '{"scouting": 4, "combat": 2}',  450, NULL, NULL,   0, '[{"type": "injury", "value": -5}]', '{"named": "greyfeather"}',     FALSE),
+  ('greyfeathers_moon_staff', 'Greyfeather''s Moon Staff', 'Twisted wood under a crescent that keeps its own light.',                               '🌙', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 7}',                 600, NULL, NULL,   0, NULL,                                '{"named": "greyfeather"}',     FALSE),
+  ('matriarchs_circlet',      'The Matriarch''s Circlet',  'Silver, light as a feather, and the wind parts round whoever wears it.',                 '👑', 'equipment', 'epic',      4, 'basic', 'trinket', '{"scouting": 3, "combat": 2}',  450, NULL, NULL,   0, '[{"type": "mood", "value": 5}]',    '{"named": "storm_matriarch"}', FALSE),
+  ('stormfeather_bow',        'Stormfeather Bow',          'Strung with something that hums before rain. Its arrows are fletched in storm-grey.',    '🪶', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 8}',                 600, NULL, NULL,   0, NULL,                                '{"named": "storm_matriarch"}', FALSE),
+  ('cartwheel_shield',        'The Cart-wheel Shield',     'Grum wore it as a breastplate. On anyone else it is a door.',                           '🛞', 'equipment', 'epic',      4, 'basic', 'shield',  '{"combat": 4}',                 450, NULL, NULL,   0, '[{"type": "injury", "value": -9}]', '{"named": "grum"}',            FALSE),
+  ('grums_tree',              'Grum''s Tree',              'A whole young oak, roots and all. It takes both hands and most of a day to lift.',       '🌳', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 8}',                 600, NULL, '1d12', 2, NULL,                                '{"named": "grum"}',            FALSE),
+  ('tollkeepers_shell',       'The Toll-keeper''s Shell',  'A plate of Old Snapjaw''s shell on straps. Older than the bridge, and harder.',          '🐢', 'equipment', 'epic',      4, 'basic', 'armour',  '{"combat": 4}',                 450, 9,    NULL,   0, NULL,                                '{"named": "old_snapjaw"}',     FALSE),
+  ('snapjaws_anchor',         'Snapjaw''s Anchor',         'An anchor on a length of chain. It reaches further than anyone expects.',               '⚓', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 8}',                 600, NULL, '1d10', 2, NULL,                                '{"named": "old_snapjaw"}',     FALSE),
+  ('crown_of_toadstools',     'Crown of Toadstools',       'It is still growing. Things planted near whoever wears it come up early.',              '🍄', 'equipment', 'epic',      4, 'basic', 'trinket', '{"farming": 4, "crafting": 2}', 450, NULL, NULL,   0, '[{"type": "mood", "value": 4}]',    '{"named": "bog_mother"}',      FALSE),
+  ('bog_mothers_lantern',     'The Bog Mother''s Lantern', 'A fungus lantern with a green flame that warms like a hearth and smells of rain.',       '🏮', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 7}',                 600, NULL, NULL,   0, NULL,                                '{"named": "bog_mother"}',      FALSE),
+  ('rusted_crown',            'The Rusted Crown',          'It fits everyone, and nobody wears it for long. Sorrowful more than cruel.',            '👑', 'equipment', 'epic',      4, 'basic', 'trinket', '{"combat": 4}',                 450, NULL, NULL,   0, '[{"type": "injury", "value": -6}]', '{"named": "hollow_king"}',     FALSE),
+  ('hollow_kings_blade',      'The Hollow King''s Blade',  'Rust to the hilt, and it has not lost its edge in a hundred years.',                    '🗡️', 'equipment', 'legendary', 5, 'basic', 'weapon',  '{"combat": 8}',                 600, NULL, '1d10', 3, NULL,                                '{"named": "hollow_king"}',     FALSE)
+ON CONFLICT (item_key) DO NOTHING;

@@ -886,3 +886,225 @@ Asked for by the owner on 2026-11-30. Wherever a dungeon's party is chosen (the 
 - Those already chosen are listed before everyone, whatever is being searched or shown.
 
 **Not built:** the star in the citizens' own panels, and the filters in the tavern's solo and party pickers (they have the star's order only).
+
+## 23. From the owner's play, 2026-12-01
+
+Nine things the owner found or asked for after playing the merged build. The proofs are section 19 of the frontend's `verify/dungeons_proofs.js`, `scripts/dungeon_bonds_test.js` (29 checks) and `scripts/tactics_ground_test.js` (Defend).
+
+### 23.1 A dungeon on the map: an entry, a window, then who goes
+
+The tile's panel was overloaded: the dungeon's whole card, the party picker and the pack were all in it. Now:
+
+1. **The tile's panel** is the land's usual panel with one short entry for the dungeon: its name, its skull, one line on where the town stands with it, and a button, **The dungeon**.
+2. **The dungeon's window** (a small one): what it is, in a few facts (floors, who lives there, who it is written for, what is at the end, when it goes), the race for it, and one thing to do: **Dispatch a party**. Nobody is listed yet.
+3. **Dispatch** opens the party picker (§22) and the pack, with a way back; then **Send them**.
+
+The Land → Dungeons leads to the same window.
+
+### 23.2 The road is a window, with the party walking along it
+
+While the party is on the road the dungeon's screen is a small window, not the whole screen: a strip from home to the door with the party's faces walking along it (the clock moves them), the time left, who went, and **Call them back**. When they reach the door the same window becomes the whole screen (§21); when the run is over it is a window again, and a party walking home is the same strip the other way.
+
+### 23.3 An omen at every floor's door
+
+Going deeper used to show the first floor's three cards turning over again. Now **each floor has a draw of its own**: three new cards, face down, none of them a mark the party already carries, and what is drawn is added to what was. A two-floor dungeon gives two omens; they stack. (`dungeon_runs.omen` is `{ floors: { "0": { picked, cards }, … } }`.)
+
+### 23.4 What a chest's piece does
+
+Hovering what a chest gave (or tabbing to it; always, on a touch screen) shows a bubble: the piece's name, where it is worn and what it adds ("Weapon · Combat +7"), and its own words. The same bubble is on a chest's chip under the party and on the ending.
+
+### 23.5 Two bugs
+
+- **Everyone started a fight a little hurt.** A citizen bound to someone in the party has more health for it (§18.1), but the board capped the health they walked in with to their health *before* bonds. A party all bound to each other (+12%) began every fight about a tenth down. They walk in with the health the run has for them now.
+- **The land flashed by between a battle and the dungeon.** The battle was taken away before the dungeon's screen had been read again and put up. The dungeon's screen is put up first.
+
+### 23.6 Skull colours and boxes
+
+On the owner's machine the coloured-circle emoji (and several newer ones) drew as empty boxes. A skull's colour is a dot drawn by the page now, everywhere on the dungeon's screens; the title's subtitle says the difficulty in words. For the rest, the game's two fonts fall back to the device's own emoji and then to **Noto Color Emoji** (a web font, fetched only for the emoji a device lacks). That covers the windows drawn with the design tokens; the older screens' own font rules do not have the fallback yet. The lasting answer is the game's own icons (`TACTICS_ASSETS.md` §7.1).
+
+### 23.7 Injuries: what the odds are
+
+Asked: two citizens fell in one dungeon, were stood back up, and both came home with a limb "permanently broken". Unlucky, not broken. Anyone who went down rolls once at the end of the run (`lib/injury_table.js`), a number from 1 to 100:
+
+| Roll | | For a citizen stood back up |
+|---|---|---|
+| 1–34 | nothing | 34% |
+| 35–64 | a scratch (a day) | 30% |
+| 65–82 | a wound (five days) | 18% |
+| 83–93 | a scar (for good, no effect) | 11% |
+| 94–98 | crippling (for good, with a stat penalty) | **7%** |
+| 99–100 | fatal | cannot happen to them: it becomes crippling, which is why the line above is 7 and not 5 |
+
+Two cripplings from two rolls is about 1 in 200 for plain adults. It is likelier for some: an elder rolls 10 higher (17% crippling), a frail citizen 12 higher, each lasting injury already carried 3 higher.
+
+**Decided by the owner, 2026-12-01, and built: a citizen who was stood back up tops out at a scar.** A board fight puts citizens down far more often than the old battles did, so a 7% chance of a lasting penalty every time was harsher in dungeons than it was meant to be. For them the table is now: nothing 34%, a scratch 30%, a wound 18%, a scar 18% (for good, no effect), and nothing worse, whatever their age or traits. A citizen still down when the run ends, and everyone in a party that is driven out, roll on the whole table as before (crippling 5%, fatal 2%). (`lib/combat_resolver.js` `rollInjuryFor`, `no_fatal`.)
+
+### 23.8 A start that is refused is never silent
+
+Reported by the owner on 2026-12-01: starting debug dungeons and sending citizens to nearby dungeons, "nothing happened"; the console showed a party setting out (`dungeon_started`) and then every start after it answered 400. Run locally, the live server and site start dungeons from Dev Tools and from the map without trouble on a town with no party out, so the 400s were most likely the rule that **a town sends one party at a time**, met by screens that had been drawn before the party set out and still offered to start. The refusal was written beside the button (or, in Dev Tools, at the foot of a long panel), which is easy to miss. (Not confirmed on the live town: the 400's own words were not in the report.)
+
+Now, wherever a run is started (the map, the tavern's board, Dev Tools):
+
+- A refusal is a **toast** as well as words beside the button.
+- If the reason is that the town's party is already out, **that party's dungeon is opened**, and the map and the lists are read again.
+- When a party sets out, every dungeon screen that is open reads its data again (the live event `dungeon_started` had no handler), so a stale screen does not go on offering.
+- Dev Tools says why its start buttons are closed ("A party is already out … one party at a time") and points to **The run**, where it can be opened or ended.
+- A dungeon's window, while the town's party is in another dungeon, has no Dispatch and a button to where the party is.
+
+### 23.9 Health missing at the start of a fight: the other cause (2026-12-01)
+
+§23.5 put right bonds. The same thing was still seen with a **blessing that gives health** (The Wood's Favour: endurance +2, which is six more health): the path showed everyone full, and the fight began with each of them six short, because the run's count of their health was carried in as a number and the fight's maximum had grown. Now health is carried in as a **share**: whoever the path shows at full health begins the fight at full health, and one at half begins at half of whatever their health is in that fight (more under a blessing or with a bond beside them, less under a curse). The proof is in `scripts/dungeon_bonds_test.js`.
+
+## 24. Built 2026-12-01: something met on the road home
+
+§15 named this as the next step. Decided by the owner on 2026-12-01: events, some of which lead to a fight; at worst a share of the loot; about one walk in three; and the party waits for the player. The rules are `lib/dungeon_road.js`; the proof is `scripts/dungeon_road_test.js` (32 checks) and section 21 of the frontend's `verify/dungeons_proofs.js`.
+
+### 24.1 When
+
+A party that **walks** home (a map dungeon, or one from the tavern's board) **carrying something** may meet someone half way.
+
+| | |
+|---|---|
+| How likely | `DUNGEON_ROAD_MEET` (Dev Tools → Life → Dungeons), one walk in three to begin with. A tenth more if what they carry is worth 150 or more (its wealth, and 20 for each thing in the packs); a tenth more on a road of five tiles or more. 0 turns meetings off. |
+| Never | On a walk of under two tiles; with nothing carried; for a party driven out (it has nothing); for one called back on the road; for a run that ended because nobody was there (left idle). |
+| Settled when | As the run ends, by the dungeon's seed, the town and the run. Nothing on the screen gives it away until they reach it. One meeting a walk at most. |
+
+### 24.2 The party waits
+
+Half way home the party **stops**. The town is told ("your party has met something… they are waiting for you"), and the dungeon's window shows the stopped party before anything else, even if the town has sent another party out meanwhile.
+
+- **Nothing they carry reaches the stores** until the meeting is settled, however long that is. The four stay busy.
+- **Left for a day** (`DUNGEON_IDLE_HOURS`), they take the meeting's cautious choice by themselves and walk on. A road fight nobody came back to is given up as lost.
+- Settled, they walk the rest of the road: the half that was left, longer if they sheltered or went out of their way.
+
+### 24.3 The five meetings
+
+Each is an event in the shape of an event room's (§16): a certain choice, a try (the same odds: the stat, +35% for a suited career, the best of the party tries), or a gamble; the roll is the run's own. The first choice listed is the cautious one.
+
+| Meeting | Choices |
+|---|---|
+| 🌉 **Brigands at the Bridge** | **Pay the toll:** lose 15% of the wealth carried. **Talk them down** (charisma; a Merchant, Tavernkeep or Shopkeeper): nothing, or lose 30%. **Fight them for the bridge:** won, 30 wealth from the hat; lost, lose 50%. |
+| 🧳 **A Lost Traveller** | **Point the way and walk on:** nothing. **See them to the right road:** 15 wealth, and the rest of the walk is a quarter longer. **Ask what brings them out here** (55%): an ancient coin, or lose 10% (a cutpurse). |
+| ⛈️ **A Storm Breaks** | **Shelter until it passes:** the rest of the walk is half as long again. **Heads down and push on** (endurance; a Porter, Woodcutter or Miner): nothing, or one thing from the packs is lost. |
+| 🐺 **Wolves on the Scent** | **Throw them the rations and go:** lose 10%. **Run for the ford** (agility; a Scout, Archer or Forager): nothing, or lose 25%. **Turn and drive them off:** won, 20 wealth; lost, lose 40%. |
+| 🛒 **An Overturned Cart** | **Step round it and walk on:** nothing. **Right the cart** (strength; a Builder, Blacksmith or Woodcutter): 25 wealth, or the rest of the walk is a quarter longer. **Take what has spilled** (50%): three wool, or it was bait: a fight with brigands (lost, lose 40%). |
+
+**The stakes.** A toll is a share of the *wealth* carried, never more than half (`MAX_TOLL`); a party with no wealth loses one thing from its packs in its place. Nothing takes the rest. Chests' pieces are in the packs like anything else, so a storm can take one; nothing targets them.
+
+### 24.4 A fight on the road
+
+A battle on the board like any other, against three brigands or three wolves **at the dungeon's skull**, on the dungeon's land. The party fights as the run left it (the same health; whoever was down stays down); the run's blessings, curses and pack are over and do not come. With nobody on their feet, the choices that fight or try are closed.
+
+- **Won:** what the meeting promised, experience for the fight, and they walk on. Whoever fell is picked up: a scar at most (§23.7).
+- **Lost:** they are not driven out of anything; the meeting takes its share and they walk on. Whoever fell rolls on the whole injury table.
+- The battle can be stepped away from and come back to; the party stands where it is until it is over.
+
+### 24.5 On screen
+
+The road strip (§23.2) with the party standing half way and the meeting's mark above them; the meeting, with what they are carrying; its choices as buttons with their odds and what each can bring or cost; and a note of what happens if nobody answers. Afterwards the run's last screen has "On the road home": the choice, the roll, the fight if there was one, and what changed; the town's news says it too. Dev Tools → 💀 Dungeons → **Meet something on the road now** makes the party walking home meet a chosen meeting.
+
+Where it lives: `dungeon_runs.meet` (`ahead`, `waiting`, `fighting`, `done`); `lib/dungeons.js` `meetingFor` (in `finishTx`), `arrivals` (reaching it), `answerMeeting`, `roadResolved` and `afterRoad` (the fight), `sweep` (nobody answers); `POST /api/dungeons/run/meet`; live events `dungeon_met` and `dungeon_road`.
+
+### 24.6 What it does to the numbers
+
+Not simulated. Over many walks the cautious choices cost a little (the toll, the rations) or nothing, and the bold ones pay on average for a party that can win a fight at its dungeon's skull after a whole run, which is the point: the walk home is where a party that came out strong is rewarded and one that limped out is careful. **Watch:** whether a road fight at red or purple, after the boss, is winnable at all by a party that has just cleared it; if not, the fight choices there are a trap and should be at a skull lower.
+
+### 24.7 Not built
+
+- More meetings, and ones that know the land (a ferry on a river road, a rockfall in the hills) or the season.
+- A neighbour's patrol, a clanmate's party met on the same road.
+- A meeting on the way **there**.
+- The stopped party drawn as stopped on the world map: the map's travel layer shows it walking until the time it would first have been home, then not at all until the meeting is settled.
+
+## 25. Built 2026-12-01: named gear that only a dungeon gives
+
+Decided by the owner on 2026-12-01: each boss has pieces of its own, and they are won as **a chance in the boss's chest**. The rules are `lib/dungeon_loot.js` (`NAMED`, `NAMED_ODDS`, `named`); the items are made by the dungeons' migration; the proof is `scripts/dungeon_loot_test.js` (40 checks) and section 22 of the frontend's `verify/dungeons_proofs.js`.
+
+### 25.1 The pieces
+
+Two for each boss: something it wore (**epic**), and its own weapon (**legendary**). Nothing else gives them, no workshop makes them, and they are **not for trade**: a town that has one beat that boss.
+
+| Boss (where it is met) | Worn | Weapon |
+|---|---|---|
+| Redtooth (plains) | 🧥 The Brigand King's Coat: armour, combat +5, mood +4 | ⚔️ Redtooth's Cutlass: a sword, combat +8, 1d10+3 |
+| Old Greyfeather (forest) | ✨ Cloak of Stars: trinket, scouting +4, combat +2, fewer injuries | 🌙 Greyfeather's Moon Staff: a staff, combat +7 |
+| The Storm Matriarch (mountain) | 👑 The Matriarch's Circlet: trinket, scouting +3, combat +2, mood +5 | 🪶 Stormfeather Bow: a longbow, combat +8 |
+| Grum (hills) | 🛞 The Cart-wheel Shield: a shield, combat +4, blocks 9 (a tower shield is 8), fewer injuries | 🌳 Grum's Tree: a hammer, combat +8, 1d12+2 |
+| Old Snapjaw (river) | 🐢 The Toll-keeper's Shell: armour, combat +4, armour class 9 | ⚓ Snapjaw's Anchor: a polearm, combat +8, 1d10+2 |
+| The Bog Mother (marsh) | 🍄 Crown of Toadstools: trinket, farming +4, crafting +2, mood +4 | 🏮 The Bog Mother's Lantern: a lantern, combat +7 |
+| The Hollow King (ruins) | 👑 The Rusted Crown: trinket, combat +4, fewer injuries | 🗡️ The Hollow King's Blade: a sword, combat +8, 1d10+3 |
+
+Each weapon is of a kind (`lib/gear_kinds.js`) and does on the board what its kind does: the Tree hits a quarter harder and its bearer walks one less, the Anchor reaches two tiles, the Moon Staff makes Wild magic a fifth stronger, and so on. They are a little better than the best a workshop makes (a mithril blade is combat +7, 1d10+2), not a different game.
+
+### 25.2 How one is won
+
+A boss's **gilded chest** is asked first whether it holds one of that boss's pieces. If it does, that is the chest's piece, in place of the loot table's (§20); if not, the table's roll stands as before.
+
+| Skull | 🟢 | 🟡 | 🟠 | 🔴 | 🟣 |
+|---|---|---|---|---|---|
+| A named piece | 3% | 5% | 9% | 14% | 20% |
+| …of which the weapon | 0.9% | 1.5% | 2.7% | 4.2% | 6% |
+
+- Three in ten are the weapon, the rest the worn piece.
+- **A piece the town has never won comes before one it has**: a town with the Coat that rolls a named piece gets the Cutlass. With both won, another is a second of one.
+- The roll is the run's own (the seed, the town, the run), so it is the same however often it is asked; a town goes into a dungeon once, and meets the boss again in another of that land's dungeons, where it is asked afresh.
+- `DUNGEON_LOOT_LUCK` multiplies this chance as it does the rare end of the table.
+- The Lantern Road's three bosses are bosses like any other: their chests can hold their pieces.
+
+### 25.3 On screen
+
+The chest's reveal marks a named piece (⚜, "Redtooth's own") under its name, and its bubble says "Only that chest gives it", and "Your town's first" when it is. Among a run's chests it has a double border and the same line in its tip. **What chests hold** has a new part, *The bosses' own*: how many of the fourteen the town has won, the chance by skull, and each boss with where it is met and its two pieces (what each is, what it does, won or not yet).
+
+### 25.4 What it does to the numbers
+
+Not simulated. At red, a town that clears a boss's dungeon every day sees one of its pieces about once a week and its weapon about once in three weeks; at green, about once a month and once in three. The pieces are a step above crafted gear, so a town with several is a little stronger in every fight: **watch** whether that makes red and purple too easy for a town that has farmed orange.
+
+### 25.5 Not built
+
+- A thing on the board that only the named piece does (the Cutlass answering a blow, the Cloak hiding its wearer). Today they are their kind, with better numbers.
+- A hall or a wall at home where the fourteen are shown; the star in a citizen's panel for one who carries one.
+- Pieces for elites, and for the Lantern Road's ending.
+- Art: each piece wants an icon of its own (`TACTICS_ASSETS.md` §7).
+
+## 26. Built 2026-12-01: the first lesson, a teaching dungeon
+
+Asked for by the owner on 2026-12-01. One short, **safe** dungeon for every town, on the tavern's board until the town has cleared it: **The Cellar Under the Hill**. It is a quest dungeon like the others (`lib/dungeon_quests.js` `LESSON`, kind `lesson`); the proof is `scripts/dungeon_lesson_test.js` (25 checks) and section 23 of the frontend's `verify/dungeons_proofs.js`.
+
+### 26.1 What it is
+
+One floor, five rooms in a straight line, at the easiest skull, one tile off (a walk of `DUNGEON_WALK_SECS` each way). Each room teaches one thing, in a few lines:
+
+| Room | Teaches | The lesson says |
+|---|---|---|
+| A fight: one rat | Walking and striking | A turn is a walk and one thing, in either order; the blue tiles; Attack, confirm, End turn. |
+| A fight on a hill: a rat and a slinger | Sides, backs and high ground | A blow from the side does a quarter more, from behind half as much again; height; choosing which way to face. |
+| A rest | Resting | Health does not come back between rooms; a rest mends once; two can talk by the fire; read the path ahead. |
+| A treasure room (a wooden chest, for certain) | Chests | What a treasure room gives; who guards the iron-bound and the gilded chests; harder dungeons hold rarer things. |
+| The last room, among trees: a fox and a polecat | Abilities, Defend, and who to strike first | Abilities and their turns to be ready again; Defend; put the healer down first; cover; and that a real boss has a trick and changes at half health. |
+
+An omen is drawn at the door as anywhere, and the last room leaves a gilded chest like any dungeon's (it is not a boss's, so it holds nothing named).
+
+### 26.2 Why it is safe
+
+- **Nobody is hurt.** Whoever falls there rolls for no injury, whether the party clears it or is driven out.
+- **The foes are feeble**: ordinary brigands with about three fifths of the health and half the bite of an easy dungeon's. No real boss is down there.
+- **It can be tried again at once.** A party driven out finds it on the board again the same day, as a new attempt; the board says how many times it has been tried.
+- The walk is too short for anything to be met on the road (§24.1).
+
+A clear pays 30 wealth, two bandages and a torch (the first supplies, so the next dungeon can be packed for), on top of what is found. Cleared once, it is off the board for good; the board keeps a line, "learned".
+
+### 26.3 On screen
+
+- **The board:** the lesson's card is the first thing on it: who asks, what each of the five rooms teaches, that it is safe, what it pays, and "Choose a party" (the same picker and packing as a contract).
+- **The path:** a box at the top of the room's column says what the room ahead teaches (or, in a room that waits on something, that room); the run's heading says it is a safe place.
+- **The fight:** the lesson is the first thing on the placing screen, and through the fight a card over the top left of the board, which can be put away (on a phone it begins put away, as a chip).
+
+How it is made: a room of a hand-written layout may carry `lesson: { title, text }`, a land of its own for its fight (`land`), a chest for certain (`chest: 'wooden'`), and its layout `safe: true`. Any story could use them. Dev Tools → 💀 Dungeons → the board's reset, with the story, puts the lesson back.
+
+### 26.4 Not built
+
+- Lessons that watch what the player does (a prompt that waits for the walk, then the Attack). These are words beside a real fight.
+- Fields made for the lesson: the hill and the trees are the land's own, by the seed, so the high ground is there but not always between the party and the slinger.
+- A second lesson for what comes later: events, supplies, bonds, omens in depth, the road home.
+- Pointing a new town at the board when it is founded (a note in the town's first news, a mark on the tavern).
+
