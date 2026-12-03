@@ -144,7 +144,7 @@ console.log('The kits');
         const CE = require('../lib/citizen_unit'), E2 = require('../lib/tactics_engine');
         const NEW = Object.fromEntries(['guard', 'archer', 'wizard', 'hearthkeeper'].map(k => [k, T.KITS[k].abilities.filter(a => a.at >= 8).map(a => a.key)]));
         const used = {}; let refused = 0, ended = 0;
-        const N = 12;
+        const N = 24;      // (twelve were enough on the smaller fields; on a bigger one an Archer is seldom come at, which is when Hamstring is the shot)
         for (let seed = 1; seed <= N; seed++) {
           const party = Object.keys(NEW).map((cls, i) => T.partyUnit({ id: i + 1, name: cls, role: 'idle', unit: CE.unitFromCitizen({ id: i + 1, name: cls, role: 'idle', stats: { strength: 22, agility: 20, endurance: 22, intelligence: 22, charisma: 14 }, skills: { combat: 9 }, armour: 2 }) }, cls, null, null, 20)).map(u => ({ ...u, abilities: u.abilities.filter(a => NEW[u.cls].includes(a.key)) }));   // only the higher rungs, so each must earn its use
           const band = Object.keys(F.BANDS)[seed % 5], foes = F.SHOWCASE[band][seed % 3 === 0 ? 'boss' : 'hard'].map((k, i) => T.foeUnit(F.FOES[k], i, 'red', null));
