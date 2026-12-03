@@ -47,13 +47,13 @@ async function main() {
     let pg = r.body;
     const keys = list => list.map(x => x.key).join();
     check(r.status === 200 && pg.cls === 'guard' && pg.label === 'Guard' && pg.level === 1 && pg.school.key === 'arms' && pg.school.name === 'Arms' && keys(pg.abilities) === 'g_shield' && pg.attack.key === 'g_strike' && pg.attack.attack === true
-      && pg.abilities.every(x => x.known && x.school === 'arms') && keys(pg.ahead) === 'g_cover,g_shove,g_heavy,g_stand_fast,g_shield_bash,g_oath,g_hold_line,g_hammer' && pg.ahead[0].at === 2,
+      && pg.abilities.every(x => x.known && x.school === 'arms') && keys(pg.ahead) === 'g_cover,g_shove,g_heavy,g_sweep,g_shield_bash,g_oath,g_hold_line,g_hammer' && pg.ahead[0].at === 2,
     'a new Guard: the school is Arms, Strike for an Attack, one ability known, and the eight still to learn with their levels', keys(pg.ahead || []));
     check(pg.abilities.concat(pg.ahead).every(x => x.name && x.desc && x.kind && (x.dmg || x.block || x.heal || Object.keys(x.fx).length)) && pg.second.max === 5 && pg.second.strength === 0.75 && pg.second.options.length === 0 && pg.second.cls === null,
       'each says what it does in her hands; with no other class behind her there is no second school');
     await setLevel(a, guard, 'soldier', 10);
     pg = (await api(a, 'GET', `/api/tactics/abilities/${guard}`)).body;
-    check(pg.level === 10 && keys(pg.abilities) === 'g_shield,g_cover,g_shove,g_heavy,g_stand_fast,g_shield_bash' && pg.attack.key === 'g_strike' && pg.ahead.length === 3 && pg.second.busy === false, 'at level 10 she brings her Attack and all six abilities she knows: nothing is left at home');
+    check(pg.level === 10 && keys(pg.abilities) === 'g_shield,g_cover,g_shove,g_heavy,g_sweep,g_shield_bash' && pg.attack.key === 'g_strike' && pg.ahead.length === 3 && pg.second.busy === false, 'at level 10 she brings her Attack and all six abilities she knows: nothing is left at home');
     r = await api(a, 'GET', `/api/tactics/abilities/${wiz}`);
     check(keys(r.body.abilities) === 'w_spark,w_ward' && r.body.attack.key === 'v_knock' && r.body.attack.name === 'Knock' && r.body.attack.dmg < r.body.abilities[0].dmg && r.body.school.name === 'Wild magic', 'a Wizard has her Wild magic, and for an Attack only a feeble knock', `Knock ${r.body.attack.dmg}, Spark ${r.body.abilities[0].dmg}`);
     r = await api(a, 'GET', `/api/tactics/abilities/${farmer}`);
@@ -100,7 +100,7 @@ async function main() {
     r = await api(a, 'POST', '/api/dungeons/run/move', { room: 'a' });
     const bt = (await api(a, 'GET', '/api/tactics/battles/' + r.body.board_battle_id)).body.battle;
     const g = bt.setup.party.find(u => u.citizen_id === guard), w = bt.setup.party.find(u => u.citizen_id === wiz), v = bt.setup.party.find(u => u.citizen_id === c4);
-    check(g.abilities.map(x => x.key + (x.off ? '*' : '')).join() === 'g_strike,g_shield,g_cover,g_shove,g_heavy,g_stand_fast,g_shield_bash,h_kindle*,h_ward*,h_banish*' && g.school === 'arms' && g.second.cls === 'hearthkeeper' && g.second.school === 'hearth'
+    check(g.abilities.map(x => x.key + (x.off ? '*' : '')).join() === 'g_strike,g_shield,g_cover,g_shove,g_heavy,g_sweep,g_shield_bash,h_kindle*,h_ward*,h_banish*' && g.school === 'arms' && g.second.cls === 'hearthkeeper' && g.second.school === 'hearth'
       && g.next.key === 'g_oath', 'in a dungeon the Guard fights with all seven of her own and the three she chose from her second school');
     const pgK = (await api(a, 'GET', `/api/tactics/abilities/${guard}`)).body.second.options[0].abilities.find(x => x.key === 'h_kindle');
     check(g.abilities.find(x => x.key === 'h_kindle').heal === pgK.heal && g.abilities.find(x => x.key === 'h_kindle').off === true, 'the page and the board agree on what a brought ability does');
@@ -108,14 +108,14 @@ async function main() {
       'the Wizard at level 4 brings her Attack (a knock) and all four she knows; a villager their three');
     pg = (await api(a, 'GET', `/api/tactics/abilities/${guard}`)).body;
     check(pg.second.busy === true && (await api(a, 'POST', `/api/tactics/abilities/${guard}/second`, { cls: 'archer', keys: ['a_side'] })).status === 400, 'abilities are chosen at home: not from inside a dungeon');
-    // A fight won at level 7 that carries her to 8 teaches Stand Fast, and it comes to the next battle.
+    // A fight won at level 7 that carries her to 8 teaches Sweep, and it comes to the next battle.
     await api(a, 'POST', '/api/dungeons/run/flee');
     const XP = require('../lib/tactics_xp');
     await q('UPDATE citizen_classes SET xp=$3, level=7 WHERE citizen_id=$1 AND class_key=$2', [guard, 'soldier', M.xpForLevel(8) - 5]);
     const rows = await XP.award(a.sid, [{ citizen_id: guard, cls: 'guard' }], 40);
-    check(rows.length === 1 && rows[0].after.level === 8 && rows[0].learned.map(x => `${x.key}:${x.spare}`).join() === 'g_stand_fast:false', 'a level that teaches an ability says so, and nothing waits at home');
+    check(rows.length === 1 && rows[0].after.level === 8 && rows[0].learned.map(x => `${x.key}:${x.spare}`).join() === 'g_sweep:false', 'a level that teaches an ability says so, and nothing waits at home');
     pg = (await api(a, 'GET', `/api/tactics/abilities/${guard}`)).body;
-    check(pg.level === 8 && keys(pg.abilities).endsWith('g_heavy,g_stand_fast') && pg.ahead[0].key === 'g_shield_bash', 'and the page shows it among what she brings');
+    check(pg.level === 8 && keys(pg.abilities).endsWith('g_heavy,g_sweep') && pg.ahead[0].key === 'g_shield_bash', 'and the page shows it among what she brings');
     // A villager who has fought has Guard levels (battle pays them as Guard training): Arms is their second school.
     await setLevel(a, farmer, 'soldier', 4);
     pg = (await api(a, 'GET', `/api/tactics/abilities/${farmer}`)).body;

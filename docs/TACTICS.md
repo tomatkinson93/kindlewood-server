@@ -472,6 +472,41 @@ Felled outright from above half, it never changes. It changes once. The Hollow K
 
 **Not built:** a look of its own for the second form (a boss is the same picture: see `TACTICS_ASSETS.md`); a sound of its own for the change; second forms for elites.
 
+## 7g. Block that lasts, and each class its own defence (built 2026-12-03)
+
+From the owner's play on 2026-12-03: block should be a blue bar over the health bar and should not go instantly; and there were too many abilities that only gave block. Decided the same day: block **halves each turn**; **each class defends its own way**; and the Guard is "the basic fighter": a little less block, more blows, still able to help the others. The rules are the engine's ("Block", "Defences"); the proof is `scripts/tactics_defence_test.js` (47 checks) and section 24 of the frontend's `verify/tactics_proofs.js`.
+
+**Block.** It soaks hits until it is used up. At the start of the bearer's turn what is left is **halved** (it used to vanish), and it never stands higher than their health. On the board it is a blue bar over the health bar, as long as the share of their health it would soak, with its number; on a unit's card it is a bar of its own above the health bar. Defend still gives its little block.
+
+**The defences that are not block.**
+
+| | What it does | How long |
+|---|---|---|
+| **Ward** | every hit does a share less | its turns (the bearer's own) |
+| **Dodge** | the next blow or shot misses, and nothing it carries sticks (a villager's: it does half, and what it carries sticks) | until used; gone after the bearer's next turn if nobody swung |
+| **Cover** | a hit aimed at the friend lands on the one who stepped in front, as a blow to their front, with their armour and their block; what the hit carries besides damage (a status, a shove) still reaches the friend | until the coverer's next turn, and only while they stand within two tiles |
+| **A shared hurt** | half of every hit on the friend is taken by the one who swore it, wherever they stand: their block first, never their last health | three of the friend's turns |
+| **Regen** | a little health back at the start of each turn | three turns |
+| **Cleanse** | weakness, vulnerability, slowness and poison are burned off (not a stun) | at once |
+
+**What each class carries now.** Of the classes' abilities, thirteen gave block; two do.
+
+| Class | Was | Is |
+|---|---|---|
+| **Guard** | Shield Up, Cover, Stand Fast, Guard's Oath, Hold the Line: five blocks, five blows | **Six blows** (Strike, Shove, Heavy Blow, **Sweep**: everyone beside him, new at level 8 in place of Stand Fast, Shield Bash, Hammer Blow). **Block** from Shield Up and, once a fight, Hold the Line. **Helping the others:** Cover truly steps in front; Guard's Oath shares half a friend's hurt for three turns |
+| **Archer** | Sidestep (block), Parting Shot (a shot, block, a step back) | Sidestep **dodges** the next hit. Parting Shot is a slightly harder shot and the step back |
+| **Wizard** | Ward, Ice Ward (block) | Ward: **three tenths less** for two turns. Ice Ward: **half** for two turns, and whoever strikes it up close is slowed |
+| **Hearthkeeper** | Hearth Ward, Steady Now, Ember Ward (block) | Hearth Ward: **warmth**, health back for three turns. Steady Now: everyone near takes **a sixth less** for two turns. Ember Ward: **cleanses**, and three tenths less for three turns |
+| **Villager** | Duck (block) | Duck: the next hit does **half** |
+
+A maker's Shore Up and the Defend command still give block. A citizen who had learned Stand Fast has Sweep in its place. The Library's wards research, a mastered ability and a second school's weakness count for a ward's share and a regen's health as they did for block. Foes' own blocks (a boar's brace, Greyfeather's mantle) are block still, and last as the party's does.
+
+**On screen.** Each new defence is played (a word over the unit, a line under the board), has a status with its turns left, and says in words what it does on the ability and in the forecast: "Hazel steps in and takes it for Ivy", "dodged: it misses", "warded (−30%)". A unit's card says who covers it and whose oath it is under.
+
+**What it does to the numbers** (`scripts/tactics_sim.js`, 40 hard fights a skull, and `scripts/tactics_boss_sim.js`, 60 a boss at red; the mind on both sides, before and after). Ordinary hard fights are unchanged at every skull (wins within a point, health lost within three). Bosses at red come out a little harder for the simulated party, mostly within the noise of sixty fights: Redtooth 90% → 85%, Greyfeather 88% → 87%, Grum 80% → 77%, the Storm Matriarch 68% → 53%, Old Snapjaw 95% → 92%, the Bog Mother 90% → 80%, the Hollow King 55% → 60%. Two reasons to read that with care: a foe's block now lasts too, and the mind that plays the party uses the new defences plainly (it wards whoever is nearest to falling; it does not plan a Cover a turn ahead as a player will). **Watch** the Storm Matriarch at red.
+
+**Not built:** foes with wards, dodges or covers of their own; a look on the board for a covered pair (a line between them); the Guard's Counter answering a blow he took for a friend only when the striker stands beside him (it does, by the same rule as any blow).
+
 ## 8. What happened to the cards
 
 **The owner's word, 2026-11-22:** "we can peel away/archive the card combat system we had originally planned, I am confident in tactics replacing it." And on 2026-11-25: "finish up Phase 5". The cards went in three steps.
