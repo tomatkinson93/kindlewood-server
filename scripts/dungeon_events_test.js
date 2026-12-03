@@ -295,8 +295,24 @@ async function part2() {
   }
 }
 
+// An event that heals everyone stands the fallen up (the owner, 2026-12-03).
+function part1b() {
+  console.log('Healing everyone');
+  const D = require('../lib/dungeons');
+  const run = { party_ids: [1, 2, 3], party_state: { 1: { hp: 40, max: 100, down: false, was_down: false }, 2: { hp: 0, max: 100, down: true, was_down: true }, 3: { hp: 0, max: 60, down: true, was_down: true } }, loot: { wealth: 0, items: [] }, carried: [] };
+  const lines = D._applyOutcome(run, { heal: { all: 0.15 } }, { room: null, seed: [1], tryer: null, names: { 1: 'Ash', 2: 'Bram', 3: 'Cob' } });
+  const st = run.party_state;
+  check(st[1].hp === 55 && st[2].down === false && st[2].hp === 15 && st[3].down === false && st[3].hp === 9 && st[2].was_down === true && st[3].was_down === true,
+    'everyone gets the share: those on their feet are healed, and those who were down stand up with it (and still count as having fallen)', `${st[1].hp}, ${st[2].hp}, ${st[3].hp}`);
+  check(lines.some(l => /Everyone gets back 15% of their health/.test(l)) && lines.some(l => /Bram and Cob are on their feet again\./.test(l)), 'the screen is told who stood up', lines.join(' '));
+  const one = { party_ids: [1, 2], party_state: { 1: { hp: 40, max: 100 }, 2: { hp: 0, max: 100, down: true, was_down: true } }, loot: { wealth: 0, items: [] }, carried: [] };
+  const l2 = D._applyOutcome(one, { heal: { worst: 0.5 } }, { room: null, seed: [1], tryer: null, names: { 1: 'Ash', 2: 'Bram' } });
+  check(one.party_state[2].down === true && one.party_state[1].hp === 90 && !l2.some(l => /feet again/.test(l)), 'healing the worst wound is for one who is standing: it raises nobody');
+}
+
 (async () => {
   part1();
+  part1b();
   if (process.env.DATABASE_URL) {
     try { await part2(); } catch (e) { fail++; console.error('  FAIL part 2 crashed:', e); }
   } else console.log('\n(Part 2 skipped — set DATABASE_URL)');
