@@ -652,3 +652,17 @@ Sounds (folder `assets/audio/dungeons/`, none wired): `road_stop` (boots halting
 | `icons_named.png` | 14 cells of 64 × 64 | An icon for each named piece, in the order of the table in `DUNGEONS.md` §25.1 (worn, then weapon, boss by boss). They are the rarest things in the game and are emoji today. |
 | `boss_form.mp3` | under 2 s | The change: a low hit and a rising swell. Today it borrows the sound of a citizen going down. |
 | `hold.mp3` | under 1 s | A stun or a shove that does not take: a dull clang. |
+
+### 7.12 Battlefields (`TACTICS.md` §7g, §7h; added 2026-12-03)
+
+Everything here is drawn by the game today, plainly. Art would replace the drawing; nothing else changes.
+
+| Save as | Size | What |
+|---|---|---|
+| `props_field.png` | 6 cells of 96 × 96 | A ridge **tent**, a **crate**, a **barrel** marked with a red sign, a **campfire** (three frames of flame as a second row), a **standing stone**, a broken **tower wall**. Three-quarter view from above, as the trees and rocks are. |
+| `ground_field.png` | 4 tiles of 64 × 32 | **Planks** (a bridge, a jetty), **rapids** (white water, two frames), **brambles** (a tangle over the land's own ground, on a clear background), **ash** where a fire was. |
+| `sky_day.png`, `sky_dusk.png`, `sky_night.png`, `sky_rain.png`, `sky_fog.png` | 1920 × 1080 | What is behind the board: far hills and sky for each hour and each weather. Today it is a plain fade of colour. |
+| `block.mp3`, `ward.mp3`, `dodge.mp3`, `cover.mp3` | under 1 s each | A shield raised; a ward going on (a soft chime); a blow missing (a whoosh); a friend stepping in (a scuff and a clang). |
+| `burn.mp3`, `bramble.mp3`, `crate_break.mp3`, `barrel_burst.mp3`, `rapids.mp3` | under 2 s each | A burn; a scratch; wood breaking; a barrel bursting; water carrying someone off. |
+| `rain_loop.mp3`, `night_loop.mp3`, `fire_loop.mp3` | loops of 20 to 40 s | Rain on leaves; crickets and an owl; a fire crackling (played when one is on the field). |
+| `icons_defence.png` | 6 cells of 64 × 64 | Status pips for **ward**, **dodge**, **shared hurt**, **mending**, and marks for **covered** and **block**, in the style of the six pips already in. |

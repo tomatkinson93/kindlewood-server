@@ -507,6 +507,51 @@ A maker's Shore Up and the Defend command still give block. A citizen who had le
 
 **Not built:** foes with wards, dodges or covers of their own; a look on the board for a covered pair (a line between them); the Guard's Counter answering a blow he took for a friend only when the striker stands beside him (it does, by the same rule as any blow).
 
+## 7h. Battlefields: bigger, a landmark on each, hazards, things to break, and the sky (built 2026-12-03)
+
+Asked for by the owner on 2026-12-03 ("expand the battlefield and make it more diverse", and "all kinds of visual improvements"), built in the order chosen: bigger fields with landmarks, hazard ground, things to break or use, then weather and the time of day. The rules are the engine's ("Landmarks", "Hazards", "Breakables", "Sky"); the proof is `scripts/tactics_field_test.js` (43 checks) and section 26 of the frontend's `verify/tactics_proofs.js`.
+
+**Bigger.** A field is nine to twelve tiles each way (it was seven to ten). A boss's lair is as it was.
+
+**A landmark on every field**, by the land and the seed:
+
+| Landmark | Where | What it is |
+|---|---|---|
+| A brigand camp | plains, forest, hills | a fire, two tents (cover), crates and a barrel |
+| Standing stones | plains, hills, marsh, mountain, ruins | a ring of six stones (cover on every side) round a low mound |
+| A ruined tower | ruins, hills, mountain | walls to the north and east, a pillar at each corner, and a floor a level up: a place to shoot from |
+| A pond | plains, forest, marsh | deep water, shallows on two sides, a jetty out over it |
+| A plank bridge | river | the second ford is a bridge, dry in every season; the first is rapids |
+
+Nothing that blocks the way ever stands at either end of a ford or a bridge (one crossing with a foe in it and a fallen citizen behind it was a field nobody could finish; the creatures' mind also walks round to a foe it cannot come at from this side, where it used to wait).
+
+**Hazard ground.**
+
+| | |
+|---|---|
+| 🌿 Brambles (forest, hills, marsh, ruins) | two steps to walk into; whoever **ends a turn** in them, or is shoved into them, is scratched: a twentieth of their health |
+| 🔥 A fire (a camp; where a barrel burst) | cannot be walked into; a unit **shoved into it** burns (a tenth of its health), and again at the start of each turn it still stands there. At night it lights whoever stands within two tiles |
+| 🌀 Rapids (a river's ford, beside its bridge) | two steps to wade into; whoever ends a turn in them is carried one tile downstream (east), unhurt, if the way is open |
+
+Nothing is taken for walking through, so a walk can still be taken back.
+
+**Things to break.** A crate and a barrel block the way and give cover, and can be **aimed at** like a foe (any ability that does damage; a burst catches every one inside it). A crate takes 10 and breaks: the way is open. A barrel takes 6 and **bursts**: everyone within one tile, friend and foe, loses a fifth of their health (block soaks it), a barrel beside it goes too, and a fire is left where it stood.
+
+**The sky.** A field out of doors has weather and a time of day, chosen by the battle's seed, land and season (`lib/tactics_setup.js` `skyFor`) and stored with the battle. About two battles in three are on a clear day.
+
+| | What it does | How often |
+|---|---|---|
+| 🌧️ Rain | a shot loosed from more than three tiles away does 15% less; fires are out, and a barrel leaves none | one battle in six; more in spring and autumn |
+| 🌫️ Fog | nobody aims further than three tiles, light or no light | one in eight; one in four on a river or in a marsh |
+| 🌙 Night | nobody aims further than four tiles unless they carry a light, stand beside someone who does, or stand within two tiles of a fire. A torch from the pack lights it for everyone | one in five |
+| 🌆 Dusk | how it looks, and nothing else | one in five |
+
+**On screen.** The placing screen's notes name the landmark, the weather and the hour, and every hazard of the field. The title line names the sky. Drawn: tents, crates and barrels (the worse for a blow already taken), a fire whose flame moves, planks, white water, brambles; the sky's colour by the hour and the weather; the dark of night with a warm pool round each fire; rain; banks of fog; and what drifts by the season (snow in winter, leaves in autumn, fireflies on a clear night). Open ground has tufts and a flower here and there, pebbles on stone, reeds on mud. Nothing of it moves for someone who asked for less motion.
+
+**What it does to the numbers** (`scripts/tactics_sim.js`, 40 hard fights a skull, before and after): the same wins and the same health lost at every skull; a fight takes about three more of the player's turns (22, where it was 19), which is the walk across a bigger field. The mind avoids ending a turn in brambles or rapids and shoves a foe into a fire when it can; it does **not** aim at barrels.
+
+**Not built, of what was asked for under "things to break or use":** a rope bridge that can be cut, and logs that can be loosed downhill. Also not built: foes that aim at a barrel; a landmark of its own for a boss's lair; weather that changes during a fight; snow as weather (winter has drifts on the ground and flakes in the air, and no rule of its own).
+
 ## 8. What happened to the cards
 
 **The owner's word, 2026-11-22:** "we can peel away/archive the card combat system we had originally planned, I am confident in tactics replacing it." And on 2026-11-25: "finish up Phase 5". The cards went in three steps.
