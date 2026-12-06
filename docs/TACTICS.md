@@ -584,7 +584,7 @@ The owner asked what else would make the battles stand out, was shown a picture 
 
 **Not built, of what the picture showed:** panels floating over a board that fills the whole screen (the bar is still a strip under the board: it is steadier on a phone, and the board never moves under the pointer); class looks and battle animations for the mouse (art, `TACTICS_ASSETS.md` §2); a band's banner on the field.
 
-**Proofs:** `verify/tactics_proofs.js` sections 27 to 29 (380 checks in all). In a browser, desktop and phone: the way and the ghost, the tag over the next foe, a slot's card, a shot's arc with its cost on the bar, a hit; no script errors.
+**Proofs:** `verify/tactics_proofs.js` sections 27 to 29 (381 checks in all). In a browser, desktop and phone: the way and the ghost, the tag over the next foe, a slot's card, a shot's arc with its cost on the bar, a hit; no script errors.
 
 ## 8. What happened to the cards
 
