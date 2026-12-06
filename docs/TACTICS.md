@@ -436,6 +436,8 @@ A unit may be **bound** to others on its side (`bonds`: a list of unit ids, froz
 
 ## 7e. The bar in four commands, and Defend (built 2026-12-01)
 
+*The bar itself was redrawn on 2026-12-06 as a row of pictures (§7i); Defend is as written here.*
+
 From the owner's play: a high-level citizen's abilities filled the bar. The bar is four commands now: **Attack** (their class's own, as before), **Abilities** (opens the list of what their class has taught, with the second school's tab if they have one, and a way back), **Defend**, and **Items** (opens what the party packed; closed when nothing is packed). Keys: A, S, D, I; with a list open, 1 to 9 choose from it and 0 swaps school.
 
 **Defend** is new, and everyone has it. It ends the turn on guard: the citizen gains block worth 8% of their health (never less than 3; `RULES.DEFEND`, `DEFEND_MIN`), which lasts as all block does, until their next turn begins. It is the turn's action: it cannot follow an attack or an ability, but it can follow a walk. The player chooses which way to face, as at any end of turn. Creatures never defend (the mind does not choose it), and an ordinary End turn gives no block. In the engine it is the end of a turn with `defend: true` (`endTurn(state, face, defend)`), sent, stored and replayed like any other action.
@@ -551,6 +553,38 @@ Nothing is taken for walking through, so a walk can still be taken back.
 **What it does to the numbers** (`scripts/tactics_sim.js`, 40 hard fights a skull, before and after): the same wins and the same health lost at every skull; a fight takes about three more of the player's turns (22, where it was 19), which is the walk across a bigger field. The mind avoids ending a turn in brambles or rapids and shoves a foe into a fire when it can; it does **not** aim at barrels.
 
 **Not built, of what was asked for under "things to break or use":** a rope bridge that can be cut, and logs that can be loosed downhill. Also not built: foes that aim at a barrel; a landmark of its own for a boss's lair; weather that changes during a fight; snow as weather (winter has drifts on the ground and flakes in the air, and no rule of its own).
+
+## 7i. How a battle looks: the board, the screen round it, and art that can be dropped in (built 2026-12-06)
+
+The owner asked what else would make the battles stand out, was shown a picture of the screen as it could be, and said to build it in the order proposed: the board first, then the screen round it, then places for art. All of it is in `js/tactics.js` and `css/tactics.css`; the rules are untouched, and a battle stored before this plays back the same.
+
+**The board (code only; no art needed).**
+
+- *Ground.* Each tile stands on earth of its own kind (soil under grass, rock under stone), darker towards the bottom, in bands, with the turf hanging a little over a tall face. The hard grid is gone: a lit rim on the two edges towards the light and a soft dark one on the two away from it. Higher ground throws shade on the foot of the tile in front of it. Water has a line of foam where it meets land.
+- *Light.* Shadows fall to the lower right, longer for a tree than a crate; a unit's shadow is under its feet. By day a warm wash comes from the upper left and a cool one sits opposite. At night a fire and whoever carries a light stand in a pool of it. The corners of the screen fall away a little.
+- *Where a unit can walk* is outlined along its outer edge as well as tinted. Pointing at a tile in reach draws **the way there** as a dotted line with an arrowhead, and **a ghost** of the unit where it would stop.
+- *Aiming.* A shot or a spell shows **its arc** before it flies; a ring marks the tile aimed at; and **what it would cost is shown on the target's own health bar** as a blinking stretch (green for a heal). A blue line joins a Guard to whoever they cover.
+- *Health* is a capsule marked in quarters, block a thinner blue one over it, and a citizen's class a badge at its end. Bars and badges are drawn after the night's shade, so they stay bright.
+- *What the foe who acts next has in mind*: a small tag over it, "eyes Hazel", "closing in", or the name of what it would cast. It is the rules' own mind (`plan`) asked on a copy of the battle each time the board changes; it is a guess that changes as the party moves, and it says "eyes", not "will". Stunned foes say so.
+- *A hit.* The number is large, outlined and settles; sparks fly; a heavy blow or one from behind jolts the board, pushes the view in a touch and holds everything for a breath.
+- None of it moves for someone who has asked for less motion.
+
+**The screen round the board.**
+
+- *The bar is a row of pictures* (it replaces §7e's four commands): the Attack (A), the abilities of the open school (1 to 9), Defend (D), the pack (I), then End turn (E). A second school is two small tabs beside the row (0 swaps). The pack opens in the row's place with a way back. **Pointing at a slot, or tabbing to it, shows a card over the board**: its name and school, what it does in a sentence, then its effect, its reach, whether it is quick, how often it can be used, how many are left, and why it cannot be used now if it cannot. A slot that cannot be used is dimmed, not disabled, so it still says why. On a touch screen a tapped slot shows no card (the board is small): the line under the bar says the same.
+- The panel under the board is shorter for it (140 px, was 196; on a phone 236, was 316), so the board is bigger. While the party is being placed it keeps the taller one.
+- *Who acts next* is a row of faces: a foe's own, a citizen's cut from the villager sheet and ringed in their class's colour with the class's mark at its foot; the one acting is larger; a line stands where the next round begins. A face is a button: it shows that unit's card.
+- *The goal* is on the board, top left, with how far along it is: "Defeat them all 1 of 3", or "Bring down Redtooth and its band".
+- *What just happened*: the last three things said, top right (not on a phone; a screen reader has the live line as before).
+- *The pace*: a button (F) for once, twice or three times as fast, kept between battles.
+- *The unit's card*: steps left this turn as pips.
+- *The forecast*: each reason on a line of its own, then what comes after ("Then: it falls", "Then: it can still reach Hazel", by how far the foe is and how far it walks and strikes).
+
+**Art that can be dropped in** (`docs/TACTICS_ASSETS.md` §8 says what to make, at what size, and with which tool). The game looks for each of these and draws its own until the file is there: a picture for the top of each kind of ground (`assets/tactics/tiles`), for a tree, rock, tent, crate, barrel, pillar and fire (`props`), a backdrop behind the board for each land (`backdrops`), a portrait for each class (`portraits`), a strip of frames for an effect (`fx`), and a nine-slice skin for the panels and the slots (`ui`). Variants are mixed by the tile; a season or an hour can have its own. `node scripts/pack_tactics.js` lists what is there. Tried with stand-in pictures in a browser on 2026-12-06: each kind was picked up; none is in the repo.
+
+**Not built, of what the picture showed:** panels floating over a board that fills the whole screen (the bar is still a strip under the board: it is steadier on a phone, and the board never moves under the pointer); class looks and battle animations for the mouse (art, `TACTICS_ASSETS.md` §2); a band's banner on the field.
+
+**Proofs:** `verify/tactics_proofs.js` sections 27 to 29 (378 checks in all). In a browser, desktop and phone: the way and the ghost, the tag over the next foe, a slot's card, a shot's arc with its cost on the bar, a hit; no script errors.
 
 ## 8. What happened to the cards
 

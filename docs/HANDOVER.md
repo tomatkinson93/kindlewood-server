@@ -292,6 +292,10 @@ The direction is now set in `docs/ROADMAP_1_0.md` (a cosy generational sim, PvE 
 - **Outposts trickle** (decision 3): a **carter** brings 60% of each outpost's output home by itself (80% along a track, 100% paved; `TRICKLE` in `lib/outpost_store.js`). The rest waits in the store for porters. The town's shown rates include the carter's share; fractions owed are kept in `outposts.trickle`.
 - **Testing the bundle:** the scratch script used was a Playwright comparison of the plain site and `dist/` (requests, page errors, globals, computed styles). Rebuild it if the build changes; it caught a broken stylesheet that the script-only check missed.
 
+### How a battle looks (2026-12-06)
+
+Frontend only (`js/tactics.js`, `css/tactics.css`, `scripts/pack_tactics.js`); the rules and the server are untouched. `docs/TACTICS.md` §7i has all of it. In short: the board is drawn better (earth under the ground, shadows, light, the way to walk with a ghost, a shot's arc, what a hit would cost on the target's own bar, what the next foe has in mind, bigger hits); the bar is a row of pictures with a card for each, the row of who acts next is faces, and the goal, the last things said and the pace are on the screen; and the game looks for art in `assets/tactics/{tiles,props,backdrops,portraits,fx,ui}` and draws its own until a file is there. **`docs/TACTICS_ASSETS.md` §8 is the list for whoever makes the art: each piece, its size and name, a prompt, and which tool to make it with.** No art for it is in the repo yet.
+
 ## 3. What's left
 
 **The roadmap decides the order** (`docs/ROADMAP_1_0.md` §5). The list below is the older backlog; most of it now waits until after 1.0.

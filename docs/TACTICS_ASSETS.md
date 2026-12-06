@@ -10,7 +10,7 @@ Everything here has a stand-in today, so nothing blocks anything: foes are drawn
 node scripts/pack_tactics.js
 ```
 
-It lists what is there in `assets/tactics/manifest.json`, and the game uses it from the next load. A half-finished set is fine. Everything else in this document is not wired yet; make it when you like and it will be put in when it exists. Each section says which it is.
+It lists what is there in `assets/tactics/manifest.json`, and the game uses it from the next load. A half-finished set is fine. **Since 2026-12-06 the board's own art is wired too: ground, trees and things, backdrops, portraits, effects and a skin for the panels. §8 says what to make, at what size, and with which tool.** Everything else in this document is not wired yet; make it when you like and it will be put in when it exists. Each section says which it is.
 
 ## What to make, in order
 
@@ -181,6 +181,8 @@ For every Withered, add to the opener: "A villager hollowed out by a blight: dul
 The opener for each: "The attached mouse villager, unchanged in size, proportions and colours, now wearing and carrying: [the look]. Same pixel art style, same outline, same eight directions."
 
 ## 3. The ground, trees and rocks
+
+**Wired 2026-12-06: the folders, names and sizes are in §8.1 and §8.2, which replace the table below.** What follows was written before that.
 
 **Not wired yet.** The board is drawn by code: flat diamond tiles in three shades of a ground colour, a round-topped tree and a grey rock. They are decent; this is polish.
 
@@ -379,6 +381,8 @@ python3 scripts/cut_icons.py guard-2.png assets/tactics/icons g_stand_fast g_shi
 | `hit_ice.png` | pale ice crystals bursting outward and falling |
 
 ### 4.4 Portraits, emblems, the board's frame and its sky
+
+**Portraits and skies were wired 2026-12-06: their folders, names and sizes are in §8.3 and §8.4, which replace what is said of them below.** Emblems and the board's marks are still not wired (the marks are drawn, and better drawn: §8.7).
 
 **Not wired yet.** Each is small, and together they are what make the screen look finished.
 
@@ -666,3 +670,159 @@ Everything here is drawn by the game today, plainly. Art would replace the drawi
 | `burn.mp3`, `bramble.mp3`, `crate_break.mp3`, `barrel_burst.mp3`, `rapids.mp3` | under 2 s each | A burn; a scratch; wood breaking; a barrel bursting; water carrying someone off. |
 | `rain_loop.mp3`, `night_loop.mp3`, `fire_loop.mp3` | loops of 20 to 40 s | Rain on leaves; crickets and an owl; a fire crackling (played when one is on the field). |
 | `icons_defence.png` | 6 cells of 64 × 64 | Status pips for **ward**, **dodge**, **shared hurt**, **mending**, and marks for **covered** and **block**, in the style of the six pips already in. |
+
+## 8. The battle's look: what is wired now, what to make, and where to make it (added 2026-12-06)
+
+For `TACTICS.md` §7i. The board and the screen round it were redrawn in code on 2026-12-06 (earth under the ground, shadows, light, the bar as a row of pictures). **Nothing here is needed for the game to work or to look finished**: every piece below has a drawn stand-in. Each piece that is made replaces its stand-in on the next load, one file at a time, in any order.
+
+**This section replaces the file names and sizes in §3, §4.3 ("things that land") and §4.4 (portraits and skies).** Those were written before any of it was wired; the prompts there are still good, the folders and sizes are the ones below.
+
+**How a file gets in.** Put it in the folder named, with the name given, then in the frontend repo:
+
+```bash
+node scripts/pack_tactics.js
+```
+
+The game reads `assets/tactics/manifest.json` and uses whatever is listed. The upload script (`scripts/check_live.js --zip`) picks the new files up.
+
+### 8.0 Where to make each piece: the short answer
+
+| Piece | Make it with | Why that tool |
+|---|---|---|
+| Ground tiles (§8.1) | **PixelLab**, its isometric tile tool, with a finished tile attached as the style | the same pixel grid and palette as the creatures; it is built for the 2:1 diamond |
+| Trees, rocks, tents, crates, barrels (§8.2) | **PixelLab**, its map object tool, with the mouse sprite attached as the style | transparent background, one-pixel outline, the size asked for |
+| Backdrops (§8.3) | **ChatGPT image generation** (or Midjourney if you have it), then pixelated by the recipe in §8.3 | a pixel-art tool cannot make a picture this large; a painterly model follows "soft, far away, darker at the bottom" well |
+| Class portraits (§8.4) | **PixelLab**, from the class's own sprite as the reference | they must match the sprite on the board exactly; wait for the class looks (§2) |
+| Effect strips (§8.5) | **Do not generate these.** Keep the drawn effects; if a few are wanted, take them from a CC0 pack and recolour | generators do not hold a shape steady across six frames, and the drawn ones already read well |
+| Panel and slot skin (§8.6) | **A CC0 interface pack** (Kenney's "Fantasy UI Borders"), recoloured to wood and gold in a pixel editor | a nine-slice frame has to be exact to the pixel and symmetrical; generators are poor at that |
+| Ability icons still missing (§4.1) | the same generator the twenty were made with, with two finished icons attached | one hand across the whole bar |
+| Foes, bosses, the mouse's animations (§1, §2) | **PixelLab**, as before | unchanged |
+| Sounds (§5, §7.7, §7.12) | freesound, Kenney, pixabay; **ElevenLabs sound effects** for the few that cannot be found | most are common sounds that exist already |
+| Music (§6) | whatever made the thirteen that are in | one composer's hand |
+
+The tools' menus change; the names above are as they were when this was written.
+
+**One rule for all of it:** attach something finished from the game as the style reference every time (the mouse sprite, a foe, a finished tile), and say "one-pixel dark brown outline, flat cel shading, warm storybook palette". Pieces made without a reference will not sit together.
+
+**In what order.** One land first, so a whole battle can be seen finished before the rest is made: the forest's backdrop, then grass and the tree, then the rock, the tent, the crate and the barrel. Then the other lands' backdrops. Then portraits. The skin last.
+
+### 8.1 Ground tiles — `assets/tactics/tiles/`
+
+**Size:** 128 × 64 PNG. The diamond fills the picture corner to corner (the game clips it to the diamond, so the corners may be transparent or not). Only the top is a picture: the earth under it, the light, the shade and the rims are drawn by the game.
+
+**Names:** `<ground>.png`. Variants `<ground>_2.png`, `<ground>_3.png` are mixed tile by tile (make three of grass at least; one tile repeated a hundred times shows). A season's own: `<ground>-autumn.png` (also `-spring`, `-summer`, `-winter`; with variants `grass-autumn_2.png`).
+
+| File | The ground | Where it is used |
+|---|---|---|
+| `grass.png` (+ `_2`, `_3`) | short meadow grass, a few darker tufts, one or two tiny flowers | plains, forest, hills |
+| `mud.png` (+ `_2`) | damp brown earth, a small puddle, a few pebbles | marsh, river banks |
+| `stone.png` (+ `_2`) | grey flagstones with moss in the cracks | mountain, ruins |
+| `water.png` | still blue water, two pale ripples | rivers and ponds (cannot be walked) |
+| `shallows.png` | pale clear water over a sandy bed | fords (slow) |
+| `rapids.png` | white water breaking over stones | a ford that carries downstream |
+| `mire.png` | dark sucking mud with a sheen | marsh (slow) |
+| `snow.png` | soft snow with a blue shadow in the hollows | winter |
+| `ice.png` | pale ice with a few white cracks | winter water |
+| `bridge.png` | planks laid across, nail heads at the ends | bridges and jetties |
+| `flag.png` | dark squared flagstones, worn | a boss's lair |
+| `earth.png` | trodden bare earth with root lines | a lair in a hollow tree |
+| `grass-autumn.png`, `grass-winter.png` | the same grass gone gold; under thin snow | by season |
+
+> One ground tile for an isometric tactics board at the classic two-to-one angle: a flat diamond 128 pixels wide and 64 tall, seen from above, no sides, no shadow. [The ground.] Pixel art, soft texture with little contrast so that characters standing on it stay clear, matching the attached tile in palette. The pattern should run to the edges so that tiles laid side by side join without a seam.
+
+The last sentence matters most. Lay four of them together before keeping one.
+
+### 8.2 Things on the board — `assets/tactics/props/`
+
+**Size:** made for a tile 128 wide, drawn at half size. So a tree about 160 × 230, a rock about 110 × 80. Transparent background, **no shadow** (the game draws one, falling to the lower right). The thing's **foot is at the bottom middle** of the picture: leave no empty rows under it.
+
+**Names:** `<thing>.png`; variants `tree_2.png`; a season's own for trees, `tree-autumn.png`, `tree-winter.png`. A strip of frames is named `<thing>_strip<N>.png`, N frames side by side, all the same size (`fire_strip6.png`).
+
+| File | The thing | Size |
+|---|---|---|
+| `tree.png`, `tree_2.png`, `tree_3.png` | a round-crowned oak; a taller beech; a dark pine | about 160 × 230 |
+| `tree-autumn.png`, `tree-winter.png` | the oak in red and gold; bare with snow on the boughs | the same |
+| `rock.png`, `rock_2.png` | a mossy grey boulder; two smaller stones leaning together | about 110 × 80 |
+| `pillar.png` | a broken stone pillar from a ruin, ivy on one side | about 80 × 170 |
+| `root.png` | a great arched root (a lair in a hollow tree) | about 120 × 90 |
+| `tent.png` | a ridge tent of patched canvas, its flap open and dark | about 130 × 120 |
+| `crate.png` | a wooden crate of planks with a rope handle | about 80 × 80 |
+| `barrel.png` | an oak barrel with two iron hoops and a red mark painted on it (it bursts) | about 70 × 90 |
+| `fire_strip6.png` | a campfire on crossed logs, six frames of the flame moving | 6 × (64 × 96) = 384 × 96 |
+
+> Pixel art for an isometric tactics board, viewed from above at the classic two-to-one angle. [The thing], standing on nothing. One-pixel dark brown outline, flat cel shading, warm storybook palette, matching the attached sprite. Lit from the upper left. Transparent background, no ground, no shadow, the base of it at the bottom middle of the picture.
+
+The fire is the one piece here worth doing by hand or leaving drawn: ask for a single flame, then make the other five frames from it in the animation tool.
+
+Brambles, reeds and the tufts on the ground are still drawn by the game.
+
+### 8.3 Backdrops — `assets/tactics/backdrops/`
+
+**Size:** 1920 × 1080 PNG (or 1280 × 720). It fills the screen behind the board, cropped at the sides on a phone, so keep everything that matters in the middle third and nothing that matters at all in the centre, where the board sits.
+
+**Names:** `<land>.png` for `plains`, `forest`, `hills`, `mountain`, `river`, `marsh`, `ruins`, and `lair` for a boss's lair. An hour's own: `<land>-night.png`, `<land>-dusk.png`. Without one the game tints the day picture towards the hour, and greys it under rain and fog, so **one picture a land is enough** to begin with.
+
+| File | The place |
+|---|---|
+| `forest.png` | tall trunks going back into green gloom, shafts of late light between them, ferns at the foot |
+| `plains.png` | rolling barley under a wide sky, a far windmill, low hills behind |
+| `hills.png` | heather hills and one line of standing stones on the skyline |
+| `mountain.png` | grey crags and a high pass, cloud caught on the peaks |
+| `river.png` | a slow river through willows, reeds at the near bank, mist on the water |
+| `marsh.png` | flat fen, dead trees, pale pools, a low sun through haze |
+| `ruins.png` | broken walls and arches overgrown with ivy, a fallen tower |
+| `lair.png` | the inside of a great dark hollow: roots, hanging lanterns, far glints |
+| `forest-night.png` | the same wood under a moon, blue, with a few fireflies |
+
+> A soft painted background for a storybook woodland game: [the place]. Seen from a height, far away and slightly out of focus. Muted colours, low contrast, no characters, no animals, no text. The middle of the picture is plain and quiet, the detail is at the left and right edges, and the bottom third is darker. It sits behind a game board, so nothing in it should draw the eye. Wide, 16 by 9.
+
+**To make it sit with pixel sprites** (otherwise a smooth painting behind pixel art looks pasted in): shrink the picture to 640 × 360 with a smooth filter, cut its colours to about 48 (any pixel editor: Aseprite, Pixelorama, Libresprite), then enlarge it three times with nearest-neighbour to 1920 × 1080. The backdrop's pixels are then about the size of the board's.
+
+### 8.4 Portraits — `assets/tactics/portraits/`
+
+**Size:** 128 × 128 PNG, head and shoulders, facing a little to the right, on a plain dark background or transparent (it is shown in a ring).
+
+**Names:** `<class>.png` for `guard`, `archer`, `wizard`, `hearthkeeper`, `villager`. For one kind of citizen only: `<species>_<class>.png` (`mice_guard.png`); that is used first where it exists.
+
+It shows on the unit's card, in the row of who acts next, and in the forecast. Until one is made, the head is cut from the villager sheet (every class looks the same) with the class's mark at its foot.
+
+Foes already have faces (§1: `scripts/pack_foes.py` cuts one from each export); nothing more is needed for them.
+
+> A pixel-art portrait for a game's turn bar, 128 × 128 pixels: head and shoulders only, facing slightly right, of the attached character dressed as [a Guard: a round iron cap and a quilted collar / an Archer: a green hood and a quiver strap / a Wizard: a pointed purple hat with a star / a Hearthkeeper: an orange shawl and a small lantern]. Same colours as the attached sprite. One-pixel dark brown outline, flat cel shading. Plain dark brown background, no frame, no text.
+
+Make these **after** the class looks for the sprite (§2), from that sprite, so the face in the bar is the figure on the board.
+
+### 8.5 Effects — `assets/tactics/fx/`
+
+**Size:** one strip of **square** frames side by side: 96 × 96 each is best (six frames = 576 × 96). The game counts the frames from the picture's width and height and plays them once over the place.
+
+**Names:** `<effect>.png`, where the effect is one of the game's own names for what lands or surrounds: `slash`, `claw`, `poke`, `thud`, `crack`, `puff`, `flare`, `boom`, `ice`, `hexpop`, `splat`, `cloud`, `murk`, `gust`, `shield`, `heal`, `cheer`, `bubbles`, `droop`, `stars`, `dust`, `sparks`. Things in flight (arrows, orbs, stones) stay drawn: they turn to face where they fly.
+
+**Recommendation: leave these drawn.** They already read well, the new sparks and the bigger numbers carry the hit, and a generated strip rarely keeps its shape from frame to frame. If a few are wanted, `boom`, `slash`, `heal` and `shield` gain the most; take them from a CC0 effects pack and recolour them, or draw six frames by hand.
+
+### 8.6 A skin for the panels and the bar — `assets/tactics/ui/`
+
+Two nine-slice pictures. The corners are kept as they are, the edges are stretched, the middle is filled.
+
+| File | Size | Corners | Used for |
+|---|---|---|---|
+| `panel.png` | 96 × 96 | 32 px | the unit's card, the forecast, an ability's card, the goal |
+| `slot.png` | 64 × 64 | 16 px | each slot of the bar |
+
+Dark wood with a thin gold line inside the edge, the middle a little lighter and almost flat (text sits on it). Keep the middle dark: the words on it are cream.
+
+**Recommendation:** start from a CC0 pack (Kenney's "Fantasy UI Borders" has frames cut for exactly this) and recolour it. A generated frame is almost never symmetrical to the pixel, and a nine-slice shows every fault.
+
+### 8.7 Still drawn, and why
+
+| Drawn by the game | Why it stays that way |
+|---|---|
+| The earth under each tile, the rims, the shade under high ground | they follow the height of the land, tile by tile |
+| Shadows, the light of the hour, fire's glow at night, rain, fog, snow | they move, and follow the sky the battle was made with |
+| Where a unit can walk, the way there, a shot's arc, the ring on the target | they change with every move of the pointer |
+| Health and block bars, the numbers | they must be exact |
+| Brambles, reeds, tufts, foam at a bank | small, many, and placed by the tile |
+
+### 8.8 Not wired yet
+
+Band banners on the field (a Night Pack standard by their tent), a boss's own lair pieces, class looks and battle animations for the mouse (§2: the largest thing still missing from how a battle looks, and the one to make first with PixelLab), and the other six species.
