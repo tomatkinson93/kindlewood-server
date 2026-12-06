@@ -35,7 +35,7 @@ function lands() {
     for (let seed = 1; seed <= 100; seed++) {
       const z = E.sizeFor(seed, land), m = E.makeMap(seed, land, z.w, z.h, 'summer'), S = sum[land];
       sizes.add(z.w + 'x' + z.h);
-      if (z.w < 7 || z.w > 10 || z.h < 7 || z.h > 10 || m.w !== z.w || m.h !== z.h || !E.SIZES[land].some(p => p[0] === z.w && p[1] === z.h)) badSize++;
+      if (z.w < 9 || z.w > 12 || z.h < 9 || z.h > 12 || m.w !== z.w || m.h !== z.h || !E.SIZES[land].some(p => p[0] === z.w && p[1] === z.h)) badSize++;
       if (!E.connected(m)) linked = false;
       for (const [x, y] of E.starts(m.w, m.h).player.concat(E.starts(m.w, m.h).enemy)) if (!E.passable(E.tileAt(m, x, y))) startsOpen = false;
       for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
@@ -49,7 +49,7 @@ function lands() {
   }
   const mean = l => sum[l].high / sum[l].tiles, trees = l => sum[l].trees / sum[l].n;
   check(linked && startsOpen && steep === 0, 'on every field the two sides can reach each other, their starting places are open, and no slope is too steep to walk');
-  check(badSize === 0 && sizes.size >= 6 && E.sizeFor(12, 'forest').w === E.sizeFor(12, 'forest').w, 'fields come in different sizes, seven to ten tiles each way, each land with its own', [...sizes].sort().join(' '));
+  check(badSize === 0 && sizes.size >= 6 && E.sizeFor(12, 'forest').w === E.sizeFor(12, 'forest').w, 'fields come in different sizes, nine to twelve tiles each way, each land with its own', [...sizes].sort().join(' '));
   check(mean('plains') < 0.08 && sum.plains.top <= 1, 'the plains are all but flat', `mean height ${mean('plains').toFixed(2)}`);
   check(trees('forest') >= 8 && trees('forest') > trees('plains') * 4 && trees('forest') > trees('hills') * 4, 'a forest is thick with trees', `${trees('forest').toFixed(1)} on an 8 × 8 field, to ${trees('plains').toFixed(1)} on the plains`);
   check(mean('mountain') > mean('hills') * 1.5 && mean('hills') > mean('plains') * 4 && sum.mountain.top === 4 && sum.hills.top <= 3, 'hills roll and mountains tower: peaks, ridges and shelves up to four levels',

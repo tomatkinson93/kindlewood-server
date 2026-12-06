@@ -436,6 +436,8 @@ A unit may be **bound** to others on its side (`bonds`: a list of unit ids, froz
 
 ## 7e. The bar in four commands, and Defend (built 2026-12-01)
 
+*The bar itself was redrawn on 2026-12-06 as a row of pictures (§7i); Defend is as written here.*
+
 From the owner's play: a high-level citizen's abilities filled the bar. The bar is four commands now: **Attack** (their class's own, as before), **Abilities** (opens the list of what their class has taught, with the second school's tab if they have one, and a way back), **Defend**, and **Items** (opens what the party packed; closed when nothing is packed). Keys: A, S, D, I; with a list open, 1 to 9 choose from it and 0 swaps school.
 
 **Defend** is new, and everyone has it. It ends the turn on guard: the citizen gains block worth 8% of their health (never less than 3; `RULES.DEFEND`, `DEFEND_MIN`), which lasts as all block does, until their next turn begins. It is the turn's action: it cannot follow an attack or an ability, but it can follow a walk. The player chooses which way to face, as at any end of turn. Creatures never defend (the mind does not choose it), and an ordinary End turn gives no block. In the engine it is the end of a turn with `defend: true` (`endTurn(state, face, defend)`), sent, stored and replayed like any other action.
@@ -471,6 +473,118 @@ Felled outright from above half, it never changes. It changes once. The Hollow K
 **What it does to the numbers** (`scripts/tactics_boss_sim.js`, 100 fights a line, the mind on both sides; `BOSS_FORM=off` is the bosses as they were). Green to orange: every boss is still beaten nearly every time, with a few points less health left. Red, where it was already close: Redtooth 80% → 91%, Greyfeather 95% → 86%, Grum 88% → 80%, the Storm Matriarch 70% → 65%, Old Snapjaw 97% → 93%, the Bog Mother 92% → 91%, the Hollow King 60% → 55%. The first numbers for the Matriarch and the King were worse (48% and 48%), so her thunderclap and his chill were made lighter. The mind does not stun-lock, so the simulator does not show what "hard to hold" takes from a party that did; play will.
 
 **Not built:** a look of its own for the second form (a boss is the same picture: see `TACTICS_ASSETS.md`); a sound of its own for the change; second forms for elites.
+
+## 7g. Block that lasts, and each class its own defence (built 2026-12-03)
+
+From the owner's play on 2026-12-03: block should be a blue bar over the health bar and should not go instantly; and there were too many abilities that only gave block. Decided the same day: block **halves each turn**; **each class defends its own way**; and the Guard is "the basic fighter": a little less block, more blows, still able to help the others. The rules are the engine's ("Block", "Defences"); the proof is `scripts/tactics_defence_test.js` (47 checks) and section 24 of the frontend's `verify/tactics_proofs.js`.
+
+**Block.** It soaks hits until it is used up. At the start of the bearer's turn what is left is **halved** (it used to vanish), and it never stands higher than their health. On the board it is a blue bar over the health bar, as long as the share of their health it would soak, with its number; on a unit's card it is a bar of its own above the health bar. Defend still gives its little block.
+
+**The defences that are not block.**
+
+| | What it does | How long |
+|---|---|---|
+| **Ward** | every hit does a share less | its turns (the bearer's own) |
+| **Dodge** | the next blow or shot misses, and nothing it carries sticks (a villager's: it does half, and what it carries sticks) | until used; gone after the bearer's next turn if nobody swung |
+| **Cover** | a hit aimed at the friend lands on the one who stepped in front, as a blow to their front, with their armour and their block; what the hit carries besides damage (a status, a shove) still reaches the friend | until the coverer's next turn, and only while they stand within two tiles |
+| **A shared hurt** | half of every hit on the friend is taken by the one who swore it, wherever they stand: their block first, never their last health | three of the friend's turns |
+| **Regen** | a little health back at the start of each turn | three turns |
+| **Cleanse** | weakness, vulnerability, slowness and poison are burned off (not a stun) | at once |
+
+**What each class carries now.** Of the classes' abilities, thirteen gave block; two do.
+
+| Class | Was | Is |
+|---|---|---|
+| **Guard** | Shield Up, Cover, Stand Fast, Guard's Oath, Hold the Line: five blocks, five blows | **Six blows** (Strike, Shove, Heavy Blow, **Sweep**: everyone beside him, new at level 8 in place of Stand Fast, Shield Bash, Hammer Blow). **Block** from Shield Up and, once a fight, Hold the Line. **Helping the others:** Cover truly steps in front; Guard's Oath shares half a friend's hurt for three turns |
+| **Archer** | Sidestep (block), Parting Shot (a shot, block, a step back) | Sidestep **dodges** the next hit. Parting Shot is a slightly harder shot and the step back |
+| **Wizard** | Ward, Ice Ward (block) | Ward: **three tenths less** for two turns. Ice Ward: **half** for two turns, and whoever strikes it up close is slowed |
+| **Hearthkeeper** | Hearth Ward, Steady Now, Ember Ward (block) | Hearth Ward: **warmth**, health back for three turns. Steady Now: everyone near takes **a sixth less** for two turns. Ember Ward: **cleanses**, and three tenths less for three turns |
+| **Villager** | Duck (block) | Duck: the next hit does **half** |
+
+A maker's Shore Up and the Defend command still give block. A citizen who had learned Stand Fast has Sweep in its place. The Library's wards research, a mastered ability and a second school's weakness count for a ward's share and a regen's health as they did for block. Foes' own blocks (a boar's brace, Greyfeather's mantle) are block still, and last as the party's does.
+
+**On screen.** Each new defence is played (a word over the unit, a line under the board), has a status with its turns left, and says in words what it does on the ability and in the forecast: "Hazel steps in and takes it for Ivy", "dodged: it misses", "warded (−30%)". A unit's card says who covers it and whose oath it is under.
+
+**What it does to the numbers** (`scripts/tactics_sim.js`, 40 hard fights a skull, and `scripts/tactics_boss_sim.js`, 60 a boss at red; the mind on both sides, before and after). Ordinary hard fights are unchanged at every skull (wins within a point, health lost within three). Bosses at red are as winnable as they were, within the noise of sixty fights: Redtooth 90% → 97%, Greyfeather 88% → 90%, Grum 80% → 78%, the Storm Matriarch 68% → 72%, Old Snapjaw 95% → 93%, the Bog Mother 90% → 93%, the Hollow King 55% → 58%. (A first run, before the mind was taught what a ward and an oath are worth, had the Matriarch at 53%: the new defences matter when they are used.) The mind wards whoever is nearest to falling and swears an oath to a friend about to be struck; it does not plan a Cover a turn ahead as a player will.
+
+**Not built:** foes with wards, dodges or covers of their own; a look on the board for a covered pair (a line between them); the Guard's Counter answering a blow he took for a friend only when the striker stands beside him (it does, by the same rule as any blow).
+
+## 7h. Battlefields: bigger, a landmark on each, hazards, things to break, and the sky (built 2026-12-03)
+
+Asked for by the owner on 2026-12-03 ("expand the battlefield and make it more diverse", and "all kinds of visual improvements"), built in the order chosen: bigger fields with landmarks, hazard ground, things to break or use, then weather and the time of day. The rules are the engine's ("Landmarks", "Hazards", "Breakables", "Sky"); the proof is `scripts/tactics_field_test.js` (43 checks) and section 26 of the frontend's `verify/tactics_proofs.js`.
+
+**Bigger.** A field is nine to twelve tiles each way (it was seven to ten). A boss's lair is as it was.
+
+**A landmark on every field**, by the land and the seed:
+
+| Landmark | Where | What it is |
+|---|---|---|
+| A brigand camp | plains, forest, hills | a fire, two tents (cover), crates and a barrel |
+| Standing stones | plains, hills, marsh, mountain, ruins | a ring of six stones (cover on every side) round a low mound |
+| A ruined tower | ruins, hills, mountain | walls to the north and east, a pillar at each corner, and a floor a level up: a place to shoot from |
+| A pond | plains, forest, marsh | deep water, shallows on two sides, a jetty out over it |
+| A plank bridge | river | the second ford is a bridge, dry in every season; the first is rapids |
+
+Nothing that blocks the way ever stands at either end of a ford or a bridge (one crossing with a foe in it and a fallen citizen behind it was a field nobody could finish; the creatures' mind also walks round to a foe it cannot come at from this side, where it used to wait).
+
+**Hazard ground.**
+
+| | |
+|---|---|
+| 🌿 Brambles (forest, hills, marsh, ruins) | two steps to walk into; whoever **ends a turn** in them, or is shoved into them, is scratched: a twentieth of their health |
+| 🔥 A fire (a camp; where a barrel burst) | cannot be walked into; a unit **shoved into it** burns (a tenth of its health), and again at the start of each turn it still stands there. At night it lights whoever stands within two tiles |
+| 🌀 Rapids (a river's ford, beside its bridge) | two steps to wade into; whoever ends a turn in them is carried one tile downstream (east), unhurt, if the way is open |
+
+Nothing is taken for walking through, so a walk can still be taken back.
+
+**Things to break.** A crate and a barrel block the way and give cover, and can be **aimed at** like a foe (any ability that does damage; a burst catches every one inside it). A crate takes 10 and breaks: the way is open. A barrel takes 6 and **bursts**: everyone within one tile, friend and foe, loses a fifth of their health (block soaks it), a barrel beside it goes too, and a fire is left where it stood.
+
+**The sky.** A field out of doors has weather and a time of day, chosen by the battle's seed, land and season (`lib/tactics_setup.js` `skyFor`) and stored with the battle. About two battles in three are on a clear day.
+
+| | What it does | How often |
+|---|---|---|
+| 🌧️ Rain | a shot loosed from more than three tiles away does 15% less; fires are out, and a barrel leaves none | one battle in six; more in spring and autumn |
+| 🌫️ Fog | nobody aims further than three tiles, light or no light | one in eight; one in four on a river or in a marsh |
+| 🌙 Night | nobody aims further than four tiles unless they carry a light, stand beside someone who does, or stand within two tiles of a fire. A torch from the pack lights it for everyone | one in five |
+| 🌆 Dusk | how it looks, and nothing else | one in five |
+
+**On screen.** The placing screen's notes name the landmark, the weather and the hour, and every hazard of the field. The title line names the sky. Drawn: tents, crates and barrels (the worse for a blow already taken), a fire whose flame moves, planks, white water, brambles; the sky's colour by the hour and the weather; the dark of night with a warm pool round each fire; rain; banks of fog; and what drifts by the season (snow in winter, leaves in autumn, fireflies on a clear night). Open ground has tufts and a flower here and there, pebbles on stone, reeds on mud. Nothing of it moves for someone who asked for less motion.
+
+**What it does to the numbers** (`scripts/tactics_sim.js`, 40 hard fights a skull, before and after): the same wins and the same health lost at every skull; a fight takes about three more of the player's turns (22, where it was 19), which is the walk across a bigger field. The mind avoids ending a turn in brambles or rapids and shoves a foe into a fire when it can; it does **not** aim at barrels.
+
+**Not built, of what was asked for under "things to break or use":** a rope bridge that can be cut, and logs that can be loosed downhill. Also not built: foes that aim at a barrel; a landmark of its own for a boss's lair; weather that changes during a fight; snow as weather (winter has drifts on the ground and flakes in the air, and no rule of its own).
+
+## 7i. How a battle looks: the board, the screen round it, and art that can be dropped in (built 2026-12-06)
+
+The owner asked what else would make the battles stand out, was shown a picture of the screen as it could be, and said to build it in the order proposed: the board first, then the screen round it, then places for art. All of it is in `js/tactics.js` and `css/tactics.css`; the rules are untouched, and a battle stored before this plays back the same.
+
+**The board (code only; no art needed).**
+
+- *Ground.* Each tile stands on earth of its own kind (soil under grass, rock under stone), darker towards the bottom, in bands, with the turf hanging a little over a tall face. The hard grid is gone: a lit rim on the two edges towards the light and a soft dark one on the two away from it. Higher ground throws shade on the foot of the tile in front of it. Water has a line of foam where it meets land.
+- *Light.* Shadows fall to the lower right, longer for a tree than a crate; a unit's shadow is under its feet. By day a warm wash comes from the upper left and a cool one sits opposite. At night a fire and whoever carries a light stand in a pool of it. The corners of the screen fall away a little.
+- *Where a unit can walk* is outlined along its outer edge as well as tinted. Pointing at a tile in reach draws **the way there** as a dotted line with an arrowhead, and **a ghost** of the unit where it would stop.
+- *Aiming.* A shot or a spell shows **its arc** before it flies; a ring marks the tile aimed at; and **what it would cost is shown on the target's own health bar** as a blinking stretch (green for a heal). A blue line joins a Guard to whoever they cover.
+- *Health* is a capsule marked in quarters, block a thinner blue one over it, and a citizen's class a badge at its end. Bars and badges are drawn after the night's shade, so they stay bright.
+- *What the foe who acts next has in mind*: a small tag over it, "eyes Hazel", "closing in", or the name of what it would cast. It is the rules' own mind (`plan`) asked on a copy of the battle each time the board changes; it is a guess that changes as the party moves, and it says "eyes", not "will". Stunned foes say so.
+- *A hit.* The number is large, outlined and settles; sparks fly; a heavy blow or one from behind jolts the board, pushes the view in a touch and holds everything for a breath.
+- None of it moves for someone who has asked for less motion.
+
+**The screen round the board.**
+
+- *The bar is a row of pictures* (it replaces §7e's four commands): the Attack (A), the abilities of the open school (1 to 9), Defend (D), the pack (I), then End turn (E). A second school is two small tabs beside the row (0 swaps). The pack opens in the row's place with a way back. **Pointing at a slot, or tabbing to it, shows a card over the board**: its name and school, what it does in a sentence, then its effect, its reach, whether it is quick, how often it can be used, how many are left, and why it cannot be used now if it cannot. A slot that cannot be used is dimmed, not disabled, so it still says why. On a touch screen a tapped slot shows no card (the board is small): the line under the bar says the same.
+- The panel under the board is shorter for it (140 px, was 196; on a phone 236, was 316), so the board is bigger. While the party is being placed it keeps the taller one.
+- *Who acts next* is a row of faces: a foe's own, a citizen's cut from the villager sheet and ringed in their class's colour with the class's mark at its foot; the one acting is larger; a line stands where the next round begins. A face is a button: it shows that unit's card.
+- *The goal* is on the board, top left, with how far along it is: "Defeat them all 1 of 3", or "Bring down Redtooth and its band".
+- *What just happened*: the last three things said, top right (not on a phone; a screen reader has the live line as before).
+- *The pace*: a button (F) for once, twice or three times as fast, kept between battles.
+- *The unit's card*: steps left this turn as pips.
+- *The forecast*: each reason on a line of its own, then what comes after ("Then: it falls", "Then: it can still reach Hazel", by how far the foe is and how far it walks and strikes).
+
+**Art that can be dropped in** (`docs/TACTICS_ASSETS.md` §8 says what to make, at what size, and with which tool). The game looks for each of these and draws its own until the file is there: a picture for the top of each kind of ground (`assets/tactics/tiles`), for a tree, rock, tent, crate, barrel, pillar and fire (`props`), a backdrop behind the board for each land (`backdrops`), a portrait for each class (`portraits`), a strip of frames for an effect (`fx`), and a nine-slice skin for the panels and the slots (`ui`). Variants are mixed by the tile; a season or an hour can have its own. `node scripts/pack_tactics.js` lists what is there. Tried with stand-in pictures in a browser on 2026-12-06: each kind was picked up; none is in the repo.
+
+**Not built, of what the picture showed:** panels floating over a board that fills the whole screen (the bar is still a strip under the board: it is steadier on a phone, and the board never moves under the pointer); class looks and battle animations for the mouse (art, `TACTICS_ASSETS.md` §2); a band's banner on the field.
+
+**Proofs:** `verify/tactics_proofs.js` sections 27 to 29 (378 checks in all). In a browser, desktop and phone: the way and the ghost, the tag over the next foe, a slot's card, a shot's arc with its cost on the bar, a hit; no script errors.
 
 ## 8. What happened to the cards
 

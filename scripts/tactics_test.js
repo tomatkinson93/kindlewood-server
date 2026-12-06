@@ -16,7 +16,7 @@ console.log('Reading a formula into numbers');
   const shove = T.read(CC.ability('g_shove').formula, stats);
   check(shove.dmg === 9 && shove.fx.push === 1 && shove.fx.weak === 2, 'Shove: its damage, the push and the weakness', JSON.stringify(shove));
   const part = T.read(CC.ability('a_part').formula, { agility: 11, combatSkill: 4 });
-  check(part.dmg === 11 && part.block === 5 && part.fx.step === 1, 'Parting Shot: damage, block and the step back');
+  check(part.dmg === 12 && !part.block && part.fx.step === 1, 'Parting Shot: damage and the step back (its block went with the defences\' rework, 2026-12-03)', JSON.stringify(part));
   check(T.read('draw: 1\nenergy: 1\nif target_has weak: damage: 9', stats).dmg === undefined, 'what a board has no use for (drawing, energy, conditions) is left out');
 }
 console.log('The kits');
@@ -99,7 +99,7 @@ console.log('The kits');
       check(Object.keys(T.SCHOOLS).join() === 'basics,arms,archery,wild,hearth,field,lore' && T.SCHOOLS.wild.name === 'Wild magic' && T.SCHOOLS.hearth.name === 'Hearth magic' && T.SCHOOL_OF.guard === 'arms' && T.SECOND === 5 && T.OFF === 0.75,
         'the schools: Basics, Arms, Archery, Wild magic, Hearth magic, Fieldcraft; five from a second school, at three-quarters strength');
       const vet = T.partyUnit(c, 'guard', null, null, 10);
-      check(keys(vet) === 'g_strike,g_shield,g_cover,g_shove,g_heavy,g_stand_fast,g_shield_bash' && schools(vet) === 'arms' && vet.school === 'arms' && vet.second === null && vet.next.key === 'g_oath' && vet.next.at === 13,
+      check(keys(vet) === 'g_strike,g_shield,g_cover,g_shove,g_heavy,g_sweep,g_shield_bash' && schools(vet) === 'arms' && vet.school === 'arms' && vet.second === null && vet.next.key === 'g_oath' && vet.next.at === 13,
         'a citizen brings everything their class has taught them, not five of it; a Guard\'s are all Arms');
       const arch = T.partyUnit(c, 'archer', null, null, 4), wizd = T.partyUnit(c, 'wizard', null, null, 1), hk = T.partyUnit(c, 'hearthkeeper', null, null, 1);
       // The Attack (2026-11-27): everyone's first, marked, their class's own; a caster's is a feeble knock.
@@ -144,7 +144,7 @@ console.log('The kits');
         const CE = require('../lib/citizen_unit'), E2 = require('../lib/tactics_engine');
         const NEW = Object.fromEntries(['guard', 'archer', 'wizard', 'hearthkeeper'].map(k => [k, T.KITS[k].abilities.filter(a => a.at >= 8).map(a => a.key)]));
         const used = {}; let refused = 0, ended = 0;
-        const N = 12;
+        const N = 24;      // (twelve were enough on the smaller fields; on a bigger one an Archer is seldom come at, which is when Hamstring is the shot)
         for (let seed = 1; seed <= N; seed++) {
           const party = Object.keys(NEW).map((cls, i) => T.partyUnit({ id: i + 1, name: cls, role: 'idle', unit: CE.unitFromCitizen({ id: i + 1, name: cls, role: 'idle', stats: { strength: 22, agility: 20, endurance: 22, intelligence: 22, charisma: 14 }, skills: { combat: 9 }, armour: 2 }) }, cls, null, null, 20)).map(u => ({ ...u, abilities: u.abilities.filter(a => NEW[u.cls].includes(a.key)) }));   // only the higher rungs, so each must earn its use
           const band = Object.keys(F.BANDS)[seed % 5], foes = F.SHOWCASE[band][seed % 3 === 0 ? 'boss' : 'hard'].map((k, i) => T.foeUnit(F.FOES[k], i, 'red', null));

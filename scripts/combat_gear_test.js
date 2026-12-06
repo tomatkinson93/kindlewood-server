@@ -117,9 +117,9 @@ function part1b() {
     && G.twoHanded('hammer') && G.twoHanded('staff') && !G.twoHanded('sword') && !G.twoHanded('lantern') && !G.twoHanded(null),
   'a hammer, a polearm, a bow and a staff take two hands: a shield carried with one does nothing; a sword, a dagger and a lantern take one');
   const tower = wear('guard', { shield: { key: 'tower_shield', name: 'Tower Shield' } }), odd = wear('guard', { shield: { key: 'pot_lid', name: 'Pot Lid' } });
-  check(ab(tower, 'g_shield').block === ab(bare, 'g_shield').block + 8 && ab(tower, 'g_cover').block === ab(bare, 'g_cover').block + 8 && ab(odd, 'g_shield').block === ab(bare, 'g_shield').block + 3 && ab(tower, 'g_strike').dmg === ab(bare, 'g_strike').dmg
-    && ab(wear('hearthkeeper', { shield: { key: 'tower_shield' } }), 'h_ward').block === ab(hk, 'h_ward').block && G.shieldWorth({ key: 'wooden_buckler' }) === 3 && G.shieldWorth({ key: 'iron_shield' }) === 5,
-  'a shield: Arms blocks are stronger by its worth (3, 5 or 8); a Hearth ward is not');
+  check(ab(tower, 'g_shield').block === ab(bare, 'g_shield').block + 8 && !ab(tower, 'g_cover').block && ab(tower, 'g_cover').fx.cover === 1 && ab(odd, 'g_shield').block === ab(bare, 'g_shield').block + 3 && ab(tower, 'g_strike').dmg === ab(bare, 'g_strike').dmg
+    && !ab(wear('hearthkeeper', { shield: { key: 'tower_shield' } }), 'h_ward').block && ab(wear('hearthkeeper', { shield: { key: 'tower_shield' } }), 'h_ward').fx.regen === ab(hk, 'h_ward').fx.regen && G.shieldWorth({ key: 'wooden_buckler' }) === 3 && G.shieldWorth({ key: 'iron_shield' }) === 5,
+  'a shield: Arms blocks are stronger by its worth (3, 5 or 8); Cover is no longer block, and a Hearth ward\'s warmth is not changed by one');
   const both = wear('guard', { weapon: { key: 'iron_sword', name: 'Iron Sword', icon: '⚔️' }, shield: { key: 'iron_shield', name: 'Iron Shield' }, armour: { key: 'chainmail', name: 'Chainmail' } });
   check(both.gear.weapon.kind === 'sword' && both.gear.weapon.key === 'iron_sword' && both.gear.weapon.icon === '⚔️' && /ready a turn sooner/.test(both.gear.weapon.says) && both.gear.shield.block === 5 && both.gear.armour.key === 'chainmail' && bare.gear === null
     && wear('guard', W('fishers_rod', 'Fisher\'s Rod')).gear.weapon.kind === null && ab(wear('guard', W('fishers_rod', 'Fisher\'s Rod')), 'g_heavy').cooldown === ab(bare, 'g_heavy').cooldown,
