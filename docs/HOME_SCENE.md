@@ -88,6 +88,12 @@ Both done (2026-11-15).
 The chip row on Home (`TOOLS.home` in `js/places.js`) goes, except **Build**.
 The Town / Outskirts / Edit toggles in the scene's own header go too.
 
+**Added 2026-12-07 (build step 28):** a **People** chip, first in the row. It
+opens the Families window on its People tab: every citizen in one list. The
+buildings still open everything else. The owner asked for it: with the old
+Citizens panel gone from Home, the only way to a citizen was to find them
+walking in the scene.
+
 ### 2.2 What each thing opens
 
 A click (or Enter) on a built building opens its radial menu (§2.2a), whose
@@ -1746,6 +1752,91 @@ its size.
         walking together, the Market at midday, a villager waiting with a
         moment.
     - Proofs: `verify/scene_proofs.js` §35 (17 checks).
+28. **People, and Find in town** (§2.1, §3.3). **Built** (2026-12-07), from
+    the owner's report: "no real easy way to edit your citizens without
+    finding them and clicking them in the town", and a Families screen where
+    "30+ family names" are "a burdensome block to manage".
+    - **What was wrong.**
+      - The roster of every citizen ("Your People") still existed, but
+        nothing on Home led to it.
+      - In a family tree only the dead could be pressed. The living could
+        not.
+      - Every settler founds a family line. A test town of 80 people had 66
+        cards, 55 of them one person each, in a list 2,906 px tall with no
+        search and no order to choose.
+    - **A People button on Home** (`js/places.js`, first chip). It opens the
+      Families window on a new **People** tab.
+    - **The People tab** (`js/families.js`). One row per living citizen:
+      - a star (the same star as the citizen picker: starred people are
+        listed first everywhere);
+      - their face, name, stage, age and family; "no home" if they have no
+        bed. Pressing it opens their profile;
+      - their job, as a picker in the row. It is the profile's own call
+        (`updateCitizenRole`), so a refusal says why. A child, a youth,
+        someone away and someone trading have words instead of a picker;
+      - happiness and health, coloured when low;
+      - **Find in town**.
+      Above the list: a search (name, job or family), an order (name,
+      oldest, job, family, least happy, least healthy, highest level) and
+      chips that say how many and list only those: No job, Children, Elders,
+      No home, Away. A chip with nobody in it is left out. "Stats table"
+      opens the old roster with every stat in columns.
+    - **Find in town** (`KWCast.find(id)` in `js/villager-engine.js`;
+      `KWFamilies.findInTown(id)` closes the windows and goes Home). Home
+      opens on that person with their menu open, as if the player had walked
+      the town and pressed them:
+      - on the street: the view centres on them;
+      - indoors: they step out of the door first, as from Who's here;
+      - in this part of town but not in the cast: they join it (someone else
+        walks indoors to make room);
+      - in another part of town: the view goes there first;
+      - someone with a moment waiting opens their moment, as a press does;
+      - someone playing the town crier is picked out of the part;
+      - someone away from town cannot be found. A line says where they are
+        and nothing closes.
+      It asks the server nothing. It gives up after 12 s. The citizen's
+      profile has the same button, so it works from every list.
+    - **A profile opened from the Families window** closes that window and
+      brings it back when the profile closes: same tab, same family, same
+      place in the list. The profile is an older kind of window that sits
+      under the new ones, and stacking it on top broke the keys (Escape and
+      Tab belong to the window underneath). `closeCitizenProfile()` now
+      tells the page it closed (`kw:profile-close`); pressing "Lives in…" or
+      Find in town says the player moved on, so nothing comes back.
+    - **The Family lines tab** (`js/families.js`). Three groups:
+      - **Families**: lines of two or more living people, and lines of one
+        that have a history (someone remembered, an heirloom, a second
+        generation). These are the cards, as before;
+      - **On their own**: lines of one with no history. Each is a small
+        button (face, name, stage, age, job) that opens that person;
+      - **Lines that have ended**: nobody living.
+      A group of more than six starts folded and shows its count. A search
+      (family name, or the name of anyone living in it) and an order
+      (largest, oldest, name, most generations). A search unfolds the
+      groups it finds people in. Only the list is drawn again while typing,
+      so the field keeps the cursor.
+    - **The tree.** A living person opens their profile. Enter and Space
+      work on people in the tree (they did not for the dead before).
+    - **Measured** (Playwright, the same 80-person town, 1400×900):
+
+      | | Before | After |
+      |---|---|---|
+      | Family lines: cards | 66 | 11, and one folded group of 55 |
+      | Family lines: height of the list | 2,906 px | 740 px (the window shows 612) |
+      | Ways from Home to the list of citizens | 0 | 1 (People) |
+      | Find in town, 27 citizens in turn from their profile | n/a | 27 found, each in about a second |
+
+      Find was also tried from the Outskirts to Town, from Town to the
+      Outskirts and from the Neighbourhood, and on a phone (390×780).
+    - **Not changed (for the owner to decide).**
+      - Every settler still founds a line of their own on the server. The
+        list only folds them away.
+      - The old roster ("Your People") is still what the Tavern, the build
+        panel and First steps open. They could open the People tab instead.
+      - The People chip changes the rule in §2.1 that Home has no list
+        buttons. It is one line in `TOOLS.home` to take out.
+    - Proofs: `verify/life_proofs.js` §7 (24 checks), `verify/scene_proofs.js`
+      §36 (16 checks), `verify/nav_proofs.js` 2c.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -1776,6 +1867,9 @@ script with these villagers", and build all three on it.
 - A steady cast (§35): with the same town the cast does not change whatever
   the dice; a change replaces only the one it concerns; nobody is in two parts
   of town; who is on the way arrives in order, spaced, within six seconds.
+- Find in town (§36): what happens next for someone on the street, indoors,
+  not in the cast, or in another part of town; the dead and the away are not
+  looked for; the one looked for is always in the cast.
 
 Server, `scripts/neighbourhood_test.js` and `scripts/construction_test.js`:
 

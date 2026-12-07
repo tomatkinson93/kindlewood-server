@@ -181,6 +181,11 @@ When a citizen dies (of any cause):
 Built on the new window component from the layout rework (roadmap §10, item 4), since these are new screens:
 
 - **Families** (the second of the five places): a card per family line with its head, members by stage, and heirlooms; opens the tree and chronicle.
+  - **Since 2026-12-07** (docs/HOME_SCENE.md build step 28):
+    - Family lines: someone who is a line of one, with no history, is listed under **On their own** as a small button that opens their profile. Lines that have ended are a third group. A group of more than six starts folded. A search (family or name) and an order.
+    - A **People** tab: every living citizen in one list, with their job to change in the row, a star, their profile, and **Find in town**. A search, an order and chips (No job, Children, Elders, No home, Away).
+    - In a tree, a living person opens their profile.
+    - `KWFamilies.open({ tab: 'people' })` goes straight there. Home has a People button that does.
 - **Citizen profile:** age and stage at the top; an Apprenticeship block for youths; an Heirlooms line; "Remembered" for the dead.
 - **Settlement panel:** Children, Youths, Adults, Elders counts, and "Beds 18/20".
 - **Away report:** births, comings of age, deaths and settlers grouped under Families.
@@ -348,6 +353,7 @@ Each step ends with tests passing. **Steps 2–6 ship together**: death without 
 - `scripts/families_test.js`: family assignment; heir defaults; heirloom tagging and bonus; XP passed on; settlers arrive on both triggers.
 - `scripts/population_model.js` stays as the planning tool. Re-run it whenever a number in §2 changes; a town should never die out, and "a death every N days" should stay near the figures in §1.3.
 - Frontend proofs for the Families screen, the profile blocks and the away report.
+- `verify/life_proofs.js` §7: the three groups, the search and orders, the People list (filters, orders, the row, the job picker) and the return from a profile.
 
 ## 11. Decisions made (2026-11-12)
 
