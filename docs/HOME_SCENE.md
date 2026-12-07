@@ -297,6 +297,29 @@ Since the polish pass (2026-11-16):
 - The cast changes slowly: every minute or so one villager walks into a
   building and a different one walks out. Nobody pops in or out of thin air,
   except when Home first opens (start them spread out, some indoors).
+  *(Mended 2026-12-07, build step 27.)*
+  - Whoever is out stays out while they still belong in this part of town. A
+    change in the town (someone starts or ends a break, the errands to town
+    change) replaces only the people it concerns.
+  - The one who walks indoors is still in there: Who's here lists them, they
+    can be called out, and it is often they who come out again, by the same
+    door. After a quarter of an hour unseen they are forgotten.
+  - Someone under the player's hand (picked, or with a window open on them)
+    is never sent away by a change of cast.
+- **One villager, one place** (2026-12-07, build step 27):
+  - Only someone who is really going to another part of town leaves by the
+    signpost (home from Town: by the Neighbourhood's door). Someone who is
+    only leaving the cast walks into a building. Someone indoors who sets off
+    for another part of town is seen coming out first.
+  - Whoever walks after them finds them. For two minutes they are "on the
+    way": when the player opens that part of town they come in by the
+    signpost, one after another, and walk on to their work (or, gone home, to
+    their own front door).
+  - Each part of town is remembered when the player leaves it: the same
+    people for ten minutes, standing where they stood for two. A visit to the
+    Tavern, or a walk to the Outskirts and back, shows the same street.
+  - People seen out of doors in one part of town a moment ago are not chosen
+    for the next while anyone else is left.
 - When citizen data refreshes: someone who has left (quest, death) walks into
   the nearest building and is dropped; nobody is re-created if still present.
 
@@ -1664,6 +1687,65 @@ its size.
       shown is one family or year moment not shown; their weight is 2 (most
       are 2 or 3). (3) Finding the child is a click the server cannot check,
       as with a lost thing: the gain is small and once per moment.
+27. **A steady cast, and walking after someone** (§3.3). **Built**
+    (2026-12-07) in `js/villager-engine.js`, from the owner's report: people
+    "swarm in hordes", and someone who walks off to the Outskirts is not
+    there when the player goes after them.
+    - **What was wrong.** Each time anyone in town started or ended a break,
+      the whole cast was chosen afresh, and everyone not chosen again walked
+      off by the signpost, whether or not they were going anywhere. A town
+      of 80 has 55 people with a working day and 287 such changes a day, one
+      about every two minutes. So every two minutes about two thirds of the
+      street left together and as many newcomers arrived. And a townsperson
+      seen walking out toward the Outskirts was never there: they had only
+      left the cast.
+    - **What changed.**
+      - `pickCast` takes `keep` (whoever is out) and `last` (people just
+        seen elsewhere). `recast` passes both.
+      - `leave(v, why, to)`: the signpost only for someone bound for another
+        part of town (`wayOut`), and a note of who is on the way where
+        (`S.transit`, two minutes).
+      - On opening a part of town, `arrivals` brings those people in by the
+        signpost, 1.1 s apart, none more than 6 s after the player.
+      - Newcomers to a scene already open arrive 1.2 to 3 s apart.
+      - `remember()` keeps each part of town as it was left (`MEMO`).
+      - `rotate()`: the one who goes in stays in, off stage (`OFF`), and
+        does not count toward the cap.
+      - `drop()` removed a villager from the list by id a third of a second
+        later. Someone who came straight back (or arrived in the next part
+        of town) was a new figure with the same id, and was removed with the
+        old one, leaving a figure standing that could not be clicked. It now
+        removes only its own.
+    - **Measured** (Playwright, 1400 × 900, a town of 80, Town in the
+      afternoon, the game clock at four times its speed so that breaks come
+      round often, four minutes):
+
+      | | Before | After |
+      |---|---|---|
+      | Cast replaced when the clock moves on 7 minutes | 8 to 11 of 14 | 0 or 1 |
+      | Different people seen in four minutes | 50 | 17 |
+      | Most walking out at once | 17 | 1 |
+      | A group of three or more standing together | 69 % of the time | 25 % |
+      | Someone else within 70 px | 47 % of those out | 32 % |
+
+      Followed from Town: the villager reaches the Outskirts' signpost about
+      20 s after setting off, walks to their workplace and goes in, and Who's
+      here lists them. Town, then the Outskirts, then Town again: 14 of the
+      same 14.
+    - **Found, not changed** (for the owner to decide):
+      - The Outskirts are quiet by rule. An Outskirts worker is there only
+        while at work, and at work means inside, so about 4 of 14 are ever
+        out of doors. Work that is done in the open (the field, the log
+        pile, the riverbank) would be seen if those jobs worked beside their
+        building, as builders do at a site.
+      - People walk far more than they stand: about 5 walking for every 1
+        standing. A stand lasts 3 to 10 s and a walk can cross the whole
+        town (2,600 px at 40 px a second). Nearer errands and longer stops
+        would calm it.
+      - What still bunches people is meant to: a chatting pair, a family
+        walking together, the Market at midday, a villager waiting with a
+        moment.
+    - Proofs: `verify/scene_proofs.js` §35 (17 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -1691,6 +1773,9 @@ script with these villagers", and build all three on it.
 - Life events: each chronicle kind maps to a script; one at a time; the queue
   drops beyond three; an old entry (over 10 minutes) plays nothing.
 - Town events: the priority order; a raid sends everyone indoors.
+- A steady cast (§35): with the same town the cast does not change whatever
+  the dice; a change replaces only the one it concerns; nobody is in two parts
+  of town; who is on the way arrives in order, spaced, within six seconds.
 
 Server, `scripts/neighbourhood_test.js` and `scripts/construction_test.js`:
 
