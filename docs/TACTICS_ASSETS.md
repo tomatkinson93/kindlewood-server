@@ -756,6 +756,31 @@ The fire is the one piece here worth doing by hand or leaving drawn: ask for a s
 
 Brambles, reeds and the tufts on the ground are still drawn by the game.
 
+### 8.2a The first art, and what it taught (in since 2026-12-06)
+
+**In the repo now:** ground for `grass` (eight tops), `mud` (two), `stone` (three), `water` (three) and `earth`; `tree.png` (an oak), `tree_2.png` (a pine), `rock.png`, `rock_2.png`, `pillar.png` (a broken column in ivy). All for summer. Tried in a browser on five fields, desktop and phone.
+
+**How it came, and how it is cut.** The generator gave sheets: several pieces on one picture, each some 400 to 800 pixels wide, on a clear or a white ground, and the ground as whole blocks with earth sides. That is fine: **`scripts/cut_art.py`** (Python with Pillow and numpy) cuts a sheet into pieces, takes the ground away, brings each down to size, and for a block keeps only its top. So there is no need to ask the generator for exact sizes or for flat diamonds:
+
+    python3 scripts/cut_art.py props sheet.png tree:150 tree_2
+    python3 scripts/cut_art.py tiles sheet.png grass grass_2 grass_3 earth mud mud_2 --calm grass
+    node scripts/pack_tactics.js
+
+Names are given in reading order; `-` skips a piece; a width is for a tile 128 wide (a tree 150, a rock 104, a broken pillar 96, and these are smaller than the sizes in the table above, which proved too big on the board).
+
+**What it taught.**
+
+- *Ground must be quiet.* Three grass tops each with flowers, tufts and a pebble made a field of wallpaper that the party was lost on. `--calm grass` takes those off most tops and keeps two as they came. When asking for more ground, ask for it nearly plain ("soft mottling only, at most one small detail"), and for one or two richer tops to be the odd tile out.
+- *A clear background, as PNG.* A white one can be taken off, but it leaves pale specks to clean and eats a pixel of the outline.
+- *The style is right:* dark brown outline, warm greens, the same hand as the creatures. Attach one of these pieces as the style reference for everything else.
+- *The pieces need not be true pixel art.* They are drawn on the board at about three quarters of a screen pixel to each of their own, as the creatures are.
+
+**Seasons.** Autumn and winter recolour grass (and winter, mud and stone) and change the trees. A picture without a season in its name is taken to be summer's: it is used in spring and summer, and **in a season that gives that piece its own look the game draws its own instead, until `grass-autumn.png`, `tree-winter.png` and the like exist.** Rocks, water and whatever a season does not change are used all year.
+
+**Still to make, in the order that shows most:** `tree-autumn.png` and `tree-winter.png` (and the pine under snow as `tree-winter_2.png`); `grass-autumn.png` and `grass-winter.png`, nearly plain, two or three of each; `tent.png`, `crate.png`, `barrel.png`; `shallows.png`, `mire.png`, `bridge.png`; `mud-winter.png`, `stone-winter.png`; a plainer bare-rock `stone` for mountains (the cobbles suit ruins better); then the backdrops (§8.3).
+
+**Made but with no place yet:** a tree stump with an axe in it, and a clump of reeds. Neither is a kind of thing the board knows. Reeds would suit shallows and mire as dressing, and the stump a camp; each needs a small hook.
+
 ### 8.3 Backdrops — `assets/tactics/backdrops/`
 
 **Size:** 1920 × 1080 PNG (or 1280 × 720). It fills the screen behind the board, cropped at the sides on a phone, so keep everything that matters in the middle third and nothing that matters at all in the centre, where the board sits.
