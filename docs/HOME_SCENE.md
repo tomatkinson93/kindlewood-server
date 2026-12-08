@@ -88,6 +88,16 @@ Both done (2026-11-15).
 The chip row on Home (`TOOLS.home` in `js/places.js`) goes, except **Build**.
 The Town / Outskirts / Edit toggles in the scene's own header go too.
 
+**Added 2026-12-07 (build step 28):** a **People** chip, first in the row. It
+opens the Families window on its People tab: every citizen in one list. The
+buildings still open everything else. The owner asked for it: with the old
+Citizens panel gone from Home, the only way to a citizen was to find them
+walking in the scene.
+
+**Added 2026-12-08 (build step 30):** a **Needs you** line under the town
+card. It counts who has no job, no home or is unhappy, and opens the People
+list on them. It is not there when nobody needs anything.
+
 ### 2.2 What each thing opens
 
 A click (or Enter) on a built building opens its radial menu (§2.2a), whose
@@ -130,9 +140,12 @@ Props keep their single click; only built buildings have the menu.
   - **Upgrade** opens the existing upgrade panel. It is hidden at the top level.
   - **Demolish** runs the existing flow, always with its confirmation. The
     Neighbourhood doesn't have it (its huts go in its own window).
-  - **Who's here** lists the villagers the scene has inside right now
-    (working, visiting, or at home in the Neighbourhood). Clicking a name brings
-    them out of the door with their own menu open.
+  - **Who's here** lists everyone who is at the building now: on shift
+    (inside, or outside at their work), visiting, or at home in the
+    Neighbourhood. Under them, "Also work here" lists the rest of the staff
+    and why each is not there. Clicking a name finds them: from indoors they
+    come out of the door, from elsewhere the view goes to them, with their
+    own menu open (build step 29).
 - **Buttons that don't apply** are left out, not greyed.
 - **One menu at a time:** opening a building's menu closes a villager's, and
   the other way round. A press elsewhere or Esc closes it.
@@ -297,6 +310,29 @@ Since the polish pass (2026-11-16):
 - The cast changes slowly: every minute or so one villager walks into a
   building and a different one walks out. Nobody pops in or out of thin air,
   except when Home first opens (start them spread out, some indoors).
+  *(Mended 2026-12-07, build step 27.)*
+  - Whoever is out stays out while they still belong in this part of town. A
+    change in the town (someone starts or ends a break, the errands to town
+    change) replaces only the people it concerns.
+  - The one who walks indoors is still in there: Who's here lists them, they
+    can be called out, and it is often they who come out again, by the same
+    door. After a quarter of an hour unseen they are forgotten.
+  - Someone under the player's hand (picked, or with a window open on them)
+    is never sent away by a change of cast.
+- **One villager, one place** (2026-12-07, build step 27):
+  - Only someone who is really going to another part of town leaves by the
+    signpost (home from Town: by the Neighbourhood's door). Someone who is
+    only leaving the cast walks into a building. Someone indoors who sets off
+    for another part of town is seen coming out first.
+  - Whoever walks after them finds them. For two minutes they are "on the
+    way": when the player opens that part of town they come in by the
+    signpost, one after another, and walk on to their work (or, gone home, to
+    their own front door).
+  - Each part of town is remembered when the player leaves it: the same
+    people for ten minutes, standing where they stood for two. A visit to the
+    Tavern, or a walk to the Outskirts and back, shows the same street.
+  - People seen out of doors in one part of town a moment ago are not chosen
+    for the next while anyone else is left.
 - When citizen data refreshes: someone who has left (quest, death) walks into
   the nearest building and is dropped; nobody is re-created if still present.
 
@@ -331,9 +367,9 @@ tests can replay it:
 
 | State | What happens |
 |---|---|
-| **Errand** | Pick a place that makes sense (own workplace by day, the tavern in the evening, home at night, otherwise a named spot). Walk there. |
+| **Errand** | Pick a place that makes sense (own workplace by day, the tavern in the evening, home at night, otherwise a named spot nearby or a short stroll: build step 31). Walk there. |
 | **Indoors** | At a door: fade out over 300 ms, stay "inside" 20 to 60 s, fade in, pick a new errand. The building gives a tiny bounce when someone enters. |
-| **Idle** | Stand with the idle animation for 3 to 10 s, facing the camera or the nearest villager. |
+| **Idle** | Stand with the idle animation for 6 to 18 s (longer at a named spot, 14 to 28 s on a bench), facing the camera or the nearest villager. |
 | **Chat** | Two villagers who are both free and within about 200 px walk to two spots side by side about 40 px apart (clear of anyone else), stop facing each other, and take turns showing a small speech bubble (three animated dots, sometimes a tiny picture: fish, heart, acorn, music note) for 4 to 7 s. Then both go on their way. A pair does not chat again for 2 minutes. |
 | **Follow** | A child walks a little behind a parent, and now and then runs ahead and waits. Two children near each other may chase for a few seconds. |
 | **Selected** | See §3.6. |
@@ -349,8 +385,9 @@ Errands follow a daily routine per villager, driven by the game clock
 (`js/villager-engine.js` `routine`, `atWork`, `callOut`). It is cosmetic only:
 nothing changes output, happiness or any server state.
 
-- **Workers.** A grown-up whose job has a building in this area works inside
-  it. They walk there in the morning (10:00–11:00 game time, UTC) and come out
+- **Workers.** A grown-up whose job has a building in this area works at
+  it: inside, or for six trades outside beside it (farmer, woodcutter,
+  fisher, forager, guard, archer; build step 29). They walk there in the morning (10:00–11:00 game time, UTC) and come out
   in the evening (22:24–23:00). In between come two or three breaks, adding up
   to about a quarter of the day; each falls in its own part of the day, so
   different villagers break at different times. On a break they wander, visit
@@ -369,7 +406,7 @@ nothing changes output, happiness or any server state.
   a visit there lasts 1.5–4 minutes. At night most go home and a few stay out.
 - Entering and leaving is always by walking to the door.
 
-Proofs: `verify/scene_proofs.js` §23.
+Proofs: `verify/scene_proofs.js` §23, and §37 for work outdoors.
 
 ### 3.6 Selecting a villager: the radial menu
 
@@ -1664,6 +1701,307 @@ its size.
       shown is one family or year moment not shown; their weight is 2 (most
       are 2 or 3). (3) Finding the child is a click the server cannot check,
       as with a lost thing: the gain is small and once per moment.
+27. **A steady cast, and walking after someone** (§3.3). **Built**
+    (2026-12-07) in `js/villager-engine.js`, from the owner's report: people
+    "swarm in hordes", and someone who walks off to the Outskirts is not
+    there when the player goes after them.
+    - **What was wrong.** Each time anyone in town started or ended a break,
+      the whole cast was chosen afresh, and everyone not chosen again walked
+      off by the signpost, whether or not they were going anywhere. A town
+      of 80 has 55 people with a working day and 287 such changes a day, one
+      about every two minutes. So every two minutes about two thirds of the
+      street left together and as many newcomers arrived. And a townsperson
+      seen walking out toward the Outskirts was never there: they had only
+      left the cast.
+    - **What changed.**
+      - `pickCast` takes `keep` (whoever is out) and `last` (people just
+        seen elsewhere). `recast` passes both.
+      - `leave(v, why, to)`: the signpost only for someone bound for another
+        part of town (`wayOut`), and a note of who is on the way where
+        (`S.transit`, two minutes).
+      - On opening a part of town, `arrivals` brings those people in by the
+        signpost, 1.1 s apart, none more than 6 s after the player.
+      - Newcomers to a scene already open arrive 1.2 to 3 s apart.
+      - `remember()` keeps each part of town as it was left (`MEMO`).
+      - `rotate()`: the one who goes in stays in, off stage (`OFF`), and
+        does not count toward the cap.
+      - `drop()` removed a villager from the list by id a third of a second
+        later. Someone who came straight back (or arrived in the next part
+        of town) was a new figure with the same id, and was removed with the
+        old one, leaving a figure standing that could not be clicked. It now
+        removes only its own.
+    - **Measured** (Playwright, 1400 × 900, a town of 80, Town in the
+      afternoon, the game clock at four times its speed so that breaks come
+      round often, four minutes):
+
+      | | Before | After |
+      |---|---|---|
+      | Cast replaced when the clock moves on 7 minutes | 8 to 11 of 14 | 0 or 1 |
+      | Different people seen in four minutes | 50 | 17 |
+      | Most walking out at once | 17 | 1 |
+      | A group of three or more standing together | 69 % of the time | 25 % |
+      | Someone else within 70 px | 47 % of those out | 32 % |
+
+      Followed from Town: the villager reaches the Outskirts' signpost about
+      20 s after setting off, walks to their workplace and goes in, and Who's
+      here lists them. Town, then the Outskirts, then Town again: 14 of the
+      same 14.
+    - **Found, not changed** (for the owner to decide):
+      - The Outskirts are quiet by rule. An Outskirts worker is there only
+        while at work, and at work means inside, so about 4 of 14 are ever
+        out of doors. Work that is done in the open (the field, the log
+        pile, the riverbank) would be seen if those jobs worked beside their
+        building, as builders do at a site.
+      - People walk far more than they stand: about 5 walking for every 1
+        standing. A stand lasts 3 to 10 s and a walk can cross the whole
+        town (2,600 px at 40 px a second). Nearer errands and longer stops
+        would calm it.
+      - What still bunches people is meant to: a chatting pair, a family
+        walking together, the Market at midday, a villager waiting with a
+        moment.
+    - Proofs: `verify/scene_proofs.js` §35 (17 checks).
+28. **People, and Find in town** (§2.1, §3.3). **Built** (2026-12-07), from
+    the owner's report: "no real easy way to edit your citizens without
+    finding them and clicking them in the town", and a Families screen where
+    "30+ family names" are "a burdensome block to manage".
+    - **What was wrong.**
+      - The roster of every citizen ("Your People") still existed, but
+        nothing on Home led to it.
+      - In a family tree only the dead could be pressed. The living could
+        not.
+      - Every settler founds a family line. A test town of 80 people had 66
+        cards, 55 of them one person each, in a list 2,906 px tall with no
+        search and no order to choose.
+    - **A People button on Home** (`js/places.js`, first chip). It opens the
+      Families window on a new **People** tab.
+    - **The People tab** (`js/families.js`). One row per living citizen:
+      - a star (the same star as the citizen picker: starred people are
+        listed first everywhere);
+      - their face, name, stage, age and family; "no home" if they have no
+        bed. Pressing it opens their profile;
+      - their job, as a picker in the row. It is the profile's own call
+        (`updateCitizenRole`), so a refusal says why. A child, a youth,
+        someone away and someone trading have words instead of a picker;
+      - happiness and health, coloured when low;
+      - **Find in town**.
+      Above the list: a search (name, job or family), an order (name,
+      oldest, job, family, least happy, least healthy, highest level) and
+      chips that say how many and list only those: No job, Children, Elders,
+      No home, Away. A chip with nobody in it is left out. "Stats table"
+      opens the old roster with every stat in columns.
+    - **Find in town** (`KWCast.find(id)` in `js/villager-engine.js`;
+      `KWFamilies.findInTown(id)` closes the windows and goes Home). Home
+      opens on that person with their menu open, as if the player had walked
+      the town and pressed them:
+      - on the street: the view centres on them;
+      - indoors: they step out of the door first, as from Who's here;
+      - in this part of town but not in the cast: they join it (someone else
+        walks indoors to make room);
+      - in another part of town: the view goes there first;
+      - someone with a moment waiting opens their moment, as a press does;
+      - someone playing the town crier is picked out of the part;
+      - someone away from town cannot be found. A line says where they are
+        and nothing closes.
+      It asks the server nothing. It gives up after 12 s. The citizen's
+      profile has the same button, so it works from every list.
+    - **A profile opened from the Families window** closes that window and
+      brings it back when the profile closes: same tab, same family, same
+      place in the list. The profile is an older kind of window that sits
+      under the new ones, and stacking it on top broke the keys (Escape and
+      Tab belong to the window underneath). `closeCitizenProfile()` now
+      tells the page it closed (`kw:profile-close`); pressing "Lives in…" or
+      Find in town says the player moved on, so nothing comes back.
+    - **The Family lines tab** (`js/families.js`). Three groups:
+      - **Families**: lines of two or more living people, and lines of one
+        that have a history (someone remembered, an heirloom, a second
+        generation). These are the cards, as before;
+      - **On their own**: lines of one with no history. Each is a small
+        button (face, name, stage, age, job) that opens that person;
+      - **Lines that have ended**: nobody living.
+      A group of more than six starts folded and shows its count. A search
+      (family name, or the name of anyone living in it) and an order
+      (largest, oldest, name, most generations). A search unfolds the
+      groups it finds people in. Only the list is drawn again while typing,
+      so the field keeps the cursor.
+    - **The tree.** A living person opens their profile. Enter and Space
+      work on people in the tree (they did not for the dead before).
+    - **Measured** (Playwright, the same 80-person town, 1400×900):
+
+      | | Before | After |
+      |---|---|---|
+      | Family lines: cards | 66 | 11, and one folded group of 55 |
+      | Family lines: height of the list | 2,906 px | 740 px (the window shows 612) |
+      | Ways from Home to the list of citizens | 0 | 1 (People) |
+      | Find in town, 27 citizens in turn from their profile | n/a | 27 found, each in about a second |
+
+      Find was also tried from the Outskirts to Town, from Town to the
+      Outskirts and from the Neighbourhood, and on a phone (390×780).
+    - **Not changed (for the owner to decide).**
+      - Every settler still founds a line of their own on the server. The
+        list only folds them away.
+      - The old roster ("Your People") is still what the Tavern, the build
+        panel and First steps open. They could open the People tab instead.
+      - The People chip changes the rule in §2.1 that Home has no list
+        buttons. It is one line in `TOOLS.home` to take out.
+    - Proofs: `verify/life_proofs.js` §7 (24 checks), `verify/scene_proofs.js`
+      §36 (16 checks), `verify/nav_proofs.js` 2c.
+29. **Work done outdoors, and a Who's here that lists the whole staff**
+    (§2.2a, §3.5a). **Built** (2026-12-08), from the same review.
+    - **What was wrong.** Every worker spent the working day inside their
+      building. The Outskirts are all workplaces, so by day most of the cast
+      was indoors and the place looked empty. A worker could be found only by
+      luck: Who's here listed the few the scene had put inside, and nobody
+      else.
+    - **Work outdoors** (`js/villager-engine.js` `OUTDOOR`, `WORK`,
+      `workSpot`, `startWork`, `workStep`). Six trades are worked outside, as
+      builders already work at a site:
+
+      | Job | Where | Bubble | Follow says |
+      |---|---|---|---|
+      | Farmer | a field beside the farm: six places in two rows, the back row in the gaps of the front | 🌾 | Working in the field |
+      | Woodcutter | either side of the lumber camp's door, with a puff of dust | 🪓 | Chopping wood |
+      | Fisher | the near bank of a pond if the town has one, else beside the fishing post | 🎣 | Fishing |
+      | Forager | walks the meadow: the nearest of a few places that is a fair step away, a few seconds at each | 🍄 | Foraging |
+      | Guard, archer | a post either side of the watchtower door, facing out, for a long while | none | Standing guard |
+
+      A spell of work lasts 12 to 26 s. Then they pick again: most go on
+      working, about one time in seven they go indoors for a while. Breaks
+      are as before (§3.5a). At night and in the rain all work is indoors.
+      Miners, smelters, scouts and every town trade stay indoors.
+    - **Who is on screen.** The cast (§3.3) now seats outdoor workers on
+      shift before families, after the people it must keep. They are taken
+      one from each workplace in turn, at most three from any one, and four
+      seats are always left for everyone else. Those already in the scene
+      stay first, so the cast is still steady. When the Outskirts open they
+      are already at their places, not walking to them.
+    - **Who's here** (`js/building-menu.js` `whoHtml`;
+      `KWCast.inside(key)`, `KWCast.staff(key)`, pure `staffNow`). Two lists:
+      - **At the …**: everyone on shift there now, in the cast or not, with
+        "working", "working outside" or "on the way in";
+      - **Also work here**: the rest of the staff, with why they are not:
+        "on a break", "off work", "on an errand in town", "about town" (an
+        elder), or where they are if away from town.
+      Pressing any name runs Find in town (step 28) without closing Home. The
+      view moves only if they are off screen or in another part of town.
+      Someone away from town gets a line saying where, and the list stays.
+      The count on the button is the first list.
+    - **Measured** (Playwright, the same 80-person town, the Outskirts at
+      16:00 game time, 90 s, a cast of 14, 1400×900):
+
+      | | Before | After |
+      |---|---|---|
+      | Out of doors, on average | 4.0 | 8.6 |
+      | Indoors, on average | 10.0 | 5.4 |
+      | Of those outdoors, at work | 0 | 5.7 |
+      | Time with three or more within 70 px | 0 % | 7 % |
+      | Largest group seen | 2 | 3 |
+      | Workers reachable from their building | only those inside | all of them (41 of 41 in the test town, nobody listed twice) |
+
+      Town at the same hour is as before (7.5 outdoors, 9 % of the time in a
+      group of three). A first try that seated every outdoor worker put a
+      group of three or more on screen 94 % of the time, which is why the
+      cast takes them by turns.
+    - **Not changed (for the owner to decide).**
+      - Guards stand post outside the watchtower. This was not asked for. It
+        is two lines in `OUTDOOR` to take out.
+      - The list's heading is "At the Farm" where it was "Inside the Farm",
+        because some of them are in the field.
+      - The count on Who's here is larger than before: it counts everyone on
+        shift, not only those the scene had drawn indoors.
+      - There is no work animation. Workers stand at their place with a
+        bubble. Tools and swings need art (§2.6).
+      - A fisher needs a pond decoration (§F.9) to stand at the water. With
+        none they stand beside the fishing post.
+      - It is cosmetic, as the whole engine is. Nothing changes output.
+    - Proofs: `verify/scene_proofs.js` §37 (28 checks).
+30. **Needs you** (§2.1). **Built** (2026-12-08), from the same review.
+    - **What was wrong.** Home did not say who needed the player. Someone
+      with no job or no home looked like anyone else in the scene, and the
+      only way to learn of them was to open the list and filter it.
+    - **Who needs the player** (`js/families.js` `NEEDS`, `needsOf`,
+      `needs`, all pure). Three reasons, the ones the player can mend:
+      - **no job**: grown (an adult or an elder), at home, idle. Elders
+        count, as in the old settlement panel: they still work. Children,
+        youths and anyone away do not;
+      - **no home**: no bed;
+      - **unhappy**: happiness at 45 or under, where it turns red in every
+        list.
+      Someone with two reasons is counted once in the total.
+    - **The line on Home** (`needsChipHtml`; the slot `#kwn-slot` in
+      `js/context.js`, under the town card and above the builders' line).
+      "Needs you 12", then "9 no job · 2 no home · 2 unhappy". The heading
+      opens all of them in the People list. Each count opens only its own.
+      A reason with nobody is left out. With nobody at all the line is not
+      drawn.
+    - **In the People list** (build step 28). Two new chips: **Needs you**
+      (second, after Everyone) and **Unhappy**. Under Needs you, people stand
+      by what they need first: no job, then no home, then unhappy. A row says
+      why on a line of its own: "No home", and for someone unhappy what
+      weighs on them most, "Unhappy: no housing". That is the largest minus
+      among the happiness factors the server already sends. No job is not
+      said: the job picker beside it reads Idle, and a job is given there.
+      Find in town is on the row as before.
+    - **It keeps up.** `js/citizens.js` says when the citizens change
+      (`kw:citizens`: a load, a new job). The line, the count on the phone's
+      chip and an open People list are drawn again, and only if the numbers
+      changed. An open job picker is never drawn over.
+    - **On a phone** there is no town card. The People chip carries the
+      count ("People 11") and opens on the Needs you list. The line is also
+      in the Town window.
+    - **Checked** (Playwright, the 80-person town, 1400×900 and 390×780):
+      the line read 12 (9 no job, 2 no home, 2 unhappy); the list held the
+      same 12; a job given in the list took one from every count at once, on
+      Home too; Find in town from a row opened Home on that person. No page
+      errors.
+    - **Not changed (for the owner to decide).**
+      - Elders with no job count. If elders should be free to retire, it is
+        one word in `P_IS.idle`.
+      - Hunger and ill health are not reasons of their own. Health only
+        falls in a famine, and the hungry show as unhappy with "hungry" as
+        the cause. A famine would otherwise put the whole town on the line.
+      - Moments are not on the line. They have their own cards on the left.
+      - It asks the server nothing new.
+    - Proofs: `verify/life_proofs.js` §8 (18 checks).
+31. **A calmer street** (§3.5). **Built** (2026-12-08), from the same review.
+    - **What was wrong.** In Town about two in three of the people outdoors
+      were walking at any moment. An errand with nowhere to be went to a
+      random place on the whole meadow, and the town is 2,600 px wide, so a
+      walk took 9 to 14 s. Then they stood 3 to 10 s and set off again.
+    - **Strolls** (`js/villager-engine.js` `STROLL`, pure `strollPoint`). An
+      errand on open ground now goes 60 to 280 px from where they stand. Of
+      eight random places it takes the first that fits. About one stroll in
+      eight still goes right across town, so people do move between ends.
+    - **Named spots** (pure `nearSpots`). A lane, the well, a bench or a
+      flower bed is chosen only if it is within 420 px, and then one of the
+      three nearest, never the one they stand at. Before, a spot anywhere in
+      town was picked, often 500 px off. With a spot in reach half of outdoor
+      errands go to one (it was four in ten).
+    - **Longer stops.** 6 to 18 s on open ground (it was 3 to 10). At a
+      named spot 1.6 times that. On a bench 14 to 28 s (it was 9 to 18).
+    - **The Market at midday** (§F.7) draws people from within 800 px, not
+      from the far end of town.
+    - **Not touched.** Going to work, into a building, to the tavern in the
+      evening, home at night, to another part of town, a chat, children,
+      builders, outdoor work, speed. Only errands with nowhere to be changed.
+    - **Measured** (Playwright, the 80-person town, 1400×900, 120 s each, one
+      run each, so within a few points):
+
+      | Town | 13:00 before | after | 16:00 before | after |
+      |---|---|---|---|---|
+      | Of those outdoors, walking | 62 % | 44 % | 68 % | 43 % |
+      | Length of a walk | 284 px | 170 px | 441 px | 182 px |
+      | Time a walk takes | 9.4 s | 5.8 s | 14.3 s | 5.3 s |
+      | Time standing between walks | 5.3 s | 7.7 s | 5.7 s | 9.1 s |
+
+      The walking left is mostly to somewhere: at 16:00 about 2 on the way
+      to a door and 1.2 strolling, against 2.6 standing. The Outskirts are as
+      they were (19 % walking): people there are at work. Crowding did not
+      get worse: three or more within 70 px 7 % of the time (it was 9 %).
+      Find in town still found 26 of 26.
+    - **For the owner to decide.** It is a matter of taste. All of it is in
+      `STROLL`, `IDLE_MS` and `SIT_MS`: shorter stops or longer strolls make
+      the town busier again.
+    - Proofs: `verify/scene_proofs.js` §38 (11 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -1691,6 +2029,23 @@ script with these villagers", and build all three on it.
 - Life events: each chronicle kind maps to a script; one at a time; the queue
   drops beyond three; an old entry (over 10 minutes) plays nothing.
 - Town events: the priority order; a raid sends everyone indoors.
+- A steady cast (§35): with the same town the cast does not change whatever
+  the dice; a change replaces only the one it concerns; nobody is in two parts
+  of town; who is on the way arrives in order, spaced, within six seconds.
+- Find in town (§36): what happens next for someone on the street, indoors,
+  not in the cast, or in another part of town; the dead and the away are not
+  looked for; the one looked for is always in the cast.
+- Work outdoors and Who's here (§37): which trades work outside; the places
+  of a field, a pile, a post and a bank, none nearer than 30 px to another;
+  a forager's next place; outdoor workers are seated by turns, at most three
+  from one workplace; what Who's here says for each case, those here first;
+  no work outdoors at night, in the rain or in the Neighbourhood.
+- A calmer street (§38): where a stroll goes, how often right across town;
+  which spots are in reach; how long people stand; work, doors, the evening
+  and the night are as they were.
+- Needs you (`verify/life_proofs.js` §8): who counts for each reason; each
+  person once in the total; the line and what each part opens; no line when
+  nobody is in need; the list's order and what a row says.
 
 Server, `scripts/neighbourhood_test.js` and `scripts/construction_test.js`:
 
