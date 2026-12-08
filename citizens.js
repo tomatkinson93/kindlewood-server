@@ -35,26 +35,44 @@ const LAST_NAMES = [
   "Ridgewhisk","Stonehide","Timberfur","Underroot","Valeclaw","Wheatfur","Yarrowpaw","Zephyrclaw"
 ];
 
+// `does`: what the trait does in play, in the player's words, one line per
+// effect. The citizen's profile shows these (GET /api/citizens/meta/traits),
+// so keep them true to the code: the stat in `effect` is given at birth; the
+// rest live in lib/careers/profiles.js (work), lib/career_math.js (learning),
+// happiness.js, famine.js, lib/citizen_unit.js (battle), lib/injury_table.js,
+// lib/social.js and routes/diplomacy.js.
 const VISIBLE_TRAITS = [
-  { id: 'strong',       label: 'Strong',       desc: 'Born with exceptional physical power.',        effect: { strength: 3 } },
-  { id: 'quick',        label: 'Quick',        desc: 'Moves faster than most of their kin.',         effect: { agility: 3 } },
-  { id: 'hardy',        label: 'Hardy',        desc: 'Built to endure hardship without complaint.',  effect: { endurance: 3 } },
-  { id: 'genius',       label: 'Genius',       desc: 'An unusually sharp and curious mind.',         effect: { intelligence: 3 } },
-  { id: 'charming',     label: 'Charming',     desc: 'Others naturally warm to their presence.',     effect: { charisma: 3 } },
-  { id: 'frail',        label: 'Frail',        desc: 'Struggles with physical demands.',             effect: { endurance: -2 } },
-  { id: 'clumsy',       label: 'Clumsy',       desc: 'Their hands and feet rarely agree.',           effect: { agility: -2 } },
-  { id: 'slow_learner', label: 'Slow Learner', desc: 'Skills take longer to develop.',              effect: { intelligence: -2 } },
-  { id: 'night_worker', label: 'Night Worker', desc: 'Thrives after dark, sluggish at dawn.',        effect: {} },
-  { id: 'greedy',       label: 'Greedy',       desc: 'Eats more than their share, but works hard.', effect: {} },
-  { id: 'loyal',        label: 'Loyal',        desc: 'Their presence lifts the whole settlement.',  effect: { charisma: 1 } },
-  { id: 'wanderer',     label: 'Wanderer',     desc: 'Restless. Best suited to the open road.',     effect: { agility: 1 } },
+  { id: 'strong',       label: 'Strong',       desc: 'Born with exceptional physical power.',        effect: { strength: 3 },
+    does: ['+3 Strength', '+5% output in work that leans on strength', 'Strikes harder in battle (+2 Strength there)'] },
+  { id: 'quick',        label: 'Quick',        desc: 'Moves faster than most of their kin.',         effect: { agility: 3 },
+    does: ['+3 Agility', '5% faster on the road', 'Quicker in battle (+2 Agility there)'] },
+  { id: 'hardy',        label: 'Hardy',        desc: 'Built to endure hardship without complaint.',  effect: { endurance: 3 },
+    does: ['+3 Endurance', 'Wounds are lighter (-10 on the injury roll)', 'More health in battle (+2 Endurance there)'] },
+  { id: 'genius',       label: 'Genius',       desc: 'An unusually sharp and curious mind.',         effect: { intelligence: 3 },
+    does: ['+3 Intelligence', 'Learns their trade a quarter faster', 'Better work at a craft station (+3 quality)', 'More likely to discover a new recipe'] },
+  { id: 'charming',     label: 'Charming',     desc: 'Others naturally warm to their presence.',     effect: { charisma: 3 },
+    does: ['+3 Charisma', '+2 happiness', 'A talk they lead goes well more often', 'A better envoy (+3 with other towns)', 'As a merchant or shopkeeper: 5% lower fees', 'As a tavernkeep: the town is a little happier'] },
+  { id: 'frail',        label: 'Frail',        desc: 'Struggles with physical demands.',             effect: { endurance: -2 },
+    does: ['-2 Endurance', '-6 happiness', '-10% output in physical work', 'Wounds are worse (+12 on the injury roll)', 'Less health in battle (-1 Endurance there)'] },
+  { id: 'clumsy',       label: 'Clumsy',       desc: 'Their hands and feet rarely agree.',           effect: { agility: -2 },
+    does: ['-2 Agility', 'More accidents in physical work (+4% injury)', 'Poorer work at a craft station (-6 quality)'] },
+  { id: 'slow_learner', label: 'Slow Learner', desc: 'Skills take longer to develop.',              effect: { intelligence: -2 },
+    does: ['-2 Intelligence', 'Learns their trade a quarter slower'] },
+  { id: 'night_worker', label: 'Night Worker', desc: 'Thrives after dark, sluggish at dawn.',        effect: {},
+    does: ['+25% output in the night hours (about +8% over a day)', 'Learns up to a quarter faster for hours worked at night'] },
+  { id: 'greedy',       label: 'Greedy',       desc: 'Eats more than their share, but works hard.', effect: {},
+    does: ['Eats half as much again', '-4 happiness', 'As a merchant: 5% lower fees'] },
+  { id: 'loyal',        label: 'Loyal',        desc: 'Their presence lifts the whole settlement.',  effect: { charisma: 1 },
+    does: ['+1 Charisma', '+3 happiness', 'Reaches service milestones a fifth sooner', 'A slightly better envoy (+1 with other towns)'] },
+  { id: 'wanderer',     label: 'Wanderer',     desc: 'Restless. Best suited to the open road.',     effect: { agility: 1 },
+    does: ['+1 Agility', '8% faster on the road'] },
 ];
 
 // Earned, never rolled at birth (moment M17, lib/moments_quest).
 const EARNED_TRAITS = [
-  { id: 'brave',  label: 'Brave',  desc: 'Faced their fear and stood their ground.', effect: { strength: 2 } },
-  { id: 'shaken', label: 'Shaken', desc: 'Lost heart after a fight.',                effect: { strength: -1 } },
-  { id: 'shield', label: "Town's Shield", desc: 'Named the shield of the town after holding the gate.', effect: {} },   // M29
+  { id: 'brave',  label: 'Brave',  desc: 'Faced their fear and stood their ground.', effect: { strength: 2 }, does: ['+2 Strength, for good'] },
+  { id: 'shaken', label: 'Shaken', desc: 'Lost heart after a fight.',                effect: { strength: -1 }, does: ['-1 Strength, for good'] },
+  { id: 'shield', label: "Town's Shield", desc: 'Named the shield of the town after holding the gate.', effect: {}, does: ['A title, kept in the chronicle. It changes nothing else.'] },   // M29
 ];
 
 const HIDDEN_TRAITS = [

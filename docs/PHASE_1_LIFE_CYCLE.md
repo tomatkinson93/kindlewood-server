@@ -183,7 +183,7 @@ Built on the new window component from the layout rework (roadmap §10, item 4),
 - **Families** (the second of the five places): a card per family line with its head, members by stage, and heirlooms; opens the tree and chronicle.
   - **Since 2026-12-07** (docs/HOME_SCENE.md build step 28):
     - Family lines: someone who is a line of one, with no history, is listed under **On their own** as a small button that opens their profile. Lines that have ended are a third group. A group of more than six starts folded. A search (family or name) and an order.
-    - A **People** tab: every living citizen in one list, with their job to change in the row, a star, their profile, and **Find in town**. A search, an order and chips (Needs you, No job, No home, Unhappy, Children, Elders, Away). **Needs you** lists everyone with no job, no home or happiness at 45 or under, and each row says why; Home shows the same count under the town card (`docs/HOME_SCENE.md` build step 30).
+    - A **People** tab: every living citizen in one list, with their job to change in the row, a star, their profile, where they are right now in words, and **Locate** (Home opens where they are; it was called Find in town). A search, an order and chips (Needs you, No job, No home, Unhappy, Children, Elders, Away). **Needs you** lists everyone with no job, no home or happiness at 45 or under, and each row says why; Home shows the same count under the town card (`docs/HOME_SCENE.md` build step 30).
     - In a tree, a living person opens their profile.
     - `KWFamilies.open({ tab: 'people' })` goes straight there. Home has a People button that does.
 - **Citizen profile:** age and stage at the top; an Apprenticeship block for youths; an Heirlooms line; "Remembered" for the dead.

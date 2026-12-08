@@ -1789,7 +1789,10 @@ its size.
       chips that say how many and list only those: No job, Children, Elders,
       No home, Away. A chip with nobody in it is left out. "Stats table"
       opens the old roster with every stat in columns.
-    - **Find in town** (`KWCast.find(id)` in `js/villager-engine.js`;
+    - **Find in town** (renamed **Locate** in step 32, which also changed
+      what it does: nobody is fetched any more, and
+      `KWFamilies.findInTown` is now `KWFamilies.locate`.)
+      (`KWCast.find(id)` in `js/villager-engine.js`;
       `KWFamilies.findInTown(id)` closes the windows and goes Home). Home
       opens on that person with their menu open, as if the player had walked
       the town and pressed them:
@@ -2002,6 +2005,98 @@ its size.
       `STROLL`, `IDLE_MS` and `SIT_MS`: shorter stops or longer strolls make
       the town busier again.
     - Proofs: `verify/scene_proofs.js` §38 (11 checks).
+32. **Locate, and where people are** (§2.1, §3.3, §3.5a). **Built**
+    (2026-12-08), from the owner's notes on playing steps 28 to 31.
+    - **What was wrong.** Find in town fetched the person. Someone indoors was
+      pulled out of the door, and when the menu closed they went off on a new
+      errand: a drinker left the tavern and never went back. An Outskirts
+      worker on a break counted as in Town, so finding them from Town walked
+      them in by the signpost. A name in Who's here did the same.
+    - **Locate** (the new name everywhere: the profile, the People list,
+      help). The view goes to where the person is. Nobody is sent for.
+      - Out of doors: the view is on them and their menu opens.
+      - In a building: the view is on the building. It glows, and a name tag
+        over its door says who is there ("Poppy is at work here", "is at
+        home", "is in here"). They stay in and carry on. The tag goes after
+        20 s, on the next search, or if they come out by themselves.
+      - Pressing the tag calls them to the door with their menu. When the
+        menu closes, or the window it opened, they walk back in for the rest
+        of the stay they had. Someone the scene did not have (staff at work,
+        someone at home) joins it at the door, and is off stage again after.
+      - In another part of town: the view goes there first, then the same.
+      - No building to show (no bed, on an errand, with the builders): they
+        join the cast out of a building. Never in by the signpost.
+    - **Who's here.** A name calls that person straight to the door with
+      their menu. The player is already at the building, so there is no tag.
+      They go back in when let go, as above. Someone working outside is
+      picked where they stand.
+    - **One answer for where someone is** (`js/villager-engine.js`, pure
+      `whereabouts` and `whereText`; `KWCast.whereabouts(id)`). In the scene:
+      where the scene has them. Not in the scene: at their workplace in
+      their working day, else at home (the Neighbourhood's door in Town,
+      their own house in the Neighbourhood). The profile and each row of the
+      People list say it in words: "At the Farm", "In the Tavern", "At home",
+      "Out in Town", "Working in the field at the Farm", "On an errand in
+      Town". Locate goes by the same answer, so the words and the view agree.
+    - **The working day decides the part of town** (`atJob`, pure
+      `inWorkDay`). An Outskirts worker is in the Outskirts from the start of
+      their day to its end, breaks included. Before, each break moved them to
+      Town and back. On a break out there they rest beside their workplace:
+      within 150 px of its door, or about a third of the time on a bench
+      within 300 px (`BREAK`). They come to Town after work. A few are still
+      sent on an errand to Town by day (step 27), from the same people.
+      The Neighbourhood uses the same rule: workers are away all day.
+    - **Starred citizens are always in the scene** when they are in that part
+      of town: up to the cap less four (10 on a desktop, 4 on a phone), the
+      lowest ids first. They are chosen before whoever is out already, are
+      never stepped off by the rotation, and are tried again every 5 s if
+      there was no room.
+    - **A quick fade** (`js/settlement-view.js` `_svAreaFade`,
+      `css/home-scene.css`). Changing between Town, the Outskirts and the
+      Neighbourhood, the scene comes up out of a 0.28 s fade. None under
+      reduced motion. A redraw of the same part does not fade.
+    - **The profile.**
+      - Locate has its own gold button. It had inherited no colour and came
+        out near black. Beside it, where they are in words.
+      - Every tab is its picture over its word. The Career tab's mark for
+        something new (a path to choose, perk points to spend) is a small
+        pulsing dot at the corner of the cap. It takes no room, so the word
+        no longer rides up. Pointing at it says what is waiting. On a phone
+        the tabs make two rows.
+      - A trait says what it is and what it does, on the chip and on hover
+        (`GET /api/citizens/meta/traits`, each trait now has `does`; the
+        lines were checked against the code that applies them). Earned
+        traits say theirs too.
+      - The dim lines on Traits, Relationships and Scars are brighter.
+    - **The old roster's buttons open the People tab** (`window.openPeople`):
+      Assign a Tavernkeep, Choose a builder, First steps, Manage Citizens.
+      The stats table is still there, from the People tab's Stats table link.
+    - **Measured** (Playwright, the 80-person town, one run each):
+
+      | | before | after |
+      |---|---|---|
+      | Outskirts, 12:00 to 21:00, 37 looks: people walking off to Town | 133 | 9 (errands) |
+      | The same: break spent within 320 px of the workplace | 0 of 0 | 133 of 152 |
+      | Locate, 40 citizens in turn from their profile: right place | n/a | 40 of 40 |
+      | The same: fetched in by the signpost | some | 0 |
+      | Tag pressed, then let go: back in the same building | n/a | 10 of 10, in 1 to 3 s |
+
+      The 19 breaks further off were foragers walking back from where they
+      had roamed, and people held by a moment. On a phone Locate was right
+      for 40 of 40 too. Three newly starred citizens were in the scene
+      within 8 s and stayed; the cast stayed at 14.
+    - **For the owner to decide.**
+      - Who's here skips the tag. Say so if a name there should only show
+        the tag as well.
+      - Someone at home is shown at the Neighbourhood's door in Town, not in
+        the Neighbourhood scene. It keeps the player in Town.
+      - Three trait descriptions promise something the code does not do:
+        Night Worker ("sluggish at dawn": no penalty), Greedy ("but works
+        hard": no bonus), Loyal ("lifts the whole settlement": only their
+        own mood). The `does` lines say what is real. Either the words or
+        the rules should change.
+    - Proofs: `verify/scene_proofs.js` §39 (28 checks); §36 and four older
+      checks rewritten for the new behaviour.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2032,9 +2127,11 @@ script with these villagers", and build all three on it.
 - A steady cast (§35): with the same town the cast does not change whatever
   the dice; a change replaces only the one it concerns; nobody is in two parts
   of town; who is on the way arrives in order, spaced, within six seconds.
-- Find in town (§36): what happens next for someone on the street, indoors,
-  not in the cast, or in another part of town; the dead and the away are not
-  looked for; the one looked for is always in the cast.
+- Locate (§36, §39): what happens next for someone on the street, in a
+  building, not in the cast, or in another part of town; the dead and the
+  away are not looked for; where someone is, as a place and in words; the
+  working day and breaks; the name tag, the call to the door and going back
+  in; starred citizens in the cast; the fade; the profile's tabs and traits.
 - Work outdoors and Who's here (§37): which trades work outside; the places
   of a field, a pile, a post and a bank, none nearer than 30 px to another;
   a forager's next place; outdoor workers are seated by turns, at most three
