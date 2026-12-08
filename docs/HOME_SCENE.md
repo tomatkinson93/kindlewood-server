@@ -136,9 +136,12 @@ Props keep their single click; only built buildings have the menu.
   - **Upgrade** opens the existing upgrade panel. It is hidden at the top level.
   - **Demolish** runs the existing flow, always with its confirmation. The
     Neighbourhood doesn't have it (its huts go in its own window).
-  - **Who's here** lists the villagers the scene has inside right now
-    (working, visiting, or at home in the Neighbourhood). Clicking a name brings
-    them out of the door with their own menu open.
+  - **Who's here** lists everyone who is at the building now: on shift
+    (inside, or outside at their work), visiting, or at home in the
+    Neighbourhood. Under them, "Also work here" lists the rest of the staff
+    and why each is not there. Clicking a name finds them: from indoors they
+    come out of the door, from elsewhere the view goes to them, with their
+    own menu open (build step 29).
 - **Buttons that don't apply** are left out, not greyed.
 - **One menu at a time:** opening a building's menu closes a villager's, and
   the other way round. A press elsewhere or Esc closes it.
@@ -378,8 +381,9 @@ Errands follow a daily routine per villager, driven by the game clock
 (`js/villager-engine.js` `routine`, `atWork`, `callOut`). It is cosmetic only:
 nothing changes output, happiness or any server state.
 
-- **Workers.** A grown-up whose job has a building in this area works inside
-  it. They walk there in the morning (10:00–11:00 game time, UTC) and come out
+- **Workers.** A grown-up whose job has a building in this area works at
+  it: inside, or for six trades outside beside it (farmer, woodcutter,
+  fisher, forager, guard, archer; build step 29). They walk there in the morning (10:00–11:00 game time, UTC) and come out
   in the evening (22:24–23:00). In between come two or three breaks, adding up
   to about a quarter of the day; each falls in its own part of the day, so
   different villagers break at different times. On a break they wander, visit
@@ -398,7 +402,7 @@ nothing changes output, happiness or any server state.
   a visit there lasts 1.5–4 minutes. At night most go home and a few stay out.
 - Entering and leaving is always by walking to the door.
 
-Proofs: `verify/scene_proofs.js` §23.
+Proofs: `verify/scene_proofs.js` §23, and §37 for work outdoors.
 
 ### 3.6 Selecting a villager: the radial menu
 
@@ -1837,6 +1841,75 @@ its size.
         buttons. It is one line in `TOOLS.home` to take out.
     - Proofs: `verify/life_proofs.js` §7 (24 checks), `verify/scene_proofs.js`
       §36 (16 checks), `verify/nav_proofs.js` 2c.
+29. **Work done outdoors, and a Who's here that lists the whole staff**
+    (§2.2a, §3.5a). **Built** (2026-12-08), from the same review.
+    - **What was wrong.** Every worker spent the working day inside their
+      building. The Outskirts are all workplaces, so by day most of the cast
+      was indoors and the place looked empty. A worker could be found only by
+      luck: Who's here listed the few the scene had put inside, and nobody
+      else.
+    - **Work outdoors** (`js/villager-engine.js` `OUTDOOR`, `WORK`,
+      `workSpot`, `startWork`, `workStep`). Six trades are worked outside, as
+      builders already work at a site:
+
+      | Job | Where | Bubble | Follow says |
+      |---|---|---|---|
+      | Farmer | a field beside the farm: six places in two rows, the back row in the gaps of the front | 🌾 | Working in the field |
+      | Woodcutter | either side of the lumber camp's door, with a puff of dust | 🪓 | Chopping wood |
+      | Fisher | the near bank of a pond if the town has one, else beside the fishing post | 🎣 | Fishing |
+      | Forager | walks the meadow: the nearest of a few places that is a fair step away, a few seconds at each | 🍄 | Foraging |
+      | Guard, archer | a post either side of the watchtower door, facing out, for a long while | none | Standing guard |
+
+      A spell of work lasts 12 to 26 s. Then they pick again: most go on
+      working, about one time in seven they go indoors for a while. Breaks
+      are as before (§3.5a). At night and in the rain all work is indoors.
+      Miners, smelters, scouts and every town trade stay indoors.
+    - **Who is on screen.** The cast (§3.3) now seats outdoor workers on
+      shift before families, after the people it must keep. They are taken
+      one from each workplace in turn, at most three from any one, and four
+      seats are always left for everyone else. Those already in the scene
+      stay first, so the cast is still steady. When the Outskirts open they
+      are already at their places, not walking to them.
+    - **Who's here** (`js/building-menu.js` `whoHtml`;
+      `KWCast.inside(key)`, `KWCast.staff(key)`, pure `staffNow`). Two lists:
+      - **At the …**: everyone on shift there now, in the cast or not, with
+        "working", "working outside" or "on the way in";
+      - **Also work here**: the rest of the staff, with why they are not:
+        "on a break", "off work", "on an errand in town", "about town" (an
+        elder), or where they are if away from town.
+      Pressing any name runs Find in town (step 28) without closing Home. The
+      view moves only if they are off screen or in another part of town.
+      Someone away from town gets a line saying where, and the list stays.
+      The count on the button is the first list.
+    - **Measured** (Playwright, the same 80-person town, the Outskirts at
+      16:00 game time, 90 s, a cast of 14, 1400×900):
+
+      | | Before | After |
+      |---|---|---|
+      | Out of doors, on average | 4.0 | 8.6 |
+      | Indoors, on average | 10.0 | 5.4 |
+      | Of those outdoors, at work | 0 | 5.7 |
+      | Time with three or more within 70 px | 0 % | 7 % |
+      | Largest group seen | 2 | 3 |
+      | Workers reachable from their building | only those inside | all of them (41 of 41 in the test town, nobody listed twice) |
+
+      Town at the same hour is as before (7.5 outdoors, 9 % of the time in a
+      group of three). A first try that seated every outdoor worker put a
+      group of three or more on screen 94 % of the time, which is why the
+      cast takes them by turns.
+    - **Not changed (for the owner to decide).**
+      - Guards stand post outside the watchtower. This was not asked for. It
+        is two lines in `OUTDOOR` to take out.
+      - The list's heading is "At the Farm" where it was "Inside the Farm",
+        because some of them are in the field.
+      - The count on Who's here is larger than before: it counts everyone on
+        shift, not only those the scene had drawn indoors.
+      - There is no work animation. Workers stand at their place with a
+        bubble. Tools and swings need art (§2.6).
+      - A fisher needs a pond decoration (§F.9) to stand at the water. With
+        none they stand beside the fishing post.
+      - It is cosmetic, as the whole engine is. Nothing changes output.
+    - Proofs: `verify/scene_proofs.js` §37 (28 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -1870,6 +1943,11 @@ script with these villagers", and build all three on it.
 - Find in town (§36): what happens next for someone on the street, indoors,
   not in the cast, or in another part of town; the dead and the away are not
   looked for; the one looked for is always in the cast.
+- Work outdoors and Who's here (§37): which trades work outside; the places
+  of a field, a pile, a post and a bank, none nearer than 30 px to another;
+  a forager's next place; outdoor workers are seated by turns, at most three
+  from one workplace; what Who's here says for each case, those here first;
+  no work outdoors at night, in the rain or in the Neighbourhood.
 
 Server, `scripts/neighbourhood_test.js` and `scripts/construction_test.js`:
 
