@@ -367,9 +367,9 @@ tests can replay it:
 
 | State | What happens |
 |---|---|
-| **Errand** | Pick a place that makes sense (own workplace by day, the tavern in the evening, home at night, otherwise a named spot). Walk there. |
+| **Errand** | Pick a place that makes sense (own workplace by day, the tavern in the evening, home at night, otherwise a named spot nearby or a short stroll: build step 31). Walk there. |
 | **Indoors** | At a door: fade out over 300 ms, stay "inside" 20 to 60 s, fade in, pick a new errand. The building gives a tiny bounce when someone enters. |
-| **Idle** | Stand with the idle animation for 3 to 10 s, facing the camera or the nearest villager. |
+| **Idle** | Stand with the idle animation for 6 to 18 s (longer at a named spot, 14 to 28 s on a bench), facing the camera or the nearest villager. |
 | **Chat** | Two villagers who are both free and within about 200 px walk to two spots side by side about 40 px apart (clear of anyone else), stop facing each other, and take turns showing a small speech bubble (three animated dots, sometimes a tiny picture: fish, heart, acorn, music note) for 4 to 7 s. Then both go on their way. A pair does not chat again for 2 minutes. |
 | **Follow** | A child walks a little behind a parent, and now and then runs ahead and waits. Two children near each other may chase for a few seconds. |
 | **Selected** | See §3.6. |
@@ -1962,6 +1962,46 @@ its size.
       - Moments are not on the line. They have their own cards on the left.
       - It asks the server nothing new.
     - Proofs: `verify/life_proofs.js` §8 (18 checks).
+31. **A calmer street** (§3.5). **Built** (2026-12-08), from the same review.
+    - **What was wrong.** In Town about two in three of the people outdoors
+      were walking at any moment. An errand with nowhere to be went to a
+      random place on the whole meadow, and the town is 2,600 px wide, so a
+      walk took 9 to 14 s. Then they stood 3 to 10 s and set off again.
+    - **Strolls** (`js/villager-engine.js` `STROLL`, pure `strollPoint`). An
+      errand on open ground now goes 60 to 280 px from where they stand. Of
+      eight random places it takes the first that fits. About one stroll in
+      eight still goes right across town, so people do move between ends.
+    - **Named spots** (pure `nearSpots`). A lane, the well, a bench or a
+      flower bed is chosen only if it is within 420 px, and then one of the
+      three nearest, never the one they stand at. Before, a spot anywhere in
+      town was picked, often 500 px off. With a spot in reach half of outdoor
+      errands go to one (it was four in ten).
+    - **Longer stops.** 6 to 18 s on open ground (it was 3 to 10). At a
+      named spot 1.6 times that. On a bench 14 to 28 s (it was 9 to 18).
+    - **The Market at midday** (§F.7) draws people from within 800 px, not
+      from the far end of town.
+    - **Not touched.** Going to work, into a building, to the tavern in the
+      evening, home at night, to another part of town, a chat, children,
+      builders, outdoor work, speed. Only errands with nowhere to be changed.
+    - **Measured** (Playwright, the 80-person town, 1400×900, 120 s each, one
+      run each, so within a few points):
+
+      | Town | 13:00 before | after | 16:00 before | after |
+      |---|---|---|---|---|
+      | Of those outdoors, walking | 62 % | 44 % | 68 % | 43 % |
+      | Length of a walk | 284 px | 170 px | 441 px | 182 px |
+      | Time a walk takes | 9.4 s | 5.8 s | 14.3 s | 5.3 s |
+      | Time standing between walks | 5.3 s | 7.7 s | 5.7 s | 9.1 s |
+
+      The walking left is mostly to somewhere: at 16:00 about 2 on the way
+      to a door and 1.2 strolling, against 2.6 standing. The Outskirts are as
+      they were (19 % walking): people there are at work. Crowding did not
+      get worse: three or more within 70 px 7 % of the time (it was 9 %).
+      Find in town still found 26 of 26.
+    - **For the owner to decide.** It is a matter of taste. All of it is in
+      `STROLL`, `IDLE_MS` and `SIT_MS`: shorter stops or longer strolls make
+      the town busier again.
+    - Proofs: `verify/scene_proofs.js` §38 (11 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2000,6 +2040,9 @@ script with these villagers", and build all three on it.
   a forager's next place; outdoor workers are seated by turns, at most three
   from one workplace; what Who's here says for each case, those here first;
   no work outdoors at night, in the rain or in the Neighbourhood.
+- A calmer street (§38): where a stroll goes, how often right across town;
+  which spots are in reach; how long people stand; work, doors, the evening
+  and the night are as they were.
 - Needs you (`verify/life_proofs.js` §8): who counts for each reason; each
   person once in the total; the line and what each part opens; no line when
   nobody is in need; the list's order and what a row says.
