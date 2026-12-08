@@ -94,6 +94,10 @@ buildings still open everything else. The owner asked for it: with the old
 Citizens panel gone from Home, the only way to a citizen was to find them
 walking in the scene.
 
+**Added 2026-12-08 (build step 30):** a **Needs you** line under the town
+card. It counts who has no job, no home or is unhappy, and opens the People
+list on them. It is not there when nobody needs anything.
+
 ### 2.2 What each thing opens
 
 A click (or Enter) on a built building opens its radial menu (§2.2a), whose
@@ -1910,6 +1914,54 @@ its size.
         none they stand beside the fishing post.
       - It is cosmetic, as the whole engine is. Nothing changes output.
     - Proofs: `verify/scene_proofs.js` §37 (28 checks).
+30. **Needs you** (§2.1). **Built** (2026-12-08), from the same review.
+    - **What was wrong.** Home did not say who needed the player. Someone
+      with no job or no home looked like anyone else in the scene, and the
+      only way to learn of them was to open the list and filter it.
+    - **Who needs the player** (`js/families.js` `NEEDS`, `needsOf`,
+      `needs`, all pure). Three reasons, the ones the player can mend:
+      - **no job**: grown (an adult or an elder), at home, idle. Elders
+        count, as in the old settlement panel: they still work. Children,
+        youths and anyone away do not;
+      - **no home**: no bed;
+      - **unhappy**: happiness at 45 or under, where it turns red in every
+        list.
+      Someone with two reasons is counted once in the total.
+    - **The line on Home** (`needsChipHtml`; the slot `#kwn-slot` in
+      `js/context.js`, under the town card and above the builders' line).
+      "Needs you 12", then "9 no job · 2 no home · 2 unhappy". The heading
+      opens all of them in the People list. Each count opens only its own.
+      A reason with nobody is left out. With nobody at all the line is not
+      drawn.
+    - **In the People list** (build step 28). Two new chips: **Needs you**
+      (second, after Everyone) and **Unhappy**. Under Needs you, people stand
+      by what they need first: no job, then no home, then unhappy. A row says
+      why on a line of its own: "No home", and for someone unhappy what
+      weighs on them most, "Unhappy: no housing". That is the largest minus
+      among the happiness factors the server already sends. No job is not
+      said: the job picker beside it reads Idle, and a job is given there.
+      Find in town is on the row as before.
+    - **It keeps up.** `js/citizens.js` says when the citizens change
+      (`kw:citizens`: a load, a new job). The line, the count on the phone's
+      chip and an open People list are drawn again, and only if the numbers
+      changed. An open job picker is never drawn over.
+    - **On a phone** there is no town card. The People chip carries the
+      count ("People 11") and opens on the Needs you list. The line is also
+      in the Town window.
+    - **Checked** (Playwright, the 80-person town, 1400×900 and 390×780):
+      the line read 12 (9 no job, 2 no home, 2 unhappy); the list held the
+      same 12; a job given in the list took one from every count at once, on
+      Home too; Find in town from a row opened Home on that person. No page
+      errors.
+    - **Not changed (for the owner to decide).**
+      - Elders with no job count. If elders should be free to retire, it is
+        one word in `P_IS.idle`.
+      - Hunger and ill health are not reasons of their own. Health only
+        falls in a famine, and the hungry show as unhappy with "hungry" as
+        the cause. A famine would otherwise put the whole town on the line.
+      - Moments are not on the line. They have their own cards on the left.
+      - It asks the server nothing new.
+    - Proofs: `verify/life_proofs.js` §8 (18 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -1948,6 +2000,9 @@ script with these villagers", and build all three on it.
   a forager's next place; outdoor workers are seated by turns, at most three
   from one workplace; what Who's here says for each case, those here first;
   no work outdoors at night, in the rain or in the Neighbourhood.
+- Needs you (`verify/life_proofs.js` §8): who counts for each reason; each
+  person once in the total; the line and what each part opens; no line when
+  nobody is in need; the list's order and what a row says.
 
 Server, `scripts/neighbourhood_test.js` and `scripts/construction_test.js`:
 
