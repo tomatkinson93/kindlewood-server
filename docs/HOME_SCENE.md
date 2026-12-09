@@ -2264,12 +2264,39 @@ its size.
         wrongly. By day: none.
     - **For the owner to decide.**
       - The windows of a house are lit all night, sleepers or not. They
-        could go dark once everyone in it is in bed.
+        could go dark once everyone in it is in bed. (Done in step 35.)
       - Zzz could also show on a Town building where someone is on a night
         shift asleep. Nobody sleeps in Town now, so there is none.
     - Proofs: `verify/scene_proofs.js` §41 (8 checks), §39u updated;
       `verify/help_proofs.js` rewritten (17 checks); one check each in
       `guide_proofs.js` and `onboarding_proofs.js` updated.
+35. **Four choices by the owner** (§2.1, §3.3). **Built** (2026-12-09). The
+    owner answered the open points of steps 32 to 34.
+    - **Dark windows when asleep** (`housesUp`, `.kwh-asleep`). At night a
+      house in the Neighbourhood is lit only while one of its household is
+      still up and about outside it. Once they are in, its windows and
+      their glow go out over three seconds, and the Zzz carries on. At dusk
+      every lived-in house is lit, as before. Town buildings are not
+      changed. Checked at 02:00: 17 of 22 houses dark, the 5 lit ones each
+      had someone still walking home.
+    - **Someone with a moment open comes to Town** and waits there,
+      wherever they were (`pinMoments`). Before, they waited in the part
+      they were in, which could be the Outskirts overnight. They are no
+      longer kept waiting for room in the cast, and are tried again every
+      five seconds if they were missed (it was found that with a full
+      street they did not arrive at all). Checked: in Town and marked
+      within 2 s, 5 of 5, from the Outskirts and from home.
+    - **A quieter Town at night** (`PLACE.OUT.night` 0.04, was 0.12). About
+      3 people out of doors at 02:00 (it was about 6), with 82 at home.
+    - **Who's here shows the name tag** (`js/building-menu.js`). A name in a
+      building's list now shows the tag over its door, as Locate does. The
+      player presses the tag to call them out. Before, the name called them
+      straight to the door. Someone working outside is still picked where
+      they stand. Checked at five buildings.
+    - Also: `docs/ROADMAP_1_0.md` §7 has a note of what to stop publishing
+      before going live.
+    - Proofs: `verify/scene_proofs.js` §41 (two more: 41i, 41j); 37z, 39p,
+      40a and 40i updated.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
