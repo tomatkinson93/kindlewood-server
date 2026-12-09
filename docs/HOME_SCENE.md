@@ -2297,6 +2297,52 @@ its size.
       before going live.
     - Proofs: `verify/scene_proofs.js` §41 (two more: 41i, 41j); 37z, 39p,
       40a and 40i updated.
+36. **Drawn icons on Home** (§2.1, §3.3). **Built** (2026-12-09). The owner
+    asked for the picture characters (emoji) on Home, the citizen menu, the
+    profile and Help to be replaced by drawn icons, and to review the result
+    before going wider.
+    - **One sprite, one helper.** The sprite in `index.html` had 23 icons.
+      It now has 102, all on the same 32 by 32 grid with a 2 px round stroke
+      in the colour of the text. `js/icons.js` is new: `KWIcon.html('pin')`
+      gives an icon by name, and `KWIcon.rich(text)` turns text into HTML
+      with any known picture character drawn. `.kwi` (in `css/main.css`)
+      sizes an icon by the text beside it.
+    - **Home.** The toolbar (People, Build, Decorate, Names, See through,
+      Photo, and the menus of the other places), the town card, the Needs
+      you line, the Photo bar, the Following bar and the name tag's pin.
+    - **The menus.** Round a citizen (Inspect, Talk to, Praise, Family,
+      Apprenticeship, Change work, House, Follow) and round a building
+      (Enter, Minimise, Upgrade, Demolish, Who's here, Today's news).
+    - **Speech bubbles and floating notes.** What a villager says is still
+      stored as a picture character (the checks on it are unchanged). It is
+      drawn when it is shown (`setSay`, `floater`). The chat topics that
+      the server sends are drawn the same way. Hearts are red, stars gold,
+      rain and tears blue-grey.
+    - **The profile.** The tabs, the four condition boxes, Lives in, No
+      bed, Locate, partner, parents, traits, scars, the family tree, the
+      apprenticeship card, heirlooms and the notes about being away.
+      `citizenAway()` now returns an icon name and plain words, because the
+      words are also shown as "where they are".
+    - **People and Families.** Stage marks, the chronicle, mood and health,
+      Locate, and the marks for porters, traders and merchants.
+    - **Help.** Topic icons. The buttons that open a screen are words only.
+      Mentions of marks that have changed were reworded. The first topic no
+      longer speaks of the old Settlement panel and Citizens tab.
+    - **The account menu** (top right): every row.
+    - **Lists of jobs are words only.** A drop-down cannot hold a drawing,
+      so the picture characters were removed from the job pickers.
+    - **Not done yet, on purpose** (the wider pass, after review): the
+      Fire and other event cards, the elder's guide chip, the bell and
+      season in the top bar, the phone's More sheet, the Career tree and
+      Abilities and Relationships tabs (their marks come with server
+      data), happiness reasons, toasts, the map, Stores, the Market,
+      quests, clans and dungeons. Buildings without art still show a
+      picture character on their sign. That goes when the art is replaced.
+    - Checked in a browser on desktop and phone: Home, both menus, the
+      account menu, People, Family lines, the profile and three of its
+      tabs, Help. No page asked for an icon the sprite lacks. No errors.
+    - Proofs: `verify/icons_proofs.js` (new, 21 checks). 18 older checks
+      that named a picture character now name the icon.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2334,6 +2380,9 @@ script with these villagers", and build all three on it.
   in; starred citizens in the cast; the profile's tabs and traits.
 - The change of scene and sleep (§41): the bars leave only when the new part
   is drawn; who counts as asleep, and where the Zzz shows.
+- Drawn icons (`verify/icons_proofs.js`): every icon that is named is in the
+  sprite; text is escaped before its picture characters are drawn; the
+  converted screens hold no picture characters.
 - One place at a time (§40, §39u): the share out in Town by time of day, the
   twenty-minute stretches and each person's own minute; the way home; pinned
   moment subjects; Locate into the Neighbourhood; the bars, their timing and
