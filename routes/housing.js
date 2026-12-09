@@ -156,11 +156,20 @@ router.post('/unassign', requireAuth, async (req, res) => {
 });
 
 // ── PATCH /api/housing/:id/name — rename a house ─────────────────────────────
+// { name }: the player's own name for a home. Checked here whatever the
+// client did: its shape (lib/names.js), its language, and that no other home
+// in town has it. An empty name gives the home back its family's name.
 router.patch('/:id/name', requireAuth, async (req, res) => {
   try {
+    const names = require('../lib/names');
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ error: 'House not found.' });
     const raw = (req.body || {}).name;
-    const name = typeof raw === 'string' ? raw.trim().replace(/[<>"&`]/g, '').slice(0, 40) : '';
-    if (!name) return res.status(400).json({ error: 'Name required.' });
+    if (raw != null && typeof raw !== 'string') return res.status(400).json({ error: names.HOUSE_RULE });
+    const reset = raw == null || !raw.trim();
+    const name = reset ? null : names.cleanHouseName(raw);
+    if (!reset && !name) return res.status(400).json({ error: names.HOUSE_RULE });
+    if (name && names.rude(name)) return res.status(400).json({ error: 'Please choose another name.' });
 
     const settRes = await query(
       'SELECT id FROM settlements WHERE user_id=$1', [req.user.userId]
@@ -168,13 +177,30 @@ router.patch('/:id/name', requireAuth, async (req, res) => {
     const settlement = settRes.rows[0];
     if (!settlement) return res.status(404).json({ error: 'No settlement.' });
 
+    if (reset) {
+      // Back to a given name ("Willow Hut #n", the next number not in use).
+      const all = (await query('SELECT id, name, custom_name FROM houses WHERE settlement_id=$1', [settlement.id])).rows;
+      const own = all.find(h => h.id === id);
+      if (!own) return res.status(404).json({ error: 'House not found.' });
+      if (own.custom_name) {
+        const used = new Set(all.filter(h => h.id !== id).map(h => h.name));
+        let n = 1;
+        while (used.has(`Willow Hut #${n}`)) n++;
+        await query('UPDATE houses SET name=$1, custom_name=FALSE WHERE id=$2 AND settlement_id=$3', [`Willow Hut #${n}`, id, settlement.id]);
+      }
+      return res.json({ ok: true, name: null });
+    }
+
+    const twin = await query('SELECT 1 FROM houses WHERE settlement_id=$1 AND id<>$2 AND LOWER(name)=LOWER($3) LIMIT 1', [settlement.id, id, name]);
+    if (twin.rows.length) return res.status(409).json({ error: 'Another home already has that name.' });
+
     const result = await query(
       'UPDATE houses SET name=$1, custom_name=TRUE WHERE id=$2 AND settlement_id=$3 RETURNING id',
-      [name, req.params.id, settlement.id]
+      [name, id, settlement.id]
     );
     if (!result.rows.length) return res.status(404).json({ error: 'House not found.' });
 
-    res.json({ ok: true });
+    res.json({ ok: true, name });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to rename house.' });
