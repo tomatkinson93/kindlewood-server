@@ -2054,7 +2054,8 @@ its size.
     - **A quick fade** (`js/settlement-view.js` `_svAreaFade`,
       `css/home-scene.css`). Changing between Town, the Outskirts and the
       Neighbourhood, the scene comes up out of a 0.28 s fade. None under
-      reduced motion. A redraw of the same part does not fade.
+      reduced motion. A redraw of the same part does not fade. (Step 33
+      replaced the fade with dark bars.)
     - **The profile.**
       - Locate has its own gold button. It had inherited no colour and came
         out near black. Beside it, where they are in words.
@@ -2089,14 +2090,118 @@ its size.
       - Who's here skips the tag. Say so if a name there should only show
         the tag as well.
       - Someone at home is shown at the Neighbourhood's door in Town, not in
-        the Neighbourhood scene. It keeps the player in Town.
+        the Neighbourhood scene. It keeps the player in Town. (Changed in
+        step 33: Locate goes into the Neighbourhood, to their house.)
       - Three trait descriptions promise something the code does not do:
         Night Worker ("sluggish at dawn": no penalty), Greedy ("but works
         hard": no bonus), Loyal ("lifts the whole settlement": only their
         own mood). The `does` lines say what is real. Either the words or
-        the rules should change.
+        the rules should change. (Step 33 changed the words.)
     - Proofs: `verify/scene_proofs.js` §39 (28 checks); §36 and four older
       checks rewritten for the new behaviour.
+33. **One place at a time** (§2.1, §3.3, §3.5a). **Built** (2026-12-09),
+    from the owner's notes on playing step 32.
+    - **What was wrong.** Each part of town worked out its own cast. Someone
+      off work could be in Town and in the Neighbourhood at once, and someone
+      with a moment open was put in every part, so they seemed to follow the
+      player. A Town worker on a break who walked into the Neighbourhood was
+      not there when the player followed. Someone not in the scene and off
+      work was always said to be at home, even when the player had just seen
+      them in Town. Locate on someone at home only showed the
+      Neighbourhood's door in Town.
+    - **Everyone is in one place** (`js/villager-engine.js` `basePlace`,
+      `placeOf`). One answer, the same whichever part is showing. In order:
+      1. With the builders: the part the site is in.
+      2. A moment is open about them: the part they were in when it opened
+         (`pinMoments`). They wait there until it is answered.
+      3. Seen going home a little while ago: at home (below). What the
+         player saw holds, working day or not.
+      4. In their working day: the part their workplace is in, breaks
+         included. A few are in Town on an errand (step 27).
+      5. The rest of the time (off work, no job, elders): out in Town or at
+         home, by stretches of twenty minutes (pure `freePlace`, `PLACE`).
+         About 6 in 10 are out by day, 7 in the evening, 5 at dawn, 1 in 8
+         at night. Each person's twenty minutes start at their own minute,
+         so people come and go one at a time. It is seeded, so a reload
+         gives the same answer. Whoever is out at night was out in the
+         evening.
+      6. A child is where a parent with time for them is.
+      Each part's cast is drawn only from the people placed there.
+    - **The Neighbourhood's door in Town is the way home**, not a room.
+      Whoever walks in leaves Town. They are in the Neighbourhood for the
+      next six minutes at least (`PLACE.HOME_MS`), and if the player follows
+      they are seen walking from the signpost to their own door. Nobody
+      starts a visit to Town inside that door. Someone new to Town who was
+      at home walks out of it.
+    - **Where someone is, in words.** Before any guess, where they were last
+      seen in the part they are in (ten minutes, the scene's own memory):
+      "Out in Town", "In the Tavern". Then the working day ("At the Farm").
+      Then "At home", or "Out in Town" for someone who is out but not in the
+      scene.
+    - **Locate.**
+      - Someone at home: the view goes into the Neighbourhood, to the
+        quarter their house is in, with the view on their house. The house
+        window stays shut. They are picked on the street, or their house
+        glows with the name tag, as for any building.
+      - Someone out in Town but not in the scene joins it out of a building
+        (their workplace in their working day), then is picked.
+      - Someone still walking in (home from the signpost) is waited for,
+        then picked. No name tag goes on a house they have not reached.
+      - Follow goes home with them the same way.
+      - Someone called to the door and let go is not stopped for a chat on
+        the way back in.
+    - **Who's here** at the Neighbourhood's door in Town lists everyone who
+      is at home.
+    - **Changing part of town** (`js/settlement-view.js` `SV_WIPE`,
+      `css/home-scene.css`). Nine dark bars cross the scene out of step
+      until it is covered. The scene changes behind them. Then they go on
+      off the other side. They come from the side the player is going
+      towards: the Outskirts are to the right, the Neighbourhood to the
+      left. About 1.5 s in all (380 ms a bar, 240 ms between first and last,
+      120 ms covered). The scene cannot be pressed while it runs. Asked for
+      another part while covering, it opens on the newest. No bars under
+      reduced motion, when Home opens where it was left, or when the build
+      panel has to open on another part. The white fade is gone.
+    - **Three trait descriptions now say what the code does**
+      (`citizens.js` on the server): Night Worker "Does their best work
+      after dark.", Greedy "Eats more than their share and drives a hard
+      bargain.", Loyal "Content here, and stays the course."
+    - **Measured** (Playwright, the 80-person town, 15:12, one run each):
+
+      | | result |
+      |---|---|
+      | Town, the Neighbourhood, the Outskirts, Town again: someone in two casts | 0 |
+      | The same: someone in a cast who is placed elsewhere | 0 of 43 |
+      | Seen walking home from Town, then Locate: picked in the Neighbourhood | 6 of 6, within 8 s |
+      | Locate on three people at home, from Town: in the Neighbourhood, on their house, window shut | 3 of 3 |
+      | From the Outskirts, five people just seen in Town: words and Locate agree | 5 of 5 |
+      | Locate, 40 citizens in turn: right part of town, the person or their building shown | 40 of 40 (phone too) |
+      | Name tag pressed, then let go: back in the same building | 13 of 13 |
+      | Someone with a moment open: parts of town they are in | 1 of 3 |
+      | Changing part of town, start to clear | 1.45 s |
+
+      At 15:12 the 85 living were placed 46 in Town, 29 in the Outskirts and
+      10 at home. At 02:00 Town settled to 6 out of doors in a minute, with
+      78 at home. A worker on a break who walks home stays there six
+      minutes, then is back where their working day puts them. On a phone
+      the bars took 1.43 s. Someone looked for who
+      is already walking out of their workplace is picked on the street, not
+      shown by the tag (3 of the 40).
+    - **For the owner to decide.**
+      - Town at night has about 5 people out of doors; it had 2 or 3.
+        Nobody sleeps inside a Town building now: at night they are at
+        home. `PLACE.OUT.night` sets it.
+      - Someone with a moment open waits in the part they were in when it
+        opened. That can be the Outskirts overnight. Say so if they should
+        always come to Town.
+      - Pressing the Neighbourhood building opens the quarter it always
+        did. Someone at home in another quarter is seen only when that
+        quarter is opened. Locate opens the right one.
+      - Who's here at the Neighbourhood's door can be a long list in the
+        evening.
+      - Changing quarter inside the Neighbourhood does not use the bars.
+    - Proofs: `verify/scene_proofs.js` §40 (15 checks), §39 (three more);
+      thirteen older checks rewritten for the new behaviour.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2131,7 +2236,11 @@ script with these villagers", and build all three on it.
   building, not in the cast, or in another part of town; the dead and the
   away are not looked for; where someone is, as a place and in words; the
   working day and breaks; the name tag, the call to the door and going back
-  in; starred citizens in the cast; the fade; the profile's tabs and traits.
+  in; starred citizens in the cast; the profile's tabs and traits.
+- One place at a time (§40, §39u): the share out in Town by time of day, the
+  twenty-minute stretches and each person's own minute; the way home; pinned
+  moment subjects; Locate into the Neighbourhood; the bars, their timing and
+  when there are none.
 - Work outdoors and Who's here (§37): which trades work outside; the places
   of a field, a pile, a post and a bank, none nearer than 30 px to another;
   a forager's next place; outdoor workers are seated by turns, at most three
