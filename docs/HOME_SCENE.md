@@ -2202,6 +2202,74 @@ its size.
       - Changing quarter inside the Neighbourhood does not use the bars.
     - Proofs: `verify/scene_proofs.js` §40 (15 checks), §39 (three more);
       thirteen older checks rewritten for the new behaviour.
+34. **A smoother change of scene, Help on top, asleep at home** (§2.1, §3.3).
+    **Built** (2026-12-09), from the owner's notes on playing step 33.
+    - **The bars, measured.** On a desktop nothing held the page up. On a
+      phone four times slower, drawing the new part of town kept the page
+      busy for 75 to 100 ms, and about 310 ms for the Neighbourhood. The
+      bars began to leave 120 ms after the change, so they left over a busy
+      page: in the Neighbourhood for about 250 ms.
+    - **What changed** (`js/settlement-view.js` `SV_WIPE`, `_svWhenDrawn`).
+      - The bars leave only once the new part is drawn: its pictures in
+        view are decoded, then two frames have gone by. Never sooner than
+        80 ms (`HOLD`), never later than 450 ms (`WAIT`).
+      - A bar now starts at full speed when the button is pressed and lands
+        softly. Before, it started slowly, which read as a short wait.
+        Leaving, it gathers speed.
+      - Each end of a bar has a soft lip 28 px wide, so the edge does not
+        strobe on a screen that draws few frames.
+      - A little quicker: 340 ms a bar, 220 ms between the first and last.
+      - "When the page is idle" was tried and dropped. The villagers move
+        every frame, so a slow phone was never idle and the bars always
+        waited the full 450 ms.
+    - **Measured after** (six changes each):
+
+      | | before | after |
+      |---|---|---|
+      | Desktop, start to clear | 1.42 to 1.44 s | 1.25 to 1.31 s |
+      | Slow phone, start to clear | 1.44 to 1.72 s | 1.32 to 1.57 s |
+      | Slow phone: bars leaving while the page is still busy | up to 250 ms | 0 ms (they start 5 to 90 ms after) |
+
+      Asked for two parts in quick succession, it still opens on the
+      newest, and no bars are left behind.
+    - **Help opens on top** (`js/help.js`, `css/window.css`). Help was drawn
+      in an older layer that sits under the newer windows, so the "?" on
+      Families and others opened it behind. Help is now a window of its own
+      and stacks over whichever screen asked. Closing it leaves that screen
+      as it was.
+      - The topics are listed down the left, and the chosen one is read on
+        the right in a column of comfortable width. Each topic ends with
+        the screens it can open and the topics before and after.
+      - A search box narrows the list as you type. A word in a title comes
+        first. Enter opens the first match.
+      - On a phone it is one at a time: the list, then the topic, with
+        "All topics" to go back. The "?" on a screen opens straight on its
+        topic.
+      - Checked from five places on a desktop and a phone (Families, the
+        Library, the career tree, Stores, the profile menu): on top each
+        time.
+    - **Asleep at home** (`js/villager-engine.js` pure `sleepersBy`,
+      `syncSleep`; `css/home-scene.css` `.kwv-zzz`). At night a slow
+      "z z Z" drifts up from the roof of each house with someone in bed.
+      - In the Neighbourhood each house answers for its own beds. Someone
+        out of doors, out in Town, at work or away is not counted, so an
+        empty house is quiet.
+      - In Town the Neighbourhood's door carries one for everyone asleep at
+        home. The Outskirts have none.
+      - Only at night. It is checked when the cast is made, every five
+        seconds and when the time of day turns. Each house keeps its own
+        time, so a street does not breathe in step. Under reduced motion
+        it is a still "zzZ".
+      - Checked at 02:00: 22 of 22 houses with sleepers showed it, none
+        wrongly. By day: none.
+    - **For the owner to decide.**
+      - The windows of a house are lit all night, sleepers or not. They
+        could go dark once everyone in it is in bed.
+      - Zzz could also show on a Town building where someone is on a night
+        shift asleep. Nobody sleeps in Town now, so there is none.
+    - Proofs: `verify/scene_proofs.js` §41 (8 checks), §39u updated;
+      `verify/help_proofs.js` rewritten (17 checks); one check each in
+      `guide_proofs.js` and `onboarding_proofs.js` updated.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2237,6 +2305,8 @@ script with these villagers", and build all three on it.
   away are not looked for; where someone is, as a place and in words; the
   working day and breaks; the name tag, the call to the door and going back
   in; starred citizens in the cast; the profile's tabs and traits.
+- The change of scene and sleep (§41): the bars leave only when the new part
+  is drawn; who counts as asleep, and where the Zzz shows.
 - One place at a time (§40, §39u): the share out in Town by time of day, the
   twenty-minute stretches and each person's own minute; the way home; pinned
   moment subjects; Locate into the Neighbourhood; the bars, their timing and
