@@ -2202,6 +2202,147 @@ its size.
       - Changing quarter inside the Neighbourhood does not use the bars.
     - Proofs: `verify/scene_proofs.js` §40 (15 checks), §39 (three more);
       thirteen older checks rewritten for the new behaviour.
+34. **A smoother change of scene, Help on top, asleep at home** (§2.1, §3.3).
+    **Built** (2026-12-09), from the owner's notes on playing step 33.
+    - **The bars, measured.** On a desktop nothing held the page up. On a
+      phone four times slower, drawing the new part of town kept the page
+      busy for 75 to 100 ms, and about 310 ms for the Neighbourhood. The
+      bars began to leave 120 ms after the change, so they left over a busy
+      page: in the Neighbourhood for about 250 ms.
+    - **What changed** (`js/settlement-view.js` `SV_WIPE`, `_svWhenDrawn`).
+      - The bars leave only once the new part is drawn: its pictures in
+        view are decoded, then two frames have gone by. Never sooner than
+        80 ms (`HOLD`), never later than 450 ms (`WAIT`).
+      - A bar now starts at full speed when the button is pressed and lands
+        softly. Before, it started slowly, which read as a short wait.
+        Leaving, it gathers speed.
+      - Each end of a bar has a soft lip 28 px wide, so the edge does not
+        strobe on a screen that draws few frames.
+      - A little quicker: 340 ms a bar, 220 ms between the first and last.
+      - "When the page is idle" was tried and dropped. The villagers move
+        every frame, so a slow phone was never idle and the bars always
+        waited the full 450 ms.
+    - **Measured after** (six changes each):
+
+      | | before | after |
+      |---|---|---|
+      | Desktop, start to clear | 1.42 to 1.44 s | 1.25 to 1.31 s |
+      | Slow phone, start to clear | 1.44 to 1.72 s | 1.32 to 1.57 s |
+      | Slow phone: bars leaving while the page is still busy | up to 250 ms | 0 ms (they start 5 to 90 ms after) |
+
+      Asked for two parts in quick succession, it still opens on the
+      newest, and no bars are left behind.
+    - **Help opens on top** (`js/help.js`, `css/window.css`). Help was drawn
+      in an older layer that sits under the newer windows, so the "?" on
+      Families and others opened it behind. Help is now a window of its own
+      and stacks over whichever screen asked. Closing it leaves that screen
+      as it was.
+      - The topics are listed down the left, and the chosen one is read on
+        the right in a column of comfortable width. Each topic ends with
+        the screens it can open and the topics before and after.
+      - A search box narrows the list as you type. A word in a title comes
+        first. Enter opens the first match.
+      - On a phone it is one at a time: the list, then the topic, with
+        "All topics" to go back. The "?" on a screen opens straight on its
+        topic.
+      - Checked from five places on a desktop and a phone (Families, the
+        Library, the career tree, Stores, the profile menu): on top each
+        time.
+    - **Asleep at home** (`js/villager-engine.js` pure `sleepersBy`,
+      `syncSleep`; `css/home-scene.css` `.kwv-zzz`). At night a slow
+      "z z Z" drifts up from the roof of each house with someone in bed.
+      - In the Neighbourhood each house answers for its own beds. Someone
+        out of doors, out in Town, at work or away is not counted, so an
+        empty house is quiet.
+      - In Town the Neighbourhood's door carries one for everyone asleep at
+        home. The Outskirts have none.
+      - Only at night. It is checked when the cast is made, every five
+        seconds and when the time of day turns. Each house keeps its own
+        time, so a street does not breathe in step. Under reduced motion
+        it is a still "zzZ".
+      - Checked at 02:00: 22 of 22 houses with sleepers showed it, none
+        wrongly. By day: none.
+    - **For the owner to decide.**
+      - The windows of a house are lit all night, sleepers or not. They
+        could go dark once everyone in it is in bed. (Done in step 35.)
+      - Zzz could also show on a Town building where someone is on a night
+        shift asleep. Nobody sleeps in Town now, so there is none.
+    - Proofs: `verify/scene_proofs.js` §41 (8 checks), §39u updated;
+      `verify/help_proofs.js` rewritten (17 checks); one check each in
+      `guide_proofs.js` and `onboarding_proofs.js` updated.
+35. **Four choices by the owner** (§2.1, §3.3). **Built** (2026-12-09). The
+    owner answered the open points of steps 32 to 34.
+    - **Dark windows when asleep** (`housesUp`, `.kwh-asleep`). At night a
+      house in the Neighbourhood is lit only while one of its household is
+      still up and about outside it. Once they are in, its windows and
+      their glow go out over three seconds, and the Zzz carries on. At dusk
+      every lived-in house is lit, as before. Town buildings are not
+      changed. Checked at 02:00: 17 of 22 houses dark, the 5 lit ones each
+      had someone still walking home.
+    - **Someone with a moment open comes to Town** and waits there,
+      wherever they were (`pinMoments`). Before, they waited in the part
+      they were in, which could be the Outskirts overnight. They are no
+      longer kept waiting for room in the cast, and are tried again every
+      five seconds if they were missed (it was found that with a full
+      street they did not arrive at all). Checked: in Town and marked
+      within 2 s, 5 of 5, from the Outskirts and from home.
+    - **A quieter Town at night** (`PLACE.OUT.night` 0.04, was 0.12). About
+      3 people out of doors at 02:00 (it was about 6), with 82 at home.
+    - **Who's here shows the name tag** (`js/building-menu.js`). A name in a
+      building's list now shows the tag over its door, as Locate does. The
+      player presses the tag to call them out. Before, the name called them
+      straight to the door. Someone working outside is still picked where
+      they stand. Checked at five buildings.
+    - Also: `docs/ROADMAP_1_0.md` §7 has a note of what to stop publishing
+      before going live.
+    - Proofs: `verify/scene_proofs.js` §41 (two more: 41i, 41j); 37z, 39p,
+      40a and 40i updated.
+36. **Drawn icons on Home** (§2.1, §3.3). **Built** (2026-12-09). The owner
+    asked for the picture characters (emoji) on Home, the citizen menu, the
+    profile and Help to be replaced by drawn icons, and to review the result
+    before going wider.
+    - **One sprite, one helper.** The sprite in `index.html` had 23 icons.
+      It now has 102, all on the same 32 by 32 grid with a 2 px round stroke
+      in the colour of the text. `js/icons.js` is new: `KWIcon.html('pin')`
+      gives an icon by name, and `KWIcon.rich(text)` turns text into HTML
+      with any known picture character drawn. `.kwi` (in `css/main.css`)
+      sizes an icon by the text beside it.
+    - **Home.** The toolbar (People, Build, Decorate, Names, See through,
+      Photo, and the menus of the other places), the town card, the Needs
+      you line, the Photo bar, the Following bar and the name tag's pin.
+    - **The menus.** Round a citizen (Inspect, Talk to, Praise, Family,
+      Apprenticeship, Change work, House, Follow) and round a building
+      (Enter, Minimise, Upgrade, Demolish, Who's here, Today's news).
+    - **Speech bubbles and floating notes.** What a villager says is still
+      stored as a picture character (the checks on it are unchanged). It is
+      drawn when it is shown (`setSay`, `floater`). The chat topics that
+      the server sends are drawn the same way. Hearts are red, stars gold,
+      rain and tears blue-grey.
+    - **The profile.** The tabs, the four condition boxes, Lives in, No
+      bed, Locate, partner, parents, traits, scars, the family tree, the
+      apprenticeship card, heirlooms and the notes about being away.
+      `citizenAway()` now returns an icon name and plain words, because the
+      words are also shown as "where they are".
+    - **People and Families.** Stage marks, the chronicle, mood and health,
+      Locate, and the marks for porters, traders and merchants.
+    - **Help.** Topic icons. The buttons that open a screen are words only.
+      Mentions of marks that have changed were reworded. The first topic no
+      longer speaks of the old Settlement panel and Citizens tab.
+    - **The account menu** (top right): every row.
+    - **Lists of jobs are words only.** A drop-down cannot hold a drawing,
+      so the picture characters were removed from the job pickers.
+    - **Not done yet, on purpose** (the wider pass, after review): the
+      Fire and other event cards, the elder's guide chip, the bell and
+      season in the top bar, the phone's More sheet, the Career tree and
+      Abilities and Relationships tabs (their marks come with server
+      data), happiness reasons, toasts, the map, Stores, the Market,
+      quests, clans and dungeons. Buildings without art still show a
+      picture character on their sign. That goes when the art is replaced.
+    - Checked in a browser on desktop and phone: Home, both menus, the
+      account menu, People, Family lines, the profile and three of its
+      tabs, Help. No page asked for an icon the sprite lacks. No errors.
+    - Proofs: `verify/icons_proofs.js` (new, 21 checks). 18 older checks
+      that named a picture character now name the icon.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2237,6 +2378,11 @@ script with these villagers", and build all three on it.
   away are not looked for; where someone is, as a place and in words; the
   working day and breaks; the name tag, the call to the door and going back
   in; starred citizens in the cast; the profile's tabs and traits.
+- The change of scene and sleep (§41): the bars leave only when the new part
+  is drawn; who counts as asleep, and where the Zzz shows.
+- Drawn icons (`verify/icons_proofs.js`): every icon that is named is in the
+  sprite; text is escaped before its picture characters are drawn; the
+  converted screens hold no picture characters.
 - One place at a time (§40, §39u): the share out in Town by time of day, the
   twenty-minute stretches and each person's own minute; the way home; pinned
   moment subjects; Locate into the Neighbourhood; the bars, their timing and

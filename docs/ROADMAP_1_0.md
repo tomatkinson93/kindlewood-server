@@ -133,7 +133,7 @@ Each phase is one or two rounds of work in the style used so far, with tests. Th
 - A pacing pass on tier costs using the funnel numbers. The target is a Village in the first two or three sessions.
 
 ### Phase 4b — The living Home scene
-**The build spec is `docs/HOME_SCENE.md`** (agreed with the owner 2026-11-15, written with Fable). It replaces the Home chips of `LAYOUT_SPEC.md` §2.2.
+**The build spec is `docs/HOME_SCENE.md`** (agreed with the owner 2026-11-15). It replaces the Home chips of `LAYOUT_SPEC.md` §2.2.
 - ~~**First, the beds cliff (§0, fix 1)**~~ **done 2026-11-15** (`lib/beds_cliff.js`): towns from before the life cycle had far more people than beds (the owner's: 83 and 24), so births and settlers stopped. On the first boot after deploy every such town gets free plain homes until beds ≥ living people, with a chronicle line. (§0's other fix, the deploy workflow, is done too: it is a test check since 2026-11-15.)
 - **The core (steps 2–9), frontend only and cosmetic:**
   - a style test of pixel villagers against the backdrop;
@@ -170,7 +170,7 @@ Multi-species towns stay out of 1.0. To keep that door open, species will be rea
 - Existing boons, goals and Signal Towers feed into it instead of standing alone.
 
 ### Dungeons (after the 1.0 phases; started early, 2026-11-18)
-**The design is `docs/DUNGEONS.md`; the content plan is `docs/DUNGEON_CONTENT.md`** (agreed 2026-11-15, written with Fable; numbers from `scripts/dungeon_balance_sim.js`, which plays whole runs on the real combat engine).
+**The design is `docs/DUNGEONS.md`; the content plan is `docs/DUNGEON_CONTENT.md`** (agreed 2026-11-15; numbers from `scripts/dungeon_balance_sim.js`, which plays whole runs on the real combat engine).
 
 **The owner brought dungeons forward on 2026-11-18**, ahead of Phases 5 and 6. Build steps 1 to 3 are built (`DUNGEONS.md` §12): a party of four plays a dungeon end to end, a hand-written test one or one from the generator, started from Dev Tools. Step 4, dungeons on the world map, was built on 2026-11-25 (`DUNGEONS.md` §13) and `dungeons.on` is on by default. On 2026-11-19 class decks, the Wizard and Hearthkeeper careers and their two buildings were built as well (`DUNGEON_CLASS_DECKS.md`).
 - **Parties:** exactly four citizens; skull colours from green (3 fights, about a 90% clear) to purple (9 fights).
@@ -241,6 +241,13 @@ What this means going forward:
 - **One-time setup for you:** add `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` (and optionally `FTP_DIR`) under the frontend repo's Settings → Secrets and variables → Actions. Until then the upload step is skipped and the built site is attached to each run as a download.
 - Development stays as it is: plain files, no build needed to test locally.
 - **Is it better for scale?** Yes. The 503s came from the number of requests per visitor, which is now 96% lower, and the files are minified. The longer-term step, if traffic grows, is to put the site behind a CDN, which this layout is ready for.
+
+**Before going live: publish only the game (noted 2026-12-09).** The host serves this repo's files as they are, so `/docs`, `/verify`, `/scripts`, `package.json` and the source art in `/art` can all be opened in a browser. Working notes and tests are not for players. Before release:
+
+- Serve the built site only (`npm run build` makes `dist/`), or move `docs/`, `verify/`, `scripts/` and `art/` out of the folder the host publishes.
+- Check with a browser that `/docs/HOME_SCENE.md`, `/verify/scene_proofs.js` and `/package.json` no longer open.
+- Replace the placeholder art and re-export it, so no working files or their embedded details ship.
+- Keep both repositories private.
 
 ## 8. How we'll know it's working
 

@@ -69,7 +69,7 @@ One vertical stack at the lower right (centre on town, paths, zoom if added), ne
 
 ### 2.8 Build order and what was built
 
-**The target is `docs/LAYOUT_MOCKUP.pdf`** (Fable, 2026-11-13): Home, The Land, Families on desktop, and Home on a phone. What it shows, by step:
+**The target is `docs/LAYOUT_MOCKUP.pdf`** (2026-11-13): Home, The Land, Families on desktop, and Home on a phone. What it shows, by step:
 - the places as a centred row, the one on screen underlined; the view's tools as chips at its top left (Build · Stores · Crafting · Research · Festival · Tavern on Home; Map · Outposts 2/2 · Journeys 1 · Defences on The Land): **step 1**;
 - the panel on the right: on Home the town's summary (name, tier, species, beds; children, youths, adults, elders; what is going up; today's chronicle lines), on The Land whatever is selected (an outpost here): **step 2**;
 - the bell with a count, and moments as the dialogue box with a portrait and two choices: **step 3** (the dialogue box itself is built, Phase 2);
