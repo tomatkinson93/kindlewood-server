@@ -2552,6 +2552,30 @@ its size.
       The solid part of a building is a share of its picture, the same
       share for all; a building with an odd shape may want its own.
     - Proofs: `verify/path_proofs.js` (56 checks); scene §38h.
+41. **Who is inside, on the sign** (§2.4, §7). **Built** (2026-12-10).
+    Chosen by the owner from a list of ideas; it was the first of the
+    "later" ideas in §7.
+    - A building's name plate says how many villagers are there now: a
+      small figure and a number. With the pointer on the building, or the
+      keyboard's focus, it names them: "Here: Honey, Poppy and Wick", or
+      three names "and 2 more".
+    - A home says "At home: ...". When everyone in it is asleep the figure
+      is a sleeper's mark and the line says "Asleep: ...". The door to the
+      homes in Town counts everyone who is at home.
+    - Nobody there: nothing is added to the plate.
+    - The list is the one behind Who's here in the building's menu
+      (`hereAt` in `js/villager-engine.js`), so the two always agree: the
+      staff at work there, callers the day plan has inside (eating, at
+      lessons, shopping), and whoever the scene has indoors.
+    - The engine reads the signs every two seconds while Home shows, and
+      at once after a change of place. Everyone's place is worked out once
+      for all the plates. Only a plate that has changed is written.
+    - On a touch screen the number shows with Names on; the names are in
+      the building's menu under Who's here.
+    - Left out of photos. Help's Home topic has a line on it.
+    - Lives in `js/home-signs.js` (`KWSigns.words`, `KWSigns.sync`) and
+      `css/home-scene.css` (`.kwh-plate-in`).
+    - Proofs: `verify/signs_proofs.js` (25 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2595,6 +2619,9 @@ script with these villagers", and build all three on it.
 - Step 37 (scene §42): the tag's press, who is in at home, pages in Who's
   here, night company and chats, another quarter, a home's name and the
   window's editable title, the Right now line. Icons §5: the tints.
+- Signs (`verify/signs_proofs.js`, step 41): what a sign says for none,
+  one, a few and many, awake and asleep; only changed plates are written;
+  a plate drawn again gets its line back.
 - Walking (`verify/path_proofs.js`, step 40): what is solid; every way
   between doors and open ground in two real layouts ends at its goal and
   passes through no wall; lanes and keeping right; doors; a walker stepped
@@ -2664,6 +2691,7 @@ screen, a villager click shows four buttons.
 ## 7. Ideas that tie in later (not in this build)
 
 - **Who is inside.** A building's nameplate lists who is in there now.
+  Built in step 41.
 - **Travellers.** A visiting figure walks to the tavern when a visitor moment
   is open.
 - **Seasons and weather**: snow on roofs, lanterns at night, rain.
