@@ -2504,6 +2504,54 @@ its size.
       code but was not run. The words under a picked villager grow with
       the zoom; only the round buttons keep their size.
     - Proofs: `verify/zoom_proofs.js` (39 checks).
+40. **Walking that looks right** (§3.5). **Built** (2026-12-10). Part of
+    the owner's ask to refine the villagers' logic.
+    - **Before.** A villager walked in a straight line to where they were
+      going. Only the well and the pond were stepped round. A walk from one
+      row to the other went through a building: the villager vanished
+      behind it and came out through its front wall. Starts, stops and
+      turns were sudden.
+    - **The map** (`js/villager-path.js`, `KWPath.build`). Each scene has a
+      small map: the solid part of every building (the lower 70% of its
+      picture, less 8% at each side), the well, the pond and other big
+      things, and the drawn lanes. The village green is flat and can be
+      walked on. The map is made when the scene is surveyed and again only
+      when something on the ground has moved.
+    - **The way** (`KWPath.route`). A villager takes the shortest way
+      round, keeping 8 px from walls. A way turns only at the corners of
+      buildings and the ends of lanes, so finding one is cheap (about
+      0.2 ms). A step along a lane counts as 0.7 of a step on grass, so
+      long trips go by the lanes and short hops go straight. On a lane,
+      walkers keep right of the middle (3, 6 or 9 px), so two going
+      opposite ways pass each other.
+    - **Doors.** A door is in its wall. A villager comes straight out of it
+      before turning, and walks straight in. A goal inside a wall that is
+      not a door is moved to just outside: nobody stands in a wall.
+    - **Pace and turning** (`pace`, `heading`, `facing`). A walk starts at
+      about a third of full pace and is at full pace in a quarter of a
+      second. A walk that ends in standing slows over its last 22 px. A
+      walk in at a door, a chase and the way out of the scene keep their
+      pace. The heading comes round over a few frames, which rounds the
+      corners. A turn sharper than 135° is made at once. The figure keeps
+      the way it faces until the heading is clearly past the line between
+      two of its eight ways, so it does not flicker.
+    - **The lane between the rows** (`js/home-ground.js` `gapNear`). The
+      lane that joins two rows now runs between two buildings of the
+      nearer row. In the Neighbourhood it used to run under a house.
+    - A goal that moves (a child after a parent) gets a new way when it
+      has moved 24 px. Without `js/villager-path.js` the old straight step
+      still works.
+    - **Cost.** No change that could be measured in the villagers' share
+      of a frame, run back to back with the step before (about 3.3 to
+      3.8 ms on a phone slowed four times, either way; 1.1 ms on a
+      desktop). The map of the largest scene takes about 3 ms to make.
+    - Checked in a browser: a minute of walking in Town, the Outskirts and
+      the Neighbourhood, every frame of every villager. Nobody was inside
+      a wall. No errors.
+    - **Not done.** Villagers still walk through each other off the lanes.
+      The solid part of a building is a share of its picture, the same
+      share for all; a building with an odd shape may want its own.
+    - Proofs: `verify/path_proofs.js` (56 checks); scene §38h.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2547,6 +2595,11 @@ script with these villagers", and build all three on it.
 - Step 37 (scene §42): the tag's press, who is in at home, pages in Who's
   here, night company and chats, another quarter, a home's name and the
   window's editable title, the Right now line. Icons §5: the tints.
+- Walking (`verify/path_proofs.js`, step 40): what is solid; every way
+  between doors and open ground in two real layouts ends at its goal and
+  passes through no wall; lanes and keeping right; doors; a walker stepped
+  at 60 frames a second arrives, eases in and out and turns smoothly; the
+  joining lane runs between buildings.
 - Zoom and keys (`verify/zoom_proofs.js`, step 39): the stops and the
   ends, the point that stays put, the clamp on all sides, which key does
   what and when keys are left alone.
