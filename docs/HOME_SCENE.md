@@ -2549,10 +2549,16 @@ its size.
     - Checked in a browser: a minute of walking in Town, the Outskirts and
       the Neighbourhood, every frame of every villager. Nobody was inside
       a wall. No errors.
-    - **Not done.** Villagers still walk through each other off the lanes.
-      The solid part of a building is a share of its picture, the same
-      share for all; a building with an odd shape may want its own.
-    - Proofs: `verify/path_proofs.js` (56 checks); scene §38h.
+    - **Stepping aside** (`aside`). A walker with someone within 26 px
+      ahead leans to the right of them and goes round. Two meeting head on
+      each lean to their own right and pass. Not within 30 px of the goal,
+      not into a wall, and not for a chat partner being walked to, a child
+      after a parent or a chase.
+    - **Not done.** The solid part of a building is a share of its
+      picture, the same share for all; a building with an odd shape may
+      want its own. Stepping aside is a lean, not a rule that two can
+      never overlap: a crowd at one doorstep still bunches.
+    - Proofs: `verify/path_proofs.js` (62 checks); scene §38h.
 41. **Who is inside, on the sign** (§2.4, §7). **Built** (2026-12-10).
     Chosen by the owner from a list of ideas; it was the first of the
     "later" ideas in §7.
