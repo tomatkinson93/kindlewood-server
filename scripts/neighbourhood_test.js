@@ -38,6 +38,14 @@ function pure() {
   check(N.displayName({ name: 'Willow Hut #3' }, [{ family_id: 7 }, { family_id: 8 }], fam) === 'Willow Hut #3', 'a mixed house keeps its given name');
   check(N.displayName({ name: 'Willow Hut #3' }, [], fam) === 'Empty home', 'an empty one says so');
   check(N.displayName({ name: 'Rose Cottage', custom_name: true }, [{ family_id: 7 }], fam) === 'Rose Cottage', 'a name the player gave stays');
+
+  console.log('A home\'s own name (lib/names)');
+  const NM = require('../lib/names');
+  check(['Rose Cottage', 'The Old Mill', 'No. 4', 'Éclair’s Rest', "St. Anne-on-Sea", 'Hut 12'].every(t => NM.cleanHouseName(t) === t) && NM.cleanHouseName('  The   Old\tMill ') === 'The Old Mill',
+    '2 to 30 letters, numbers, spaces, apostrophes, hyphens or full stops; extra spaces collapse');
+  check(['a', 'x'.repeat(31), '<b>hi</b>', '12', '..', 'Home & Hearth', 'a"b', 'a`b', 42, null, {}, ['Rose Cottage'], '  '].every(t => NM.cleanHouseName(t) === null), 'refused: too short or long, markup, no letter, non-strings');
+  check(['Fuck Off', 'sh1t hole', 'The F U C K', 'F.u.c.k', 'motherfucker hall', 'Wankers Rest', 'Shitty Shack', 'Bitches'].every(t => NM.rude(t)), 'rude words are caught: digits for letters, letters spelled out, inside a longer word, with an ending');
+  check(['Cockerel Cottage', 'Scunthorpe House', 'Dickens Corner', 'Grape Arbour', 'Arsenal End', 'The Assembly', 'Cocky Robin', 'Pissarro House', 'A B Cottage'].every(t => !NM.rude(t)), 'innocent names that only contain one pass');
 }
 
 async function main() {
@@ -179,6 +187,21 @@ async function main() {
     await t.api('PATCH', `/api/housing/${hs[0].id}/name`, { name: 'Rose Cottage' });
     x = await t.api('GET', '/api/neighbourhoods');
     check(x.body.neighbourhoods[0].houses.find(h => h.id === hs[0].id).display === 'Rose Cottage', 'a name the player gives stays');
+    // The rename route checks the name itself, whatever the page did.
+    const nm = (id, name) => t.api('PATCH', `/api/housing/${id}/name`, { name });
+    const bad = [];
+    for (const n of ['x', '<script>', '1234', 'x'.repeat(31), 42, ['Rose Cottage']]) bad.push((await nm(hs[1].id, n)).status);
+    check(bad.every(st => st === 400), 'a name of the wrong shape is refused (too short, markup, no letter, too long, not text)');
+    check((await nm(hs[1].id, 'sh1t hut')).status === 400, 'a rude name is refused');
+    check((await nm(hs[1].id, 'rose cottage')).status === 409, 'no two homes in a town share a name (whatever the capitals)');
+    check((await nm(hs[0].id, 'Rose Cottage')).status === 200, 'a home may keep its own name');
+    check((await nm(999999999, 'Fine Name')).status === 404 && (await nm('abc', 'Fine Name')).status === 404, 'a home that is not this town\'s is not found');
+    const tidy = await nm(hs[1].id, '  The   Old  Mill ');
+    check(tidy.status === 200 && tidy.body.name === 'The Old Mill', 'extra spaces are tidied before it is kept');
+    const back = await nm(hs[0].id, '');
+    const x2 = await t.api('GET', '/api/neighbourhoods');
+    const again = x2.body.neighbourhoods[0].houses.find(h => h.id === hs[0].id);
+    check(back.status === 200 && again.custom_name === false && again.display === 'The Brightburrow home' && /^Willow Hut #\d+$/.test(again.name), 'an empty name gives the home back its family\'s name');
 
     // Moving between houses gave +10 happiness every time.
     const hap = async id => (await q("SELECT (life->>'happiness')::int AS h FROM citizens WHERE id = $1", [id])).rows[0].h;

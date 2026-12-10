@@ -2344,6 +2344,78 @@ its size.
     - Proofs: `verify/icons_proofs.js` (new, 21 checks). 18 older checks
       that named a picture character now name the icon.
 
+37. **The owner's review of step 36** (§2.1, §3.3, Part C). **Built**
+    (2026-12-09).
+    - **Icons have colour.** The owner liked the drawings and found them a
+      little sterile. Chosen shapes inside each icon now carry a soft tint
+      of their own: red for the heart and fire, green for leaves, gold for
+      coin and stars, blue for water, wood and steel for tools. The line
+      drawing is unchanged over it. 88 of the 103 icons are tinted; plain
+      marks (check, close, back, up) stay plain. A tinted shape in the
+      sprite has `class="kw-w"`, a `fill` and a `fill-opacity`. A place can
+      strengthen or mute the tint with `--kwi-wash` (the cream menu buttons
+      use 0.72). To tint a new icon, add those three attributes to the
+      shapes that should hold colour.
+    - **The name tag takes its press in the Neighbourhood.** The layer
+      there passes presses through to the houses, and the tag inherited
+      that, so a press on it opened the house's menu. The tag now takes its
+      own press.
+    - **Who's here and Zzz agree.** Zzz counted everyone at home. Who's
+      here counted only the villagers the scene had drawn indoors, so a
+      house could show Zzz and list nobody. Both now read one list
+      (`peopleNow`, `inAtHome`): someone is in at home when they live
+      there, are in the Neighbourhood and are not out of doors. A house
+      with nobody in it has no Zzz.
+    - **Long lists come in pages.** Who's here shows eight to a page, with
+      the page and the count between two arrows.
+    - **Night is less lonely.** Someone still out at night now and then
+      walks over to another (`NIGHT.SEEK`), and a chat can start at night
+      at a fraction of the day's chance (`NIGHT.CHAT`). Measured over four
+      minutes: about 2 chats in Town at night against 16 by day, about 4
+      in the Neighbourhood.
+    - **Elders with no job are not in Needs you.** They are still listed
+      under Elders.
+    - **Another quarter.** Pressing a quarter's name in the Neighbourhood
+      redrew the houses and left the old street's people standing. It now
+      changes as a part of town does: the bars cover the scene, the street
+      is drawn under them (`_svSwitchArea` takes `wipe` and `before`), and
+      the people are cast again for that quarter (`KWCast.quarterChanged`).
+      Children and youths never walk a street alone, so a quarter with only
+      children at home by day is empty by day.
+    - **A home's name.** The "Its name" section in the house window is
+      gone. A pencil beside the name opens a box in its place (any window
+      can have one: `editTitle` in `js/window.js`). Enter saves, Escape
+      puts the title back. The name is checked before it is sent and again
+      by the server (`lib/names.js`, `PATCH /api/housing/:id/name`): 2 to 30
+      letters, numbers, spaces, apostrophes, hyphens or full stops, with a
+      letter in it; no rude words; no two homes in a town with the same
+      name. An empty name gives the home back its family's name (this was
+      promised by the old hint and never worked).
+    - **The profile's header.** Name, age and career sit beside the
+      picture. Under them the facts are one to a line (partner, parents,
+      home). Then **Right now** on a line of its own, with Locate beside
+      it: talking with someone by name, working at a named building, asleep
+      at home, drinking in the Tavern, visiting a shop, visiting a friend
+      or family, walking somewhere, thinking (`KWCast.activity`). The line
+      keeps up while the profile is open.
+    - **Help was read through.** A new topic, Home: your town, covers the
+      three parts of town, both menus, the toolbar, day and night, Locate,
+      the Right now line, renaming a home and quarters. Directions that
+      spoke of the old Settlement panel and tabs now name The Land, The
+      Road and The Clan. Willow Huts are homes in the Neighbourhood. Needs
+      you says elders are left out. Long dashes were taken out.
+    - **Left as it is:** the bars do not cover the buttons over the scene.
+      The owner is happy with that.
+    - **For later:** town and clan names have no check for rude words. The
+      one in `lib/names.js` (`rude`) can be used for them.
+    - Checked in a browser: the tag press, Who's here against Zzz on every
+      house, the paged list, both quarters by day and night, the rename box
+      with each kind of bad name, the Right now line through a chat, and
+      the tinted icons on dark panels and cream buttons.
+    - Proofs: scene §42 (14 checks), icons §5 (4), help 1k and 1l, life
+      (the elder rule). Server: `scripts/neighbourhood_test.js` (the name
+      rules and the rename route).
+
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
 review before it is switched on for everyone. Steps 14 to 16 are layers on the same engine: each is a
@@ -2383,6 +2455,9 @@ script with these villagers", and build all three on it.
 - Drawn icons (`verify/icons_proofs.js`): every icon that is named is in the
   sprite; text is escaped before its picture characters are drawn; the
   converted screens hold no picture characters.
+- Step 37 (scene §42): the tag's press, who is in at home, pages in Who's
+  here, night company and chats, another quarter, a home's name and the
+  window's editable title, the Right now line. Icons §5: the tints.
 - One place at a time (§40, §39u): the share out in Town by time of day, the
   twenty-minute stretches and each person's own minute; the way home; pinned
   moment subjects; Locate into the Neighbourhood; the bars, their timing and
