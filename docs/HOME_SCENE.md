@@ -2460,8 +2460,9 @@ its size.
     - **Words.** The Right now line, Locate, Who's here and the follow card
       all read the plan: "Having lunch in the Tavern with Hazel", "On the
       night watch", "At home, with Clover visiting". The follow card lists
-      the day so far. `KWCast.next(id)` gives what comes next and when; no
-      screen shows it yet.
+      the day so far. `KWCast.next(id)` gives what comes next and when.
+      The profile shows it under Right now: "Then: Having a meal in the
+      Tavern, in about 3 hours".
     - **The engine was split first.** The pure rules moved to
       `js/villager-rules.js` (`KWRules`), the plan is in
       `js/villager-plan.js` (`KWPlan`), and `js/villager-engine.js` keeps
