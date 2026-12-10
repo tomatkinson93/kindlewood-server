@@ -2583,6 +2583,61 @@ its size.
     - Lives in `js/home-signs.js` (`KWSigns.words`, `KWSigns.sync`) and
       `css/home-scene.css` (`.kwh-plate-in`).
     - Proofs: `verify/signs_proofs.js` (25 checks).
+42. **Drawn icons across the screens and controls** (§2.1). **Built**
+    (2026-12-10). The owner liked the icons on Home (steps 36 and 37) and
+    asked for them everywhere. Scope chosen by the owner: screens and
+    controls. Items, perks, foes and research keep their picture
+    characters until the art pass.
+    - **Converted.** The page's top and bottom bars, window headers, the
+      More sheet and settings. Toasts and confirm dialogs. The windows:
+      Events, News and the crier, Season and clock, Stores, Inventory,
+      Quests and the board, Battles, Rankings, Market, Merchant, Chat,
+      Mail, Clan, Feedback, Online, Community, Help, Tavern and its games,
+      Fishing, Research, Crafting, Festival, Wonders, Journeys, Outposts,
+      Town tier, Profile, Settings, Build, Dungeons, Raids, Diplomacy,
+      Moments, the away report. The world map's markers, badges, travel
+      banner and tile buttons. The moon's phases. The People list's star.
+    - **57 new icons**; the sprite in `index.html` holds 160. No drawing
+      from before was changed. New ones follow the same rules: a 32 by 32
+      grid, a 2 px round stroke, tints as `class="kw-w"` with a fill at
+      half strength.
+    - **Rules followed.** An icon is reused before a new one is drawn.
+      Fixed labels use `kwi('name')` (short for `KWIcon.html`). Tables of
+      labels hold icon names, not markup. Text from the server or from a
+      content table stays as it is and is drawn with `KWIcon.rich(text)`,
+      which escapes the text first and then swaps known picture
+      characters. Select options, titles and aria-labels hold words only.
+      A canvas uses `KWIcon.paint`. Content with no icon of its own gets a
+      drawn crate.
+    - **Left on purpose.** Item, perk, class, school and ability icons,
+      foes, research lanes and projects, recipes, wonders, fish, ores and
+      trait icons that come from server data. Building signs with no art,
+      clan emblem palettes, portraits, gender marks, the fishing bobber.
+      The battle board (`js/tactics.js`, `js/tactics-engine.js`) and
+      `js/jukebox.js`: the jukebox page loads them without the sprite, so
+      the battle board still shows picture characters. Admin and dev
+      tools.
+    - `js/day-cycle.js` is unchanged because it must match the server's
+      copy. The moon icon is worked out from the phase number.
+    - Two source strings keep their character because
+      `verify/life_proofs.js` names them (the Beds line in `js/main.js`,
+      the family rows in `js/away-report.js`); they are swapped when
+      shown. Tidy them when that proof is next changed.
+    - Two small changes of wording: the worker picker says "(best fit)"
+      where it had a star, and the outposts road line uses a colon.
+    - **Seen in passing, not changed:** rows of the citizen list build
+      their markup with a citizen's name that is not escaped. Names are
+      checked by the server, but it should be escaped all the same.
+    - Checked in a browser: about 50 screens on a desktop and Home,
+      Market and a toast on a phone. No page errors, no missing icons, no
+      markup shown as text. Not opened in the sweep: the career tree, the
+      decor window, a chest being opened, card games in play, the fishing
+      game, the jukebox page. The world map's markers were proved by the
+      draw log, not seen in a picture.
+    - Proofs: `verify/icons_proofs.js` §6 (8 checks). `verify/_icons.js`
+      gives every proof's sandbox the real `js/icons.js`. The map's golden
+      draw log was made again; the only change is four drawn icons where
+      there were four characters.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
