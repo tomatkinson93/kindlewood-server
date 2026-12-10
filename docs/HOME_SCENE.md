@@ -2475,6 +2475,35 @@ its size.
     - Proofs: `verify/plan_proofs.js` (69 checks); scene §13, §23, §31,
       §32, §37, §39, §40 and §42 brought up to date. Server:
       `scripts/social_test.js` (the friends list).
+39. **Zoom and keyboard on Home** (§2.1). **Built** (2026-12-10). Chosen
+    by the owner from a list of ideas.
+    - **Zoom.** From 0.75x to 2x, on top of the fit for short screens.
+      Never so far out that the world is narrower than the view. Pinch with
+      two fingers, or Ctrl (or Cmd) with the mouse wheel; the point under
+      the fingers or the pointer stays where it is. Two buttons at the
+      lower left (lower right on a phone) go one stop at a time: 0.75, 1,
+      1.25, 1.5, 2. A step glides for 170 ms, or is there at once with
+      reduced motion. The zoom is kept on the device
+      (`kw_home_zoom_v1`).
+    - Zoomed in, the scene also moves up and down, clamped on all four
+      sides. Zoomed out, the world stands on the bottom of the view with a
+      strip of sky above. The villager menu keeps its size at any zoom.
+      Follow and Locate also bring the villager into view up and down.
+    - **Keys**, only while Home shows and nothing is open or being typed.
+      Arrows or WASD move the view. `+` and `-` zoom, `0` is back to 1x.
+      Home and End are the two ends of the street. T, O and H are Town,
+      the Outskirts and the homes. N is names, Tab walks the buildings
+      then the villagers, Esc closes a menu. 1 to 5 stay the five places
+      along the top. The map under Home leaves `+`, `-` and `0` alone
+      while Home is showing.
+    - Lives in `js/settlement-view.js` (`SV_ZOOM`, `_svFit`, `_svZoomSet`,
+      `_svZoomBy`, `_svZoomKey`, `_svBindPinch`; for other scripts
+      `_svZoomTo(z)`, `_svZoomBy(dir)`, `_svZoomNow()`), `css/home-scene.css`
+      (`.sv-zoom`, `--sv-zoom`), `js/help.js` (the Home topic).
+    - **Not done.** Run in Chromium only; Safari's pinch is answered in
+      code but was not run. The words under a picked villager grow with
+      the zoom; only the round buttons keep their size.
+    - Proofs: `verify/zoom_proofs.js` (39 checks).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2518,6 +2547,9 @@ script with these villagers", and build all three on it.
 - Step 37 (scene §42): the tag's press, who is in at home, pages in Who's
   here, night company and chats, another quarter, a home's name and the
   window's editable title, the Right now line. Icons §5: the tints.
+- Zoom and keys (`verify/zoom_proofs.js`, step 39): the stops and the
+  ends, the point that stays put, the clamp on all sides, which key does
+  what and when keys are left alone.
 - The day plan (`verify/plan_proofs.js`, step 38): every plan covers the
   day with no gaps and is the same each time it is made; breakfast, work,
   breaks and bed; what hunger, tiredness and mood change; meetings sit in
