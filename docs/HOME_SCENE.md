@@ -2585,6 +2585,24 @@ reader of state the client already has plus a few scripted errands, so do not le
 them leak into the engine as special cases. Give the engine one hook, "play this
 script with these villagers", and build all three on it.
 
+## 4a. Where the villagers' code lives (as of step 41)
+
+The files load in this order (`index.html`). The proofs read the first four
+as one text (`verify/_engine.js`), so a rule can move between them.
+
+| File | Global | Holds |
+|---|---|---|
+| `js/villager-rules.js` | `KWRules` | Pure rules: who is in the cast, working hours, errands, chat pairs, where to stand. No page, no clock. |
+| `js/villager-plan.js` | `KWPlan` | Pure: one plan for each villager's day (step 38), and the words for it. |
+| `js/villager-path.js` | `KWPath` | Pure: the map of a scene, the way round buildings, pace, heading, facing (step 40). |
+| `js/villager-engine.js` | `KWCast` | The scene: surveys the ground, moves and draws the cast each frame, menus, Locate, Follow, moments. |
+| `js/home-signs.js` | `KWSigns` | Who is inside, on the name plates (step 41). |
+| `js/home-ground.js` | `KWGround` | The drawn lanes and scattered props. |
+| `js/villagers.js` | `KWVillagers` | Sprites: sheets, frames, painting a figure. |
+
+A new rule that needs no page belongs in one of the pure files, with its
+check in that file's proofs. The engine should only read it.
+
 ## 5. Tests
 
 `verify/scene_proofs.js`, pure logic with a fake clock and seeded randomness:
