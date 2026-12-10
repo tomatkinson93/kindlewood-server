@@ -2415,6 +2415,66 @@ its size.
     - Proofs: scene §42 (14 checks), icons §5 (4), help 1k and 1l, life
       (the elder rule). Server: `scripts/neighbourhood_test.js` (the name
       rules and the rename route).
+38. **One plan for each villager's day** (Part F, §3.3). **Built**
+    (2026-12-10). The owner asked for the villagers' logic to be refined:
+    one plan a day for each of them, driven by their needs and bonds.
+    - **Before.** Where someone was came from several small rules that each
+      looked only at the present hour. A villager could be "at home" one
+      minute and "in Town" the next with nothing between. Friends never
+      sought each other out.
+    - **Now.** Each morning at 09:00 every villager gets a plan for the
+      whole day, up to 09:00 the next morning (`js/villager-plan.js`,
+      `KWPlan.town`). A plan is a list of stretches with no gaps: asleep,
+      at home, at work, on a break, on watch, a meal, an errand, a visit,
+      out and about. Each stretch says where (Town, Outskirts,
+      Neighbourhood), which building, and who with.
+    - The plan is the same on every device and after every reload. It is
+      made from the day, the villager and the town as it stands. Nothing is
+      saved. A new job, home, building or friendship makes new plans.
+    - **A working day.** Breakfast at home, then work. The middle break is
+      often lunch in the Tavern. The other breaks are spent by the
+      workplace, with an errand now and then. After work: supper at home or
+      in the Tavern, time out, then bed. The tavernkeeper starts late and
+      closes late. Every third guard has the night watch and sleeps by day.
+    - **Needs.** A hungry villager eats at the Tavern more often. A tired
+      one sleeps in, goes to bed early and stays home more. An unhappy one
+      keeps to themselves. A happy one is out more. Elders rise first and
+      may nap after lunch. Wanderers walk more. Night workers keep late
+      hours.
+    - **Bonds.** Friends, close friends and bonded pairs may meet once in a
+      day: a meal in the Tavern, a visit to one of their homes, or a walk
+      in Town. The closer they are, the likelier. Both plans hold the same
+      meeting at the same time. A couple spends much of their free time
+      together. A child goes where a parent with time for them goes, has
+      lessons at the Library if there is one, and plays in their own street
+      otherwise.
+    - The server sends who is friends with whom with the day's social
+      state (`friends` in `GET /api/social`, `lib/social.js`): pairs that
+      are friends or closer, both alive.
+    - **In the scenes.** A villager is in the scene of the place their plan
+      puts them. Someone asleep, eating, visiting, at lessons or working
+      indoors is inside that building: they walk in at its door and come
+      out of the same door when the stretch ends. People arriving for a
+      stretch are seen walking in. Builders at a site, moments and the
+      short walk home still come first.
+    - **Words.** The Right now line, Locate, Who's here and the follow card
+      all read the plan: "Having lunch in the Tavern with Hazel", "On the
+      night watch", "At home, with Clover visiting". The follow card lists
+      the day so far. `KWCast.next(id)` gives what comes next and when; no
+      screen shows it yet.
+    - **The engine was split first.** The pure rules moved to
+      `js/villager-rules.js` (`KWRules`), the plan is in
+      `js/villager-plan.js` (`KWPlan`), and `js/villager-engine.js` keeps
+      the scene. The proofs read all three as one text
+      (`verify/_engine.js`).
+    - **Cost.** Plans for 88 villagers take about 15 ms, once a day. The
+      villagers' share of a frame is about 1.1 ms on a desktop and 3.6 ms
+      on a phone slowed four times (0.9 and 3.2 before).
+    - Checked in a browser at 14:00, 23:30 and 03:00 in Town, the Outskirts
+      and the Neighbourhood, with no errors.
+    - Proofs: `verify/plan_proofs.js` (69 checks); scene §13, §23, §31,
+      §32, §37, §39, §40 and §42 brought up to date. Server:
+      `scripts/social_test.js` (the friends list).
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2458,10 +2518,14 @@ script with these villagers", and build all three on it.
 - Step 37 (scene §42): the tag's press, who is in at home, pages in Who's
   here, night company and chats, another quarter, a home's name and the
   window's editable title, the Right now line. Icons §5: the tints.
-- One place at a time (§40, §39u): the share out in Town by time of day, the
-  twenty-minute stretches and each person's own minute; the way home; pinned
-  moment subjects; Locate into the Neighbourhood; the bars, their timing and
-  when there are none.
+- The day plan (`verify/plan_proofs.js`, step 38): every plan covers the
+  day with no gaps and is the same each time it is made; breakfast, work,
+  breaks and bed; what hunger, tiredness and mood change; meetings sit in
+  both plans; couples, children, the night watch; the words for a stretch
+  and for a day; how the engine reads it.
+- One place at a time (§40, §39u): the place comes from the plan; the way
+  home; pinned moment subjects; Locate into the Neighbourhood; the bars,
+  their timing and when there are none.
 - Work outdoors and Who's here (§37): which trades work outside; the places
   of a field, a pile, a post and a bank, none nearer than 30 px to another;
   a forager's next place; outdoor workers are seated by turns, at most three
