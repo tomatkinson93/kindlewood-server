@@ -2415,6 +2415,229 @@ its size.
     - Proofs: scene §42 (14 checks), icons §5 (4), help 1k and 1l, life
       (the elder rule). Server: `scripts/neighbourhood_test.js` (the name
       rules and the rename route).
+38. **One plan for each villager's day** (Part F, §3.3). **Built**
+    (2026-12-10). The owner asked for the villagers' logic to be refined:
+    one plan a day for each of them, driven by their needs and bonds.
+    - **Before.** Where someone was came from several small rules that each
+      looked only at the present hour. A villager could be "at home" one
+      minute and "in Town" the next with nothing between. Friends never
+      sought each other out.
+    - **Now.** Each morning at 09:00 every villager gets a plan for the
+      whole day, up to 09:00 the next morning (`js/villager-plan.js`,
+      `KWPlan.town`). A plan is a list of stretches with no gaps: asleep,
+      at home, at work, on a break, on watch, a meal, an errand, a visit,
+      out and about. Each stretch says where (Town, Outskirts,
+      Neighbourhood), which building, and who with.
+    - The plan is the same on every device and after every reload. It is
+      made from the day, the villager and the town as it stands. Nothing is
+      saved. A new job, home, building or friendship makes new plans.
+    - **A working day.** Breakfast at home, then work. The middle break is
+      often lunch in the Tavern. The other breaks are spent by the
+      workplace, with an errand now and then. After work: supper at home or
+      in the Tavern, time out, then bed. The tavernkeeper starts late and
+      closes late. Every third guard has the night watch and sleeps by day.
+    - **Needs.** A hungry villager eats at the Tavern more often. A tired
+      one sleeps in, goes to bed early and stays home more. An unhappy one
+      keeps to themselves. A happy one is out more. Elders rise first and
+      may nap after lunch. Wanderers walk more. Night workers keep late
+      hours.
+    - **Bonds.** Friends, close friends and bonded pairs may meet once in a
+      day: a meal in the Tavern, a visit to one of their homes, or a walk
+      in Town. The closer they are, the likelier. Both plans hold the same
+      meeting at the same time. A couple spends much of their free time
+      together. A child goes where a parent with time for them goes, has
+      lessons at the Library if there is one, and plays in their own street
+      otherwise.
+    - The server sends who is friends with whom with the day's social
+      state (`friends` in `GET /api/social`, `lib/social.js`): pairs that
+      are friends or closer, both alive.
+    - **In the scenes.** A villager is in the scene of the place their plan
+      puts them. Someone asleep, eating, visiting, at lessons or working
+      indoors is inside that building: they walk in at its door and come
+      out of the same door when the stretch ends. People arriving for a
+      stretch are seen walking in. Builders at a site, moments and the
+      short walk home still come first.
+    - **Words.** The Right now line, Locate, Who's here and the follow card
+      all read the plan: "Having lunch in the Tavern with Hazel", "On the
+      night watch", "At home, with Clover visiting". The follow card lists
+      the day so far. `KWCast.next(id)` gives what comes next and when.
+      The profile shows it under Right now: "Then: Having a meal in the
+      Tavern, in about 3 hours".
+    - **The engine was split first.** The pure rules moved to
+      `js/villager-rules.js` (`KWRules`), the plan is in
+      `js/villager-plan.js` (`KWPlan`), and `js/villager-engine.js` keeps
+      the scene. The proofs read all three as one text
+      (`verify/_engine.js`).
+    - **Cost.** Plans for 88 villagers take about 15 ms, once a day. The
+      villagers' share of a frame is about 1.1 ms on a desktop and 3.6 ms
+      on a phone slowed four times (0.9 and 3.2 before).
+    - Checked in a browser at 14:00, 23:30 and 03:00 in Town, the Outskirts
+      and the Neighbourhood, with no errors.
+    - Proofs: `verify/plan_proofs.js` (69 checks); scene §13, §23, §31,
+      §32, §37, §39, §40 and §42 brought up to date. Server:
+      `scripts/social_test.js` (the friends list).
+39. **Zoom and keyboard on Home** (§2.1). **Built** (2026-12-10). Chosen
+    by the owner from a list of ideas.
+    - **Zoom.** From 0.75x to 2x, on top of the fit for short screens.
+      Never so far out that the world is narrower than the view. Pinch with
+      two fingers, or Ctrl (or Cmd) with the mouse wheel; the point under
+      the fingers or the pointer stays where it is. Two buttons at the
+      lower left (lower right on a phone) go one stop at a time: 0.75, 1,
+      1.25, 1.5, 2. A step glides for 170 ms, or is there at once with
+      reduced motion. The zoom is kept on the device
+      (`kw_home_zoom_v1`).
+    - Zoomed in, the scene also moves up and down, clamped on all four
+      sides. Zoomed out, the world stands on the bottom of the view with a
+      strip of sky above. The villager menu keeps its size at any zoom.
+      Follow and Locate also bring the villager into view up and down.
+    - **Keys**, only while Home shows and nothing is open or being typed.
+      Arrows or WASD move the view. `+` and `-` zoom, `0` is back to 1x.
+      Home and End are the two ends of the street. T, O and H are Town,
+      the Outskirts and the homes. N is names, Tab walks the buildings
+      then the villagers, Esc closes a menu. 1 to 5 stay the five places
+      along the top. The map under Home leaves `+`, `-` and `0` alone
+      while Home is showing.
+    - Lives in `js/settlement-view.js` (`SV_ZOOM`, `_svFit`, `_svZoomSet`,
+      `_svZoomBy`, `_svZoomKey`, `_svBindPinch`; for other scripts
+      `_svZoomTo(z)`, `_svZoomBy(dir)`, `_svZoomNow()`), `css/home-scene.css`
+      (`.sv-zoom`, `--sv-zoom`), `js/help.js` (the Home topic).
+    - **Not done.** Run in Chromium only; Safari's pinch is answered in
+      code but was not run. The words under a picked villager grow with
+      the zoom; only the round buttons keep their size.
+    - Proofs: `verify/zoom_proofs.js` (39 checks).
+40. **Walking that looks right** (§3.5). **Built** (2026-12-10). Part of
+    the owner's ask to refine the villagers' logic.
+    - **Before.** A villager walked in a straight line to where they were
+      going. Only the well and the pond were stepped round. A walk from one
+      row to the other went through a building: the villager vanished
+      behind it and came out through its front wall. Starts, stops and
+      turns were sudden.
+    - **The map** (`js/villager-path.js`, `KWPath.build`). Each scene has a
+      small map: the solid part of every building (the lower 70% of its
+      picture, less 8% at each side), the well, the pond and other big
+      things, and the drawn lanes. The village green is flat and can be
+      walked on. The map is made when the scene is surveyed and again only
+      when something on the ground has moved.
+    - **The way** (`KWPath.route`). A villager takes the shortest way
+      round, keeping 8 px from walls. A way turns only at the corners of
+      buildings and the ends of lanes, so finding one is cheap (about
+      0.2 ms). A step along a lane counts as 0.7 of a step on grass, so
+      long trips go by the lanes and short hops go straight. On a lane,
+      walkers keep right of the middle (3, 6 or 9 px), so two going
+      opposite ways pass each other.
+    - **Doors.** A door is in its wall. A villager comes straight out of it
+      before turning, and walks straight in. A goal inside a wall that is
+      not a door is moved to just outside: nobody stands in a wall.
+    - **Pace and turning** (`pace`, `heading`, `facing`). A walk starts at
+      about a third of full pace and is at full pace in a quarter of a
+      second. A walk that ends in standing slows over its last 22 px. A
+      walk in at a door, a chase and the way out of the scene keep their
+      pace. The heading comes round over a few frames, which rounds the
+      corners. A turn sharper than 135° is made at once. The figure keeps
+      the way it faces until the heading is clearly past the line between
+      two of its eight ways, so it does not flicker.
+    - **The lane between the rows** (`js/home-ground.js` `gapNear`). The
+      lane that joins two rows now runs between two buildings of the
+      nearer row. In the Neighbourhood it used to run under a house.
+    - A goal that moves (a child after a parent) gets a new way when it
+      has moved 24 px. Without `js/villager-path.js` the old straight step
+      still works.
+    - **Cost.** No change that could be measured in the villagers' share
+      of a frame, run back to back with the step before (about 3.3 to
+      3.8 ms on a phone slowed four times, either way; 1.1 ms on a
+      desktop). The map of the largest scene takes about 3 ms to make.
+    - Checked in a browser: a minute of walking in Town, the Outskirts and
+      the Neighbourhood, every frame of every villager. Nobody was inside
+      a wall. No errors.
+    - **Stepping aside** (`aside`). A walker with someone within 26 px
+      ahead leans to the right of them and goes round. Two meeting head on
+      each lean to their own right and pass. Not within 30 px of the goal,
+      not into a wall, and not for a chat partner being walked to, a child
+      after a parent or a chase.
+    - **Not done.** The solid part of a building is a share of its
+      picture, the same share for all; a building with an odd shape may
+      want its own. Stepping aside is a lean, not a rule that two can
+      never overlap: a crowd at one doorstep still bunches.
+    - Proofs: `verify/path_proofs.js` (62 checks); scene §38h.
+41. **Who is inside, on the sign** (§2.4, §7). **Built** (2026-12-10).
+    Chosen by the owner from a list of ideas; it was the first of the
+    "later" ideas in §7.
+    - A building's name plate says how many villagers are there now: a
+      small figure and a number. With the pointer on the building, or the
+      keyboard's focus, it names them: "Here: Honey, Poppy and Wick", or
+      three names "and 2 more".
+    - A home says "At home: ...". When everyone in it is asleep the figure
+      is a sleeper's mark and the line says "Asleep: ...". The door to the
+      homes in Town counts everyone who is at home.
+    - Nobody there: nothing is added to the plate.
+    - The list is the one behind Who's here in the building's menu
+      (`hereAt` in `js/villager-engine.js`), so the two always agree: the
+      staff at work there, callers the day plan has inside (eating, at
+      lessons, shopping), and whoever the scene has indoors.
+    - The engine reads the signs every two seconds while Home shows, and
+      at once after a change of place. Everyone's place is worked out once
+      for all the plates. Only a plate that has changed is written.
+    - On a touch screen the number shows with Names on; the names are in
+      the building's menu under Who's here.
+    - Left out of photos. Help's Home topic has a line on it.
+    - Lives in `js/home-signs.js` (`KWSigns.words`, `KWSigns.sync`) and
+      `css/home-scene.css` (`.kwh-plate-in`).
+    - Proofs: `verify/signs_proofs.js` (25 checks).
+42. **Drawn icons across the screens and controls** (§2.1). **Built**
+    (2026-12-10). The owner liked the icons on Home (steps 36 and 37) and
+    asked for them everywhere. Scope chosen by the owner: screens and
+    controls. Items, perks, foes and research keep their picture
+    characters until the art pass.
+    - **Converted.** The page's top and bottom bars, window headers, the
+      More sheet and settings. Toasts and confirm dialogs. The windows:
+      Events, News and the crier, Season and clock, Stores, Inventory,
+      Quests and the board, Battles, Rankings, Market, Merchant, Chat,
+      Mail, Clan, Feedback, Online, Community, Help, Tavern and its games,
+      Fishing, Research, Crafting, Festival, Wonders, Journeys, Outposts,
+      Town tier, Profile, Settings, Build, Dungeons, Raids, Diplomacy,
+      Moments, the away report. The world map's markers, badges, travel
+      banner and tile buttons. The moon's phases. The People list's star.
+    - **57 new icons**; the sprite in `index.html` holds 160. No drawing
+      from before was changed. New ones follow the same rules: a 32 by 32
+      grid, a 2 px round stroke, tints as `class="kw-w"` with a fill at
+      half strength.
+    - **Rules followed.** An icon is reused before a new one is drawn.
+      Fixed labels use `kwi('name')` (short for `KWIcon.html`). Tables of
+      labels hold icon names, not markup. Text from the server or from a
+      content table stays as it is and is drawn with `KWIcon.rich(text)`,
+      which escapes the text first and then swaps known picture
+      characters. Select options, titles and aria-labels hold words only.
+      A canvas uses `KWIcon.paint`. Content with no icon of its own gets a
+      drawn crate.
+    - **Left on purpose.** Item, perk, class, school and ability icons,
+      foes, research lanes and projects, recipes, wonders, fish, ores and
+      trait icons that come from server data. Building signs with no art,
+      clan emblem palettes, portraits, gender marks, the fishing bobber.
+      The battle board (`js/tactics.js`, `js/tactics-engine.js`) and
+      `js/jukebox.js`: the jukebox page loads them without the sprite, so
+      the battle board still shows picture characters. Admin and dev
+      tools.
+    - `js/day-cycle.js` is unchanged because it must match the server's
+      copy. The moon icon is worked out from the phase number.
+    - Two source strings keep their character because
+      `verify/life_proofs.js` names them (the Beds line in `js/main.js`,
+      the family rows in `js/away-report.js`); they are swapped when
+      shown. Tidy them when that proof is next changed.
+    - Two small changes of wording: the worker picker says "(best fit)"
+      where it had a star, and the outposts road line uses a colon.
+    - **Seen in passing, not changed:** rows of the citizen list build
+      their markup with a citizen's name that is not escaped. Names are
+      checked by the server, but it should be escaped all the same.
+    - Checked in a browser: about 50 screens on a desktop and Home,
+      Market and a toast on a phone. No page errors, no missing icons, no
+      markup shown as text. Not opened in the sweep: the career tree, the
+      decor window, a chest being opened, card games in play, the fishing
+      game, the jukebox page. The world map's markers were proved by the
+      draw log, not seen in a picture.
+    - Proofs: `verify/icons_proofs.js` §6 (8 checks). `verify/_icons.js`
+      gives every proof's sandbox the real `js/icons.js`. The map's golden
+      draw log was made again; the only change is four drawn icons where
+      there were four characters.
 
 Steps 1 to 9 are the core. Steps 10 to 13 are the Neighbourhood and building
 time; step 12 is the only one that changes how the game plays, so it gets its own
@@ -2422,6 +2645,24 @@ review before it is switched on for everyone. Steps 14 to 16 are layers on the s
 reader of state the client already has plus a few scripted errands, so do not let
 them leak into the engine as special cases. Give the engine one hook, "play this
 script with these villagers", and build all three on it.
+
+## 4a. Where the villagers' code lives (as of step 41)
+
+The files load in this order (`index.html`). The proofs read the first four
+as one text (`verify/_engine.js`), so a rule can move between them.
+
+| File | Global | Holds |
+|---|---|---|
+| `js/villager-rules.js` | `KWRules` | Pure rules: who is in the cast, working hours, errands, chat pairs, where to stand. No page, no clock. |
+| `js/villager-plan.js` | `KWPlan` | Pure: one plan for each villager's day (step 38), and the words for it. |
+| `js/villager-path.js` | `KWPath` | Pure: the map of a scene, the way round buildings, pace, heading, facing (step 40). |
+| `js/villager-engine.js` | `KWCast` | The scene: surveys the ground, moves and draws the cast each frame, menus, Locate, Follow, moments. |
+| `js/home-signs.js` | `KWSigns` | Who is inside, on the name plates (step 41). |
+| `js/home-ground.js` | `KWGround` | The drawn lanes and scattered props. |
+| `js/villagers.js` | `KWVillagers` | Sprites: sheets, frames, painting a figure. |
+
+A new rule that needs no page belongs in one of the pure files, with its
+check in that file's proofs. The engine should only read it.
 
 ## 5. Tests
 
@@ -2458,10 +2699,25 @@ script with these villagers", and build all three on it.
 - Step 37 (scene §42): the tag's press, who is in at home, pages in Who's
   here, night company and chats, another quarter, a home's name and the
   window's editable title, the Right now line. Icons §5: the tints.
-- One place at a time (§40, §39u): the share out in Town by time of day, the
-  twenty-minute stretches and each person's own minute; the way home; pinned
-  moment subjects; Locate into the Neighbourhood; the bars, their timing and
-  when there are none.
+- Signs (`verify/signs_proofs.js`, step 41): what a sign says for none,
+  one, a few and many, awake and asleep; only changed plates are written;
+  a plate drawn again gets its line back.
+- Walking (`verify/path_proofs.js`, step 40): what is solid; every way
+  between doors and open ground in two real layouts ends at its goal and
+  passes through no wall; lanes and keeping right; doors; a walker stepped
+  at 60 frames a second arrives, eases in and out and turns smoothly; the
+  joining lane runs between buildings.
+- Zoom and keys (`verify/zoom_proofs.js`, step 39): the stops and the
+  ends, the point that stays put, the clamp on all sides, which key does
+  what and when keys are left alone.
+- The day plan (`verify/plan_proofs.js`, step 38): every plan covers the
+  day with no gaps and is the same each time it is made; breakfast, work,
+  breaks and bed; what hunger, tiredness and mood change; meetings sit in
+  both plans; couples, children, the night watch; the words for a stretch
+  and for a day; how the engine reads it.
+- One place at a time (§40, §39u): the place comes from the plan; the way
+  home; pinned moment subjects; Locate into the Neighbourhood; the bars,
+  their timing and when there are none.
 - Work outdoors and Who's here (§37): which trades work outside; the places
   of a field, a pile, a post and a bank, none nearer than 30 px to another;
   a forager's next place; outdoor workers are seated by turns, at most three
@@ -2515,6 +2771,7 @@ screen, a villager click shows four buttons.
 ## 7. Ideas that tie in later (not in this build)
 
 - **Who is inside.** A building's nameplate lists who is in there now.
+  Built in step 41.
 - **Travellers.** A visiting figure walks to the tavern when a visitor moment
   is open.
 - **Seasons and weather**: snow on roofs, lanterns at night, rain.

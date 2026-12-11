@@ -130,6 +130,14 @@ async function main() {
     await S.talk(t.id, kid, mum, null, TOMORROW, yes);
     const r = await rel(mum, kid);
     check(r.score === 91 && r.state === 'bonded', 'and a good one does not make partners by itself: that stays with the town\'s own life');
+    const lo = (x, y) => [Math.min(x, y), Math.max(x, y)];
+    await q("INSERT INTO citizen_relationships (settlement_id, citizen_a_id, citizen_b_id, score, state) VALUES ($1,$2,$3,45,'friends')", [t.id, ...lo(kid, gone)]);
+    await q("UPDATE citizen_relationships SET score = 25, state = 'acquaintances' WHERE citizen_a_id = $1 AND citizen_b_id = $2", lo(dad, kid));
+    const fr = (await S.state(t.id, TOMORROW)).friends;
+    check(Array.isArray(fr) && fr.length === 2 && fr.every(f => f.length === 3 && f[0] < f[1])
+      && fr.some(f => f[0] === lo(mum, dad)[0] && f[1] === lo(mum, dad)[1] && f[2] === 'partners')
+      && fr.some(f => f[0] === lo(mum, kid)[0] && f[1] === lo(mum, kid)[1] && f[2] === 'bonded'),
+      'the day\'s state lists who is friends or closer: not acquaintances, and not the dead');
   }
 
   console.log('A Charming speaker, and the roll');
